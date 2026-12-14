@@ -1,0 +1,55 @@
+"use client";
+
+import { Search } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { usePalette } from "@/components/command-palette";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { HEADER_SECTIONS } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const palette = usePalette();
+  return (
+    <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md print:hidden">
+      <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center gap-6 px-4 sm:px-6">
+        <Link href="/" aria-label="BinX home">
+          <Logo />
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {HEADER_SECTIONS.map((s) => {
+            const active = pathname === s.href || pathname.startsWith(`${s.href}/`);
+            return (
+              <Link
+                key={s.href}
+                href={s.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-sm transition-colors",
+                  active ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {s.title}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="ms-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={palette.open}
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors sm:w-56"
+          >
+            <Search className="size-4" />
+            <span className="hidden sm:inline">Search…</span>
+            <kbd className="ms-auto hidden rounded border px-1.5 font-mono text-[10px] sm:inline">⌘K</kbd>
+          </button>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+  );
+}

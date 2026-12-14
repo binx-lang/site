@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-code: var(--code);
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+}
+
+/* Neutral palette (white / soft gray / near-black), as in the shipmentinsight web app. One brand
+   accent, used sparingly: links in prose, the logo mark, focus. */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.17 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.967 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.955 0 0);
+  --border: oklch(0.915 0 0);
+  --ring: oklch(0.585 0 0);
+  --brand: oklch(0.55 0.17 265);
+  --success: oklch(0.52 0.13 155);
+  --warning: oklch(0.55 0.13 70);
+  --danger: oklch(0.55 0.2 27);
+  --code: oklch(0.985 0 0);
+}
+
+.dark {
+  --background: oklch(0.165 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.212 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.212 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.29 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --ring: oklch(0.66 0 0);
+  --brand: oklch(0.74 0.13 265);
+  --success: oklch(0.77 0.15 155);
+  --warning: oklch(0.84 0.14 80);
+  --danger: oklch(0.76 0.17 22);
+  --code: oklch(0.19 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 25%, transparent);
+  }
+}
+
+/* Shiki: light and dark colours in one pass; the theme switch picks one. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Rendered markdown (docs, roadmap, changelog, ideas, security). */
+.prose-binx {
+  line-height: 1.75;
+  font-size: 0.975rem;
+}
+.prose-binx > * + * {
+  margin-top: 1.1em;
+}
+.prose-binx h2 {
+  margin-top: 2.4em;
+  padding-bottom: 0.35em;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  border-bottom: 1px solid var(--border);
+}
+.prose-binx h3 {
+  margin-top: 1.9em;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.prose-binx h4 {
+  margin-top: 1.5em;
+  font-weight: 600;
+}
+.prose-binx :is(h2, h3, h4) + * {
+  margin-top: 0.75em;
+}
+.prose-binx a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--brand) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.prose-binx a:hover {
+  text-decoration-color: var(--brand);
+}
+.prose-binx strong {
+  font-weight: 600;
+}
+.prose-binx ul,
+.prose-binx ol {
+  padding-inline-start: 1.4em;
+}
+.prose-binx ul {
+  list-style: disc;
+}
+.prose-binx ol {
+  list-style: decimal;
+}
+.prose-binx li + li,
+.prose-binx li > ul,
+.prose-binx li > ol {
+  margin-top: 0.35em;
+}
+.prose-binx li::marker {
+  color: var(--muted-foreground);
+}
+.prose-binx blockquote {
+  border-inline-start: 3px solid var(--border);
+  padding-inline-start: 1em;
+  color: var(--muted-foreground);
+}
+.prose-binx :not(pre) > code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--muted);
+  border-radius: 0.35rem;
+  padding: 0.12em 0.36em;
+}
+.prose-binx pre {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  background: var(--code) !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+}
+.prose-binx table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.prose-binx th,
+.prose-binx td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.55em 0.9em 0.55em 0;
+  text-align: start;
+  vertical-align: top;
+}
+.prose-binx th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.prose-binx hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose-binx del {
+  color: var(--muted-foreground);
+}
+
+/* The cat logo (components/logo.tsx): blink, ear twitch, happy eyes on hover. */
+.binx-cat .binx-eyes,
+.binx-cat .binx-ear-l,
+.binx-cat .binx-ear-r {
+  transform-box: fill-box;
+}
+.binx-cat .binx-eyes {
+  transform-origin: center;
+  transition: transform 70ms ease-in-out;
+}
+.binx-cat .binx-eyes.binx-blink {
+  transform: scaleY(0.1);
+}
+.binx-cat .binx-ear-r {
+  transform-origin: 40% 100%;
+}
+.binx-cat .binx-ear-l {
+  transform-origin: 60% 100%;
+}
+.binx-cat-live .binx-ear-r {
+  animation: binx-twitch 9s ease-in-out 3s infinite;
+}
+.binx-cat-live .binx-ear-l {
+  animation: binx-twitch-l 13s ease-in-out 7s infinite;
+}
+@keyframes binx-twitch {
+  0%, 93%, 100% { transform: rotate(0deg); }
+  95% { transform: rotate(14deg); }
+  97% { transform: rotate(-4deg); }
+}
+@keyframes binx-twitch-l {
+  0%, 94%, 100% { transform: rotate(0deg); }
+  96% { transform: rotate(-12deg); }
+  98% { transform: rotate(3deg); }
+}
+.binx-cat .binx-eyes-happy {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.binx-cat .binx-eyes-open {
+  transition: opacity 120ms;
+}
+.binx-cat-live:hover .binx-eyes-happy,
+.group\/logo:hover .binx-cat-live .binx-eyes-happy {
+  opacity: 1;
+}
+.binx-cat-live:hover .binx-eyes-open,
+.group\/logo:hover .binx-cat-live .binx-eyes-open {
+  opacity: 0;
+}
+
+/* Playground editor colors (the same palette as the docs' code: GitHub light / dimmed). */
+:root {
+  --cm-keyword: #cf222e;
+  --cm-comment: #6e7781;
+  --cm-string: #0a3069;
+  --cm-number: #0550ae;
+  --cm-type: #953800;
+  --cm-function: #8250df;
+}
+.dark {
+  --cm-keyword: #f47067;
+  --cm-comment: #768390;
+  --cm-string: #96d0ff;
+  --cm-number: #6cb6ff;
+  --cm-type: #f69d50;
+  --cm-function: #dcbdfb;
+}

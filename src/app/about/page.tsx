@@ -1,0 +1,64 @@
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { LogoMark } from "@/components/logo";
+
+export const metadata: Metadata = { title: "About", description: "Why BinX exists, and the cat behind the name." };
+
+export default function AboutPage() {
+  return (
+    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6 sm:py-20">
+      <LogoMark className="size-14" />
+      <h1 className="mt-8 text-3xl font-semibold tracking-tight sm:text-4xl">About BinX</h1>
+
+      <div className="prose-binx mt-8">
+        <h2 id="the-cat">The cat behind the name</h2>
+        <p>
+          In the 90s, a kid watched a film with a black cat called Binx (the film was released as <em>Abracadabra</em> in some countries, and as{" "}
+          <em>Hocus Pocus</em> in English). The cat stuck. For years afterwards, that kid had an imaginary cat named Binx.
+        </p>
+        <p>
+          Decades later, that kid, now a developer, started writing it as <strong>BinX</strong>, with a capital X, just to make it a little more fun. When it was
+          time to name a programming language, the name was already there. And since every language seems to pick an animal, BinX&apos;s is a cat.
+        </p>
+
+        <h2 id="why">Why BinX exists</h2>
+        <p>
+          Its creator started programming more than 20 years ago with Visual Basic, and has spent most of the years since writing PHP. Both are easy to read and quick
+          to write. But PHP code is slow next to compiled languages, and both let whole kinds of bugs through: null errors, loose comparisons, silent type juggling.
+        </p>
+        <p>The languages that fix this, like Rust, ask a lot in return. BinX is an attempt at all of it at once:</p>
+        <ul>
+          <li>
+            <strong>Simple</strong>, like the languages people start with.
+          </li>
+          <li>
+            <strong>Safe</strong> by default: no null, no memory corruption, no silent overflow, and one crash never takes down the rest.
+          </li>
+          <li>
+            <strong>Fast</strong> and light on memory, competing with C and Rust.
+          </li>
+          <li>
+            <strong>Concurrent</strong>, with millions of processes in the style of Erlang, without async/await.
+          </li>
+        </ul>
+
+        <h2 id="status">Where it is today</h2>
+        <p>
+          BinX is young and in active development. It runs on macOS on Apple Silicon, and it already beats Rust, Go, Erlang and Elixir on our web-server and
+          million-process benchmarks. Linux, HTTPS and a package manager are next on the <Link href="/roadmap">roadmap</Link>.
+        </p>
+      </div>
+
+      <div className="mt-12 flex flex-wrap gap-3">
+        <Link href="/playground" className="bg-primary text-primary-foreground inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium">
+          Try BinX <ArrowRight className="size-4" />
+        </Link>
+        <Link href="/ideas" className="hover:bg-muted inline-flex h-11 items-center rounded-xl border px-5 text-sm font-medium">
+          Share an idea
+        </Link>
+      </div>
+    </main>
+  );
+}

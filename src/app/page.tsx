@@ -1,0 +1,278 @@
+import { ArrowRight, Cpu, Feather, Layers, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+
+import { highlight } from "@/lib/markdown";
+
+const SERVER = `import http
+
+type Hello
+  message: String
+  version: Int
+end
+
+fn route(req: http.Request) -> http.Response
+  match req.path
+    "/" -> http.json(Hello(message: "Hello from BinX!", version: 1))
+    _ -> http.text("not found").status(404)
+  end
+end
+
+fn main()
+  http.serve(8080, route)
+end`;
+
+const PROCESSES = `fn worker(id: Int, out: Channel[Int])
+  out.send(id * id)
+end
+
+fn main()
+  let results: Channel[Int] = channel()
+  for i in 0..1_000_000
+    spawn worker(i, results)
+  end
+  var total = 0
+  for i in 0..1_000_000
+    total += results.receive() ?? 0
+  end
+  print("done: {total}")
+end`;
+
+const SAFE = `type User
+  name: String
+  email: String
+end
+
+fn find(users: List[User], email: String) -> User?
+  for u in users
+    if u.email == email
+      return u
+    end
+  end
+  none
+end
+
+fn main()
+  let users = [User("Ana", "ana@mail.com")]
+  match find(users, "ana@mail.com")
+    some(u) -> print("found {u.name}")
+    none -> print("no such user")
+  end
+end`;
+
+const FEATURES = [
+  {
+    icon: Feather,
+    title: "Simple to read",
+    text: "If you know PHP or Visual Basic, you can read BinX today: fn, if … end, \"Hello {name}\". No semicolons, no $, no ceremony. One formatter, and unused code is refused.",
+  },
+  {
+    icon: Cpu,
+    title: "Native speed",
+    text: "Compiles to machine code. Number-crunching goes through LLVM, the optimizer behind C and Rust: with --unchecked it ties C on our benchmarks. No VM, no garbage collector, no pauses.",
+  },
+  {
+    icon: Layers,
+    title: "Millions of processes",
+    text: "Erlang-style processes that start at 256 bytes and share nothing. Write plain, blocking code; the scheduler spreads it across every core. No async/await.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Safe by default",
+    text: "No null. Overflow, bad indexes and runaway recursion stop with the line number instead of corrupting data. A crash stops only its own process.",
+  },
+];
+
+export default async function Home() {
+  const [server, processes, safe] = await Promise.all([highlight(SERVER), highlight(PROCESSES), highlight(SAFE)]);
+  return (
+    <main id="main">
+      <section className="mx-auto w-full max-w-6xl px-4 pt-20 pb-16 sm:px-6 sm:pt-28">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+          <div>
+            <p className="text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs">
+              <span className="bg-success size-1.5 rounded-full" /> In development · macOS on Apple Silicon
+            </p>
+            <h1 className="mt-6 text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+              Simple to write.
+              <br />
+              <span className="text-muted-foreground">Fast as C. Safe by default.</span>
+            </h1>
+            <p className="text-muted-foreground mt-6 max-w-xl text-lg leading-8">
+              BinX is a programming language for services that must be fast, cheap to run and hard to break. It reads like PHP, compiles to native code, and runs
+              millions of lightweight processes on every core.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link
+                href="/playground"
+                className="bg-primary text-primary-foreground inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition-opacity hover:opacity-90"
+              >
+                Try it in your browser <ArrowRight className="size-4" />
+              </Link>
+              <Link href="/docs/getting-started" className="hover:bg-muted inline-flex h-11 items-center rounded-xl border px-5 text-sm font-medium transition-colors">
+                Get started
+              </Link>
+            </div>
+          </div>
+          <CodeCard title="server.bx" html={server} />
+        </div>
+      </section>
+
+      <section className="border-y">
+        <div className="mx-auto grid w-full max-w-6xl gap-px px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="py-10 sm:px-6 lg:first:ps-0">
+              <f.icon className="text-brand size-5" />
+              <h2 className="mt-4 font-semibold">{f.title}</h2>
+              <p className="text-muted-foreground mt-2 text-sm leading-6">{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+        <div className="grid gap-12 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">The fastest web server we measured, in the least memory</h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              The same JSON server in six languages, run natively on the same M1 Mac at 2,000 concurrent connections. Each BinX connection is its own process.
+              Method and caveats are in the repository (<code className="font-mono text-sm">bench/compare</code>).
+            </p>
+            <BenchTable
+              unit="requests / second"
+              rows={[
+                ["BinX", 128600, "5 MB"],
+                ["Rust + tokio", 114900, "34 MB"],
+                ["Go (minimal HTTP)", 102300, "189 MB"],
+                ["Go net/http", 93800, "76 MB"],
+                ["Elixir", 86500, "170 MB"],
+                ["Erlang/OTP", 86200, "154 MB"],
+              ]}
+            />
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">A million processes, in a third of a gigabyte</h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              One million processes alive at once, each waiting on a channel. A BinX process starts with a 256-byte stack that grows when needed.
+            </p>
+            <BenchTable
+              unit="peak memory"
+              lowerIsBetter
+              rows={[
+                ["BinX", 323, "0.95 s"],
+                ["Rust + tokio", 501, "1.05 s"],
+                ["Erlang/OTP", 2400, "2.50 s"],
+                ["Elixir", 2500, "2.92 s"],
+                ["Go", 2600, "2.15 s"],
+              ]}
+              format={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GB` : `${v} MB`)}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-muted/40 border-y">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Concurrency without the ceremony</h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              <code className="font-mono text-sm">spawn</code> starts a process; channels connect them. Processes share nothing, so data races are impossible, and a
+              crash in one never takes down the rest. Long computations are time-sliced, so one busy process can&apos;t freeze the others.
+            </p>
+            <Link href="/docs/concurrency" className="text-brand mt-6 inline-flex items-center gap-1 text-sm font-medium">
+              How concurrency works <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <CodeCard title="processes.bx" html={processes} />
+        </div>
+      </section>
+
+      <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
+        <CodeCard title="users.bx" html={safe} className="lg:order-1" />
+        <div className="lg:order-2">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">No null. No surprises.</h2>
+          <p className="text-muted-foreground mt-4 leading-7">
+            A value that might be missing says so in its type (<code className="font-mono text-sm">User?</code>), and the compiler won&apos;t let you use it before
+            you check. <code className="font-mono text-sm">&quot;1&quot; == 1</code> is a compile error, not <code className="font-mono text-sm">true</code>. Memory is
+            freed automatically the moment it&apos;s no longer used.
+          </p>
+          <Link href="/docs/security" className="text-brand mt-6 inline-flex items-center gap-1 text-sm font-medium">
+            What BinX guarantees <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="border-t">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 py-20 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">Write your first program</h2>
+            <p className="text-muted-foreground mt-2">The playground checks and runs BinX right in your browser. Nothing to install.</p>
+          </div>
+          <div className="flex gap-3">
+            <Link
+              href="/playground"
+              className="bg-primary text-primary-foreground inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition-opacity hover:opacity-90"
+            >
+              Open the playground <ArrowRight className="size-4" />
+            </Link>
+            <Link href="/roadmap" className="hover:bg-muted inline-flex h-11 items-center rounded-xl border px-5 text-sm font-medium transition-colors">
+              Roadmap
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function CodeCard({ title, html, className }: { title: string; html: string; className?: string }) {
+  return (
+    <div className={`bg-code overflow-hidden rounded-2xl border shadow-sm ${className ?? ""}`}>
+      <div className="text-muted-foreground flex items-center gap-2 border-b px-4 py-2.5 font-mono text-xs">
+        <span className="flex gap-1.5">
+          <span className="bg-border size-2.5 rounded-full" />
+          <span className="bg-border size-2.5 rounded-full" />
+          <span className="bg-border size-2.5 rounded-full" />
+        </span>
+        <span className="ms-2">{title}</span>
+      </div>
+      <div className="overflow-x-auto p-5 font-mono text-[13px] leading-6 [&_pre]:!bg-transparent" dangerouslySetInnerHTML={{ __html: html }} />
+    </div>
+  );
+}
+
+function BenchTable({
+  rows,
+  unit,
+  lowerIsBetter,
+  format = (v) => v.toLocaleString("en-US"),
+}: {
+  rows: [string, number, string][];
+  unit: string;
+  lowerIsBetter?: boolean;
+  format?: (v: number) => string;
+}) {
+  const max = Math.max(...rows.map((r) => r[1]));
+  return (
+    <div className="mt-8">
+      <p className="text-muted-foreground mb-3 text-xs">
+        {unit} · {lowerIsBetter ? "lower is better" : "higher is better"}
+      </p>
+      <ul className="space-y-2.5">
+        {rows.map(([name, value, extra]) => (
+          <li key={name} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm">
+            <span className={name === "BinX" ? "font-semibold" : "text-muted-foreground"}>{name}</span>
+            <span className="bg-muted h-2 overflow-hidden rounded-full">
+              <span
+                className={`block h-full rounded-full ${name === "BinX" ? "bg-brand" : "bg-foreground/25"}`}
+                style={{ width: `${Math.max(3, (value / max) * 100)}%` }}
+              />
+            </span>
+            <span className="text-muted-foreground w-32 text-end font-mono text-xs tabular-nums">
+              {format(value)} <span className="opacity-70">· {extra}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
