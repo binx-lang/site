@@ -1,4 +1,4 @@
-import { ArrowRight, Box, Clock, Globe, Network, PackagePlus, Braces } from "lucide-react";
+import { ArrowRight, Box, Clock, Globe, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -72,11 +72,36 @@ fn main()
   print("waited {time.now_ms() - start} ms")
 end`,
   },
+  {
+    name: "math",
+    icon: Sigma,
+    text: "Trigonometry, logarithms, powers and constants for Float numbers, straight from the system's math library.",
+    use: `import math
+
+fn main()
+  let r = 6371.0
+  print("Earth's surface: {(4.0 * math.pi() * r * r).round()} km²")
+  print("log2(1024) = {math.log2(1024.0)}")
+end`,
+  },
 ];
 
 export default async function PackagesPage() {
   const samples = await Promise.all(STD.map((m) => highlight(m.use)));
-  const addCmd = await highlight(`binx add github.com/someone/money@1.2\nbinx update\nbinx remove money`, "sh");
+  const addCmd = await highlight(
+    `binx init                              # creates binx.json
+binx add github.com/acme/money         # newest version
+binx add github.com/acme/money@1.2.0   # 1.2.0 or a newer 1.x
+binx add ../money                      # a folder next to yours
+binx update                            # newest, same major version
+binx remove money`,
+    "sh",
+  );
+  const useCode = await highlight(`import money
+
+fn main()
+  print(money.with_tax(1250))
+end`);
   return (
     <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-muted-foreground text-sm">Project</p>
@@ -111,32 +136,53 @@ export default async function PackagesPage() {
       </Link>
 
       <h2 className="mt-16 text-xl font-semibold">Community packages</h2>
-      <div className="mt-6 grid gap-8 rounded-2xl border border-dashed p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
+      <div className="mt-6 grid gap-8 rounded-2xl border p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <div className="flex items-center gap-2.5">
             <PackagePlus className="text-brand size-5" />
-            <p className="font-semibold">The package manager is coming next</p>
+            <p className="font-semibold">Add a package from any git repository</p>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            There are no community packages yet. When the package manager lands, packages come straight from git repositories, as in Go: a{" "}
-            <code className="font-mono">binx.json</code> lists your dependencies and <code className="font-mono">binx.lock</code> pins exact versions and
-            checksums. Every package will be listed here with its docs and versions.
+            Like Composer, without a package server: packages come straight from GitHub, GitLab or your own git server, as in Go.{" "}
+            <code className="font-mono">binx.json</code> lists your dependencies, and <code className="font-mono">binx.lock</code> pins the exact commit and a
+            SHA-256 checksum of each, so every build gets the same code.
           </p>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            <span className="text-foreground font-medium">Safer than npm or Composer:</span> packages can&apos;t declare their own system calls, so a package can
-            only reach your computer through the standard library&apos;s checked doors.
+            Versions are git tags. When two packages need the same one, BinX uses the highest version either asked for, never a newer one nobody tested.
           </p>
-          <Link href="/roadmap" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
-            See it on the roadmap <ArrowRight className="size-4" />
+          <div className="mt-4 flex items-start gap-2.5">
+            <ShieldCheck className="text-brand mt-0.5 size-4 shrink-0" />
+            <p className="text-muted-foreground text-sm leading-6">
+              <span className="text-foreground font-medium">Safer than npm or Composer:</span> packages can&apos;t declare their own system calls, so a package
+              can only reach your computer through the standard library&apos;s checked doors. A tag moved upstream or a changed download stops the build.
+            </p>
+          </div>
+          <Link href="/docs/packages" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            How packages work <ArrowRight className="size-4" />
           </Link>
         </div>
-        <div>
-          <p className="text-muted-foreground mb-2 flex items-center gap-2 text-xs">
-            <Box className="size-3.5" /> Planned commands
-          </p>
-          <div className="bg-code overflow-x-auto rounded-xl border px-5 py-4 font-mono text-[12.5px] leading-6 [&_pre]:!bg-transparent" dangerouslySetInnerHTML={{ __html: addCmd }} />
+        <div className="space-y-4">
+          <div>
+            <p className="text-muted-foreground mb-2 flex items-center gap-2 text-xs">
+              <Box className="size-3.5" /> Commands
+            </p>
+            <div
+              className="bg-code overflow-x-auto rounded-xl border px-5 py-4 font-mono text-[12.5px] leading-6 [&_pre]:!bg-transparent"
+              dangerouslySetInnerHTML={{ __html: addCmd }}
+            />
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-2 text-xs">Then import it like any module</p>
+            <div
+              className="bg-code overflow-x-auto rounded-xl border px-5 py-4 font-mono text-[12.5px] leading-6 [&_pre]:!bg-transparent"
+              dangerouslySetInnerHTML={{ __html: useCode }}
+            />
+          </div>
         </div>
       </div>
+      <p className="text-muted-foreground mt-4 text-sm">
+        A searchable index of community packages will be listed here. Until then, packages are shared by their repository address.
+      </p>
     </main>
   );
 }
