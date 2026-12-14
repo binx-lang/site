@@ -13,7 +13,7 @@ import { createHighlighter, type LanguageRegistration } from "shiki";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
-import binxGrammar from "../../../editors/binx-grammar/binx.tmLanguage.json";
+import binxGrammar from "../../content/grammar/binx.tmLanguage.json";
 import { siteHref } from "@/lib/content";
 
 export const binxLanguage = { ...binxGrammar, name: "binx", aliases: ["bx"] } as unknown as LanguageRegistration;

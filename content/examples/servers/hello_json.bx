@@ -1,0 +1,29 @@
+# A JSON web server. Every connection gets its own lightweight process.
+#
+#   binx run examples/servers/hello_json.bx
+#   curl localhost:8080/
+
+import http
+
+type Hello {
+  message: String
+  version: Int
+}
+
+type Health {
+  status: String
+  uptime_checks: List[String]
+}
+
+fn route(req: http.Request) -> http.Response {
+  match req.path {
+    "/" -> http.json(Hello(message: "Hello from BinX!", version: 1))
+    "/health" -> http.json(Health("ok", ["db", "cache"]))
+    _ -> http.text("not found").status(404)
+  }
+}
+
+fn main() {
+  print("Listening on http://localhost:8080")
+  http.serve(8080, route)
+}

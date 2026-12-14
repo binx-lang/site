@@ -1,0 +1,46 @@
+# BinX documentation
+
+BinX is a simple, safe and fast programming language. It compiles to native machine code, has no garbage collector, and can run millions of lightweight processes.
+
+| Guide | What it covers |
+|---|---|
+| [Getting started](getting-started.md) | Installing, your first program, and a quick comparison with PHP |
+| [Language reference](language.md) | Every keyword, type, operator and statement, with examples |
+| [Standard library](stdlib.md) | `net`, `http`, `json` and `time` |
+| [Concurrency](concurrency.md) | Processes, channels and how the scheduler works |
+| [Safety and security](security.md) | What BinX guarantees, which checks run, and what `--unchecked` gives up |
+| [Testing](testing.md) | `binx test`, `assert`, `assert_eq` and `panic` |
+| [Error messages](errors.md) | Every error BinX reports, with a program that causes it and how to fix it |
+| [Packages](packages.md) | `binx.json`, `binx add`, versions, `binx.lock`, and making your own package |
+| [Command line](cli.md) | `binx build`, `run`, `check` (and `--fix`), `fmt` and `test`, every flag, and environment variables |
+| [What BinX is good for](use-cases.md) | The kinds of programs BinX suits best, and the ones it doesn't (yet) |
+| [Developing BinX](development.md) | How the compiler and runtime are built, tests, benchmarks, and how to add a feature |
+
+A first taste:
+
+```
+import http
+
+type Hello {
+  message: String
+  version: Int
+}
+
+fn route(req: http.Request) -> http.Response {
+  match req.path {
+    "/" -> http.json(Hello(message: "Hello from BinX!", version: 1))
+    _ -> http.text("not found").status(404)
+  }
+}
+
+fn main() {
+  http.serve(8080, route)
+}
+```
+
+```sh
+binx build server.bx -o server
+./server            # a native web server: each connection gets its own process
+```
+
+> **Status:** BinX is young. It runs on 64-bit ARM: macOS on Apple Silicon and Linux (Raspberry Pi, ARM servers), and its syntax may still change: the syntax review is still open.

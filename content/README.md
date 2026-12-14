@@ -1,0 +1,102 @@
+# BinX
+
+**A simple, safe, fast programming language that compiles to native code.** As easy to read as PHP or Visual Basic, as fast as C and Rust, and as good at concurrency as Erlang.
+
+```
+import http
+
+type Hello {
+  message: String
+  version: Int
+}
+
+fn route(req: http.Request) -> http.Response {
+  match req.path {
+    "/" -> http.json(Hello(message: "Hello from Montreal!", version: 1))
+    _ -> http.text("not found").status(404)
+  }
+}
+
+fn main() {
+  http.serve(8080, route)    # one lightweight process per connection
+}
+```
+
+`binx build server.bx` turns that into a single native program of a few hundred KB. It serves about 140,000 JSON requests per second on a laptop, using 3 to 5 MB of memory.
+
+- **Simple**: reads almost like English. Blocks use curly braces as in PHP, C, Rust and Go, types are inferred, and there's no `$` and no semicolons.
+- **Safe**: no null (only `T?` can be `none`, and the compiler makes you handle it), no implicit conversions, values that never change behind your back, and overflow, division by zero and bad indexes caught. Your code can't touch raw memory.
+- **Fast and lean**: native machine code, with no garbage collector and no virtual machine. Code that only computes goes through LLVM, the optimizer behind C's clang and Rust.
+- **Massively concurrent**: millions of lightweight processes, as in Erlang and Go. A crash stops only its own process, so one bad request can't take a server down.
+
+## How it compares
+
+Measured natively on one M1 Mac, with the same programs in every language. Medians of repeated runs; method and caveats are in [`bench/`](bench/compare/README.md).
+
+| | BinX | C | Rust | Go | Erlang | Elixir |
+|---|---|---|---|---|---|---|
+| JSON server, requests/s (2,000 connections) | **141,100** | 139,000 | 115,900 | 100,900 | 88,500 | 87,100 |
+| Memory of that server | 3–5 MB | 1 MB | 3–34 MB | 19–190 MB | 93–152 MB | 107–162 MB |
+| 1 million processes alive at once | **0.96 s, 338 MB** | | 1.03 s, 501 MB | 2.32 s, 2.4 GB | 2.33 s, 2.4 GB | 2.97 s, 2.2 GB |
+| Hash map, 1M keys + 10M lookups | **0.24 s** | 0.61 s | 0.46 s | 0.53 s | | |
+| Exact decimals, 5M invoice lines | 0.25 s | | 0.23 s | 1.73 s | | |
+| Matrix multiply 600×600, `--unchecked` | 0.73 s | 0.70 s | 0.72 s | | | |
+| Planet simulation (Float) | **0.65 s** | 0.98 s | 0.76 s | 1.02 s | | |
+
+With 100 connections, hand-written C still serves more requests than BinX (184k against 142k). On floating-point code BinX now leads too, by unrolling short loops the way Rust does for fixed-size arrays. The [roadmap](docs/roadmap.md) tracks what's left.
+
+## Getting started
+
+Requirements: 64-bit ARM, on macOS (Apple Silicon, with the Xcode Command Line Tools) or Linux (a C compiler, and clang 15 or newer for the best speed), plus Rust to build the compiler.
+
+```sh
+cargo build --release
+./target/release/binx run examples/tour.bx          # compile and run
+./target/release/binx build examples/fib.bx -o fib  # a native program
+./target/release/binx check examples/tour.bx        # type-check only
+./target/release/binx fmt examples                  # format .bx files
+./target/release/binx test                          # run the *_test.bx files
+```
+
+Then read the [getting started guide](docs/getting-started.md), or try BinX in the browser in the playground on the website.
+
+## Documentation
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | Install, first program, first web server |
+| [The language](docs/language.md) | Every feature, with examples |
+| [Standard library](docs/stdlib.md) | `http`, `json`, `net`, `time`, `math` |
+| [Concurrency](docs/concurrency.md) | Processes, channels, crash isolation |
+| [Safety and security](docs/security.md) | What BinX guarantees, and what `--unchecked` gives up |
+| [Testing](docs/testing.md) | `binx test`, `assert`, `assert_eq` and `panic` |
+| [Packages](docs/packages.md) | `binx add`, `binx.json`, `binx.lock` |
+| [Command line](docs/cli.md) | Every command, flag and environment variable |
+| [What BinX is good for](docs/use-cases.md) | Web services, real-time systems, science, tools, hardware |
+| [Developing BinX](docs/development.md) | How the compiler works, tests, benchmarks |
+| [Roadmap](docs/roadmap.md), [changelog](CHANGELOG.md), [ideas](IDEAS.md) | Where BinX is going, and where it's been |
+
+## The BinX repositories
+
+| Repository | What it is |
+|---|---|
+| **binx** (this one) | The compiler, runtime, standard library, examples, tests, benchmarks and documentation |
+| [site](https://github.com/binx-lang/site) | The website and the in-browser playground |
+| [editors](https://github.com/binx-lang/editors) | Syntax highlighting, and later editor plugins and a language server |
+| [packages](https://github.com/binx-lang/packages) | The package index |
+
+## Status
+
+BinX is young: version **0.1.0-dev**. It runs on 64-bit ARM (Apple Silicon Macs, Linux on ARM servers and Raspberry Pi); Intel and AMD processors, HTTPS, files and databases are next on the [roadmap](docs/roadmap.md).
+
+## Contributing
+
+Every change comes with a test, and the whole existing suite must still pass; GitHub checks both on every pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Security
+
+Please report vulnerabilities privately to **security@binx-lang.org**, not in a public issue. See [SECURITY.md](SECURITY.md).
+
+## The name
+
+BinX is named after Binx, the black cat in the 1993 film *Hocus Pocus* (released as *Abracadabra* in Brazil). The language's creator watched it as a kid in the 90s and had an imaginary cat named Binx for years afterwards, written BinX for fun. That's why the logo is a cat.

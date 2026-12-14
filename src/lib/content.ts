@@ -6,12 +6,13 @@ import path from "node:path";
 import { cache } from "react";
 
 /**
- * The site's content comes from the BinX repository itself (`../binx`, checked out next to this
- * one): the guides in `docs/` (the same files you read on GitHub), CHANGELOG.md, IDEAS.md and
- * SECURITY.md at its root, and the examples. Nothing is copied into the site, so the docs and the
- * site can't drift apart.
+ * The site's content comes from the BinX repository: the guides in `docs/` (the same files you
+ * read on GitHub), CHANGELOG.md, IDEAS.md and SECURITY.md at its root, and the examples.
+ * `scripts/sync-content.mjs` copies them into `content/` before every `npm run dev` and
+ * `npm run build` when `../binx` is checked out next to this repository; hosts that clone only
+ * this repository (Vercel) build from the committed copy.
  */
-export const REPO = path.join(process.cwd(), "..", "binx");
+export const REPO = path.join(process.cwd(), "content");
 
 export interface DocEntry {
   slug: string;

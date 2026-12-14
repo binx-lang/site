@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync": "node scripts/sync-content.mjs",
+    "predev": "node scripts/sync-content.mjs",
     "dev": "next dev -p 2999",
+    "prebuild": "node scripts/sync-content.mjs",
     "build": "next build",
     "start": "next start -p 2999",
     "lint": "eslint"

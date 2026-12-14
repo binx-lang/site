@@ -1,0 +1,63 @@
+# Crash isolation: a panic stops only the process it happens in (as in
+# Erlang). Each of these processes crashes; main goes on. Their panics
+# go to stderr.
+# test-checked-only (it crashes on purpose through the checks)
+
+import time
+
+type Box {
+  name: String
+  items: List[String]
+}
+
+fn overflow(out: Channel[String]) {
+  let b = Box(name: "overflow holder", items: ["a", "b", "c"])
+  var x = 9223372036854775000
+  while true {
+    x = x + 1
+  }
+  out.send(b.name)
+}
+
+fn bad_index(out: Channel[String]) {
+  let xs = ["one", "two"]
+  let s = "held {xs[0]}"
+  out.send(xs[5] + s)
+}
+
+fn bad_slice(out: Channel[String]) {
+  let s = "hello world"
+  out.send(s.slice(3, 99))
+}
+
+fn divide(n: Int, out: Channel[String]) {
+  let words = "a b c".split(" ")
+  out.send("{words.len() / n}")
+}
+
+fn deep(n: Int) -> Int {
+  let s = "frame {n}"
+  deep(n + 1) + s.len()
+}
+
+fn forever(out: Channel[String]) {
+  out.send("{deep(0)}")
+}
+
+fn closed_send(c: Channel[Int]) {
+  c.close()
+  c.send(1)
+}
+
+fn main() {
+  let out: Channel[String] = channel()
+  spawn overflow(out)
+  spawn bad_index(out)
+  spawn bad_slice(out)
+  spawn divide(0, out)
+  let c: Channel[Int] = channel()
+  spawn closed_send(c)
+  time.sleep(300)
+  spawn divide(1, out)
+  print("still running: ", out.receive() ?? "nothing")
+}

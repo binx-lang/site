@@ -7,11 +7,13 @@ npm install
 npm run dev     # http://localhost:2999
 ```
 
-It reads content from the BinX repositories checked out next to it (`binx/`, `editors/`), so keep them side by side:
+Its content comes from the other BinX repositories. `npm run dev` and `npm run build` first copy it into `content/` (`scripts/sync-content.mjs`) when `binx/` and `editors/` are checked out next to this folder. **Commit `content/` after changing the docs or examples**: hosts that clone only this repository, like Vercel, build from that copy. `npm run sync` copies without building.
+
+The copy holds:
 
 | Reads | For |
 |---|---|
-| `../binx/docs/*.md`, `../binx/CHANGELOG.md`, `../binx/IDEAS.md`, `../binx/SECURITY.md` | The docs, roadmap, changelog, ideas and security pages (rendered and searched from the markdown) |
-| `../editors/binx-grammar/` | Highlighting BinX code |
-| `../binx/examples/` | The playground's examples |
+| `content/docs/*.md`, `CHANGELOG.md`, `IDEAS.md`, `SECURITY.md` (from `../binx`) | The docs, roadmap, changelog, ideas and security pages (rendered and searched from the markdown) |
+| `content/grammar/` (from `../editors/binx-grammar/`) | Highlighting BinX code |
+| `content/examples/` (from `../binx/examples/`) | The playground's and Science page's examples |
 | `public/playground/binx.wasm` | The playground's checker, formatter and interpreter, built from the compiler (see `../binx/wasm/`) |

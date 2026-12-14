@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "BinX",
+  "scopeName": "source.binx",
+  "fileTypes": ["bx"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string-double" },
+    { "include": "#string-single" },
+    { "include": "#declaration" },
+    { "include": "#keyword" },
+    { "include": "#constant" },
+    { "include": "#number" },
+    { "include": "#type" },
+    { "include": "#call" },
+    { "include": "#operator" }
+  ],
+  "repository": {
+    "comment": { "name": "comment.line.number-sign.binx", "match": "#.*$" },
+    "string-double": {
+      "name": "string.quoted.double.binx",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.binx", "match": "\\\\." },
+        {
+          "name": "meta.interpolation.binx",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.binx" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.binx" } },
+          "contentName": "source.binx",
+          "patterns": [{ "include": "$self" }]
+        }
+      ]
+    },
+    "string-single": {
+      "name": "string.quoted.single.binx",
+      "begin": "'",
+      "end": "'",
+      "patterns": [{ "name": "constant.character.escape.binx", "match": "\\\\['\\\\]" }]
+    },
+    "declaration": {
+      "patterns": [
+        {
+          "match": "\\b(fn)\\s+([a-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "keyword.declaration.function.binx" }, "2": { "name": "entity.name.function.binx" } }
+        },
+        {
+          "match": "\\b(type)\\s+([A-Z][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "keyword.declaration.type.binx" }, "2": { "name": "entity.name.type.binx" } }
+        },
+        {
+          "match": "\\b(let|var)\\s+([a-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "storage.type.binx" }, "2": { "name": "variable.other.binx" } }
+        },
+        {
+          "match": "\\b(import)\\s+([a-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "keyword.control.import.binx" }, "2": { "name": "entity.name.namespace.binx" } }
+        }
+      ]
+    },
+    "keyword": {
+      "patterns": [
+        { "name": "keyword.control.binx", "match": "\\b(if|else|while|for|in|match|return|break|continue|spawn)\\b" },
+        { "name": "keyword.other.binx", "match": "\\b(fn|type|let|var|import|extern|unsafe)\\b" },
+        { "name": "keyword.operator.logical.binx", "match": "\\b(and|or|not)\\b" }
+      ]
+    },
+    "constant": {
+      "patterns": [
+        { "name": "constant.language.binx", "match": "\\b(true|false|none)\\b" },
+        { "name": "support.function.builtin.binx", "match": "\\b(some|print|channel)\\b(?=\\s*\\()" }
+      ]
+    },
+    "number": { "name": "constant.numeric.binx", "match": "\\b(0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)\\b" },
+    "type": { "name": "entity.name.type.binx", "match": "\\b[A-Z][A-Za-z0-9_]*\\b" },
+    "call": { "name": "entity.name.function.call.binx", "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\s*\\()" },
+    "operator": {
+      "patterns": [
+        { "name": "keyword.operator.arrow.binx", "match": "->" },
+        { "name": "keyword.operator.binx", "match": "\\?\\?|\\.\\.|\\+\\+|--|[-+*/%]=?|==|!=|<=|>=|<|>|=|\\?" }
+      ]
+    }
+  }
+}
