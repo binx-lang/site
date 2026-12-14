@@ -11,7 +11,7 @@ const KEYWORDS = new Set([
   "end", "import", "spawn", "and", "or", "not", "extern",
 ]);
 const CONSTANTS = new Set(["true", "false", "none", "some"]);
-const TYPES = new Set(["Int", "Float", "Decimal", "Bool", "String", "List", "Channel", "Json"]);
+const TYPES = new Set(["Int", "Float", "Decimal", "Bool", "String", "List", "Map", "Channel", "Json"]);
 
 interface State {
   /** Inside "…{": how many interpolation braces are open, per string level. */
