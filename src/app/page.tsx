@@ -86,7 +86,7 @@ const FIELDS = [
   {
     icon: Globe,
     title: "Web services and APIs",
-    text: "A JSON API in one small binary: the fastest server in our benchmark, in about 5 MB of memory.",
+    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 5 MB of memory.",
     href: "/docs/stdlib",
     cta: "The http module",
     today: true,
@@ -183,20 +183,22 @@ export default async function Home() {
       <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">The fastest web server we measured, in the least memory</h2>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than Rust, Go and Erlang, in 5 MB</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The same JSON server in six languages, run natively on the same M1 Mac at 2,000 concurrent connections. Each BinX connection is its own process.
+              Hand-written C, with one event loop per core and no safety checks, is still faster.
               Method and caveats are in the repository (<code className="font-mono text-sm">bench/compare</code>).
             </p>
             <BenchTable
               unit="requests / second"
               rows={[
-                ["BinX", 128600, "5 MB"],
-                ["Rust + tokio", 114900, "34 MB"],
-                ["Go (minimal HTTP)", 102300, "189 MB"],
-                ["Go net/http", 93800, "76 MB"],
-                ["Elixir", 86500, "170 MB"],
-                ["Erlang/OTP", 86200, "154 MB"],
+                ["C (hand-written)", 147400, "1 MB"],
+                ["BinX", 127700, "5 MB"],
+                ["Rust + tokio", 110100, "34 MB"],
+                ["Go (minimal HTTP)", 101900, "200 MB"],
+                ["Go net/http", 93800, "79 MB"],
+                ["Erlang/OTP", 85200, "160 MB"],
+                ["Elixir", 84500, "163 MB"],
               ]}
             />
           </div>
@@ -209,11 +211,11 @@ export default async function Home() {
               unit="peak memory"
               lowerIsBetter
               rows={[
-                ["BinX", 323, "0.95 s"],
-                ["Rust + tokio", 501, "1.05 s"],
-                ["Erlang/OTP", 2400, "2.50 s"],
-                ["Elixir", 2500, "2.92 s"],
-                ["Go", 2600, "2.15 s"],
+                ["BinX", 339, "0.91 s"],
+                ["Rust + tokio", 501, "1.02 s"],
+                ["Elixir", 2000, "3.00 s"],
+                ["Erlang/OTP", 2100, "2.46 s"],
+                ["Go", 2200, "2.53 s"],
               ]}
               format={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GB` : `${v} MB`)}
             />
