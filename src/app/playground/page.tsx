@@ -22,7 +22,7 @@ async function examples(): Promise<PlaygroundExample[]> {
         .split("\n")
         .filter((l) => !/^# test-/.test(l))
         .join("\n");
-      return { id: e.id, title: e.title, group: e.group, source };
+      return { id: e.id, title: e.title, group: e.group, source, native: "native" in e ? e.native : undefined };
     }),
   );
 }

@@ -17,6 +17,8 @@ export interface PlaygroundExample {
   title: string;
   group: string;
   source: string;
+  /** Milliseconds this example takes built natively, when measured. */
+  native?: number;
 }
 
 interface BxDiag {
@@ -179,6 +181,10 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     const w = new Worker("/playground/worker.js");
     runner.current = w;
     let total = 0;
+    // The native time applies only while the example is unchanged.
+    const source = v.state.doc.toString();
+    const ex = examples.find((x) => x.id === exampleId);
+    const native = ex?.native !== undefined && ex.source === source ? ex.native : undefined;
     w.onmessage = (e) => {
       const m = e.data;
       if (m.type === "output") {
@@ -199,15 +205,24 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
         setStatus("Didn't compile: fix the errors above (they're underlined in the editor).");
         stop();
       } else if (m.type === "done") {
-        setStatus(m.code === 0 ? `Finished in ${m.ms} ms.` : `Stopped with exit code ${m.code} after ${m.ms} ms.`);
+        if (m.code !== 0) {
+          setStatus(`Stopped with exit code ${m.code} after ${m.ms} ms.`);
+        } else if (native !== undefined) {
+          const times = Math.max(1, Math.round(m.ms / native));
+          setStatus(
+            `Finished in ${m.ms} ms in your browser's interpreter. Built natively with binx build, it takes ${native} ms on a MacBook: about ${times}× faster.`,
+          );
+        } else {
+          setStatus(`Finished in ${m.ms} ms.`);
+        }
         stop();
       } else if (m.type === "crash") {
         setStatus(`The playground failed: ${m.message}`);
         stop();
       }
     };
-    w.postMessage({ id: 1, type: "run", source: v.state.doc.toString() });
-  }, [stop]);
+    w.postMessage({ id: 1, type: "run", source });
+  }, [stop, examples, exampleId]);
 
   const format = useCallback(async () => {
     const v = view.current;

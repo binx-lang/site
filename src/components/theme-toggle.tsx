@@ -13,14 +13,16 @@ export function ThemeToggle() {
     () => true,
     () => false,
   );
-  const next = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
-  const Icon = !mounted ? Monitor : theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  // Until mounted, render what the server did ("system"), so hydration matches.
+  const current = mounted ? (theme ?? "system") : "system";
+  const next = current === "light" ? "dark" : current === "dark" ? "system" : "light";
+  const Icon = current === "light" ? Sun : current === "dark" ? Moon : Monitor;
   return (
     <button
       type="button"
       onClick={() => setTheme(next)}
-      aria-label={`Theme: ${mounted ? theme : "system"}. Switch to ${next}`}
-      title={`Theme: ${mounted ? theme : "system"}`}
+      aria-label={`Theme: ${current}. Switch to ${next}`}
+      title={`Theme: ${current}`}
       className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-9 items-center justify-center rounded-lg transition-colors"
     >
       <Icon className="size-4" />

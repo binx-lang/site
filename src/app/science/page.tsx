@@ -171,7 +171,7 @@ export default async function SciencePage() {
             <p className="text-muted-foreground mt-4 leading-7">
               The core loop of sequencing quality control, written the same way in each language and run natively on the same Mac. Every version prints the
               same answer. With all its safety checks on, BinX ties Rust, beats C by a quarter and plain Python by about 190 times. The checks even help: they
-              tell the optimizer that values can't silently wrap around.
+              tell the optimizer that values can&apos;t silently wrap around.
             </p>
             <p className="text-muted-foreground mt-4 text-sm">
               Source and script: <code className="font-mono">compiler/bench/science/</code>

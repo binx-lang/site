@@ -1,4 +1,8 @@
-/** Playground examples: real programs from the compiler repository, checked by its test suite. */
+/**
+ * Playground examples: real programs from the compiler repository, checked by its test suite.
+ * `native`: milliseconds the same program takes built natively (`binx build`, MacBook with
+ * Apple Silicon, best of 7 runs), shown next to the time the browser's interpreter took.
+ */
 export const EXAMPLES = [
   { id: "hello", title: "Hello, world", file: "compiler/examples/hello.bx", group: "Language" },
   { id: "tour", title: "A tour of the language", file: "compiler/examples/tour.bx", group: "Language" },
@@ -10,6 +14,12 @@ export const EXAMPLES = [
   { id: "overflow", title: "Overflow is an error", file: "compiler/examples/overflow.bx", group: "Language" },
   { id: "json", title: "JSON encoding", file: "compiler/examples/json.bx", group: "Language" },
   { id: "json-decode", title: "JSON decoding", file: "compiler/examples/json_decode.bx", group: "Language" },
+  { id: "pi-digits", title: "500 digits of pi", file: "compiler/examples/math/pi_digits.bx", group: "Math", native: 6.3 },
+  { id: "mandelbrot", title: "The Mandelbrot set", file: "compiler/examples/math/mandelbrot.bx", group: "Math", native: 3.5 },
+  { id: "solar-system", title: "A year on each planet (gravity)", file: "compiler/examples/math/solar_system.bx", group: "Math", native: 11 },
+  { id: "primes", title: "Primes below 3 million", file: "compiler/examples/math/primes.bx", group: "Math", native: 13.2 },
+  { id: "collatz", title: "Collatz: the longest chain", file: "compiler/examples/math/collatz.bx", group: "Math", native: 22.6 },
+  { id: "amicable", title: "Perfect and amicable numbers", file: "compiler/examples/math/amicable.bx", group: "Math", native: 4.3 },
   { id: "dna-basics", title: "DNA basics", file: "compiler/examples/science/dna_basics.bx", group: "Science" },
   { id: "dna-kmers", title: "Sequencing QC: k-mers", file: "compiler/examples/science/dna_kmers.bx", group: "Science" },
   { id: "dna-align", title: "Sequence alignment", file: "compiler/examples/science/dna_align.bx", group: "Science" },
