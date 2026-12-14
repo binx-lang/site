@@ -1,0 +1,337 @@
+"use client";
+
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { bracketMatching, indentOnInput, indentUnit } from "@codemirror/language";
+import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
+import { EditorState } from "@codemirror/state";
+import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
+import { AlignLeft, Check, Copy, Loader2, Play, Square, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { binxHighlight, binxLanguage } from "@/components/playground/binx-language";
+import { cn } from "@/lib/utils";
+
+export interface PlaygroundExample {
+  id: string;
+  title: string;
+  source: string;
+}
+
+interface BxDiag {
+  kind: "error" | "unused";
+  from: number;
+  to: number;
+  line: number;
+  col: number;
+  message: string;
+  help: string | null;
+  rendered: string;
+}
+
+type Line = { stream: "out" | "err" | "info"; text: string };
+
+/** A long-lived worker for checking and formatting (fast; one request at a time). */
+function useCheckWorker() {
+  const ref = useRef<Worker | null>(null);
+  const pending = useRef(new Map<number, (v: unknown) => void>());
+  const seq = useRef(0);
+  useEffect(() => {
+    const w = new Worker("/playground/worker.js");
+    w.onmessage = (e) => {
+      const done = pending.current.get(e.data.id);
+      pending.current.delete(e.data.id);
+      done?.(e.data);
+    };
+    ref.current = w;
+    return () => w.terminate();
+  }, []);
+  return useCallback(<T,>(type: "check" | "format", source: string) => {
+    return new Promise<T>((resolve) => {
+      const id = ++seq.current;
+      pending.current.set(id, resolve as (v: unknown) => void);
+      ref.current?.postMessage({ id, type, source });
+    });
+  }, []);
+}
+
+const editorTheme = EditorView.theme({
+  "&": { height: "100%", fontSize: "13.5px", backgroundColor: "transparent", color: "var(--foreground)" },
+  ".cm-scroller": { fontFamily: "var(--font-geist-mono), ui-monospace, monospace", lineHeight: "1.65" },
+  ".cm-content": { padding: "14px 0", caretColor: "var(--foreground)" },
+  ".cm-gutters": { backgroundColor: "transparent", border: "none", color: "var(--muted-foreground)" },
+  ".cm-activeLine": { backgroundColor: "color-mix(in oklab, var(--muted) 55%, transparent)" },
+  ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--foreground)" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": {
+    backgroundColor: "color-mix(in oklab, var(--brand) 22%, transparent) !important",
+  },
+  ".cm-cursor": { borderLeftColor: "var(--foreground)" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-tooltip": { backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "8px", color: "var(--popover-foreground)" },
+  ".cm-diagnostic": { fontFamily: "var(--font-sans)", fontSize: "13px", padding: "6px 10px" },
+  ".cm-lintRange-error": { backgroundImage: "none", textDecoration: "underline wavy var(--danger)", textUnderlineOffset: "3px" },
+  ".cm-lintRange-warning": { backgroundImage: "none", textDecoration: "underline wavy var(--warning)", textUnderlineOffset: "3px" },
+});
+
+export function Playground({ examples, initial }: { examples: PlaygroundExample[]; initial: string }) {
+  const router = useRouter();
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  const runner = useRef<Worker | null>(null);
+  const ask = useCheckWorker();
+  const askRef = useRef(ask);
+  const [exampleId, setExampleId] = useState(initial);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [running, setRunning] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [diags, setDiags] = useState<BxDiag[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    askRef.current = ask;
+  }, [ask]);
+
+  const sourceFor = useCallback(
+    (id: string) => {
+      if (id === "shared" && typeof window !== "undefined" && window.location.hash.startsWith("#code=")) {
+        try {
+          return decodeURIComponent(escape(atob(window.location.hash.slice(6))));
+        } catch {
+          /* fall through to an example */
+        }
+      }
+      return (examples.find((e) => e.id === id) ?? examples[0]).source;
+    },
+    [examples],
+  );
+
+  // The editor (created once).
+  useEffect(() => {
+    if (!host.current) return;
+    const check = linter(
+      async (v) => {
+        const src = v.state.doc.toString();
+        const r = await askRef.current<{ diagnostics: BxDiag[] }>("check", src);
+        setDiags(r.diagnostics);
+        return r.diagnostics.map(
+          (d): Diagnostic => ({
+            from: Math.min(d.from, v.state.doc.length),
+            to: Math.min(Math.max(d.to, d.from + 1), v.state.doc.length),
+            severity: d.kind === "unused" ? "warning" : "error",
+            message: d.help ? `${d.message}\n${d.help}` : d.message,
+          }),
+        );
+      },
+      { delay: 250 },
+    );
+    const v = new EditorView({
+      parent: host.current,
+      state: EditorState.create({
+        doc: sourceFor(initial),
+        extensions: [
+          lineNumbers(),
+          highlightActiveLineGutter(),
+          highlightActiveLine(),
+          history(),
+          drawSelection(),
+          indentOnInput(),
+          bracketMatching(),
+          indentUnit.of("  "),
+          EditorState.tabSize.of(2),
+          binxLanguage,
+          binxHighlight,
+          check,
+          lintGutter(),
+          editorTheme,
+          keymap.of([
+            { key: "Mod-Enter", run: () => (document.getElementById("pg-run")?.click(), true) },
+            { key: "Shift-Alt-f", run: () => (document.getElementById("pg-format")?.click(), true) },
+            ...defaultKeymap,
+            ...historyKeymap,
+            indentWithTab,
+          ]),
+        ],
+      }),
+    });
+    view.current = v;
+    return () => v.destroy();
+    // Created once; examples switch by replacing the document.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const stop = useCallback((note?: string) => {
+    runner.current?.terminate();
+    runner.current = null;
+    setRunning(false);
+    if (note) setStatus(note);
+  }, []);
+
+  useEffect(() => () => runner.current?.terminate(), []);
+
+  const run = useCallback(() => {
+    const v = view.current;
+    if (!v) return;
+    runner.current?.terminate();
+    setLines([]);
+    setStatus(null);
+    setRunning(true);
+    const w = new Worker("/playground/worker.js");
+    runner.current = w;
+    let total = 0;
+    w.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "output") {
+        total += (m.out?.length ?? 0) + (m.err?.length ?? 0);
+        // Keep the page responsive with programs that print forever.
+        if (total > 2_000_000) {
+          stop("Stopped: the program printed more than 2 MB.");
+          return;
+        }
+        setLines((ls) => {
+          const next = [...ls];
+          if (m.out) next.push({ stream: "out", text: m.out });
+          if (m.err) next.push({ stream: "err", text: m.err });
+          return next;
+        });
+      } else if (m.type === "run-error") {
+        setLines(m.diagnostics.map((d: BxDiag) => ({ stream: "err", text: d.rendered })));
+        setStatus("Didn't compile: fix the errors above (they're underlined in the editor).");
+        stop();
+      } else if (m.type === "done") {
+        setStatus(m.code === 0 ? `Finished in ${m.ms} ms.` : `Stopped with exit code ${m.code} after ${m.ms} ms.`);
+        stop();
+      } else if (m.type === "crash") {
+        setStatus(`The playground failed: ${m.message}`);
+        stop();
+      }
+    };
+    w.postMessage({ id: 1, type: "run", source: v.state.doc.toString() });
+  }, [stop]);
+
+  const format = useCallback(async () => {
+    const v = view.current;
+    if (!v) return;
+    const src = v.state.doc.toString();
+    const r = await ask<{ ok: boolean; text?: string; diagnostics?: BxDiag[] }>("format", src);
+    if (r.ok && r.text !== undefined && r.text !== src) {
+      v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: r.text } });
+    } else if (!r.ok) {
+      setStatus("Can't format: the code has a syntax error.");
+    }
+  }, [ask]);
+
+  const loadExample = (id: string) => {
+    setExampleId(id);
+    stop();
+    setLines([]);
+    setStatus(null);
+    const v = view.current;
+    if (v) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: sourceFor(id) } });
+    router.replace(`/playground?example=${id}`, { scroll: false });
+  };
+
+  const share = async () => {
+    const v = view.current;
+    if (!v) return;
+    const code = btoa(unescape(encodeURIComponent(v.state.doc.toString())));
+    const url = `${window.location.origin}/playground?example=shared#code=${code}`;
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const errors = diags.filter((d) => d.kind === "error").length;
+  const unused = diags.length - errors;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
+      <section className="bg-code flex min-h-[26rem] min-w-0 flex-[1.25] flex-col overflow-hidden rounded-2xl border">
+        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
+          <select
+            aria-label="Example"
+            value={examples.some((e) => e.id === exampleId) ? exampleId : ""}
+            onChange={(e) => loadExample(e.target.value)}
+            className="bg-background h-8 max-w-56 rounded-lg border px-2 text-sm"
+          >
+            {!examples.some((e) => e.id === exampleId) && <option value="">Your code</option>}
+            {examples.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.title}
+              </option>
+            ))}
+          </select>
+          <span className="text-muted-foreground ms-1 hidden font-mono text-xs sm:inline">main.bx</span>
+          <span className="ms-auto flex items-center gap-1.5">
+            <button
+              id="pg-format"
+              onClick={format}
+              title="Format (Shift+Alt+F)"
+              className="hover:bg-muted text-muted-foreground hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm"
+            >
+              <AlignLeft className="size-4" /> <span className="hidden sm:inline">Format</span>
+            </button>
+            <button
+              onClick={share}
+              title="Copy a link to this code"
+              className="hover:bg-muted text-muted-foreground hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm"
+            >
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />} <span className="hidden sm:inline">{copied ? "Copied" : "Share"}</span>
+            </button>
+            {running ? (
+              <button
+                onClick={() => stop("Stopped.")}
+                className="bg-danger inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-white"
+              >
+                <Square className="size-3.5 fill-current" /> Stop
+              </button>
+            ) : (
+              <button
+                id="pg-run"
+                onClick={run}
+                title="Run (⌘↵)"
+                className="bg-primary text-primary-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium"
+              >
+                <Play className="size-3.5 fill-current" /> Run
+              </button>
+            )}
+          </span>
+        </div>
+        <div ref={host} className="min-h-0 flex-1 overflow-auto" />
+        <div className="text-muted-foreground flex items-center gap-3 border-t px-3 py-1.5 text-xs">
+          {errors > 0 ? (
+            <span className="text-danger inline-flex items-center gap-1">
+              <TriangleAlert className="size-3.5" /> {errors} error{errors > 1 ? "s" : ""}
+            </span>
+          ) : unused > 0 ? (
+            <span className="text-warning inline-flex items-center gap-1">
+              <TriangleAlert className="size-3.5" /> {unused} unused (an error when you run it)
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1">
+              <Check className="size-3.5" /> No problems
+            </span>
+          )}
+          <span className="ms-auto">
+            <kbd className="font-mono">⌘↵</kbd> run · <kbd className="font-mono">⇧⌥F</kbd> format
+          </span>
+        </div>
+      </section>
+
+      <section className="flex min-h-[18rem] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border">
+        <div className="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-medium">
+          Output
+          {running && <Loader2 className="text-muted-foreground size-3.5 animate-spin" />}
+        </div>
+        <pre className="min-h-0 flex-1 overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap">
+          {lines.length === 0 && !running && !status && <span className="text-muted-foreground">Press Run to compile and run the program in your browser.</span>}
+          {lines.map((l, i) => (
+            <span key={i} className={cn(l.stream === "err" && "text-danger")}>
+              {l.text}
+            </span>
+          ))}
+        </pre>
+        {status && <p className="text-muted-foreground border-t px-4 py-2 text-xs">{status}</p>}
+      </section>
+    </div>
+  );
+}
