@@ -11,7 +11,7 @@ const KEYWORDS = new Set([
   "end", "import", "spawn", "and", "or", "not", "extern",
 ]);
 const CONSTANTS = new Set(["true", "false", "none", "some"]);
-const TYPES = new Set(["Int", "Bool", "String", "List", "Channel", "Json"]);
+const TYPES = new Set(["Int", "Float", "Bool", "String", "List", "Channel", "Json"]);
 
 interface State {
   /** Inside "…{": how many interpolation braces are open, per string level. */
@@ -64,7 +64,8 @@ const parser: StreamParser<State> = {
       return "string";
     }
     if (/\d/.test(ch)) {
-      stream.match(/^\d[\d_]*/);
+      // Whole numbers and Floats: 42, 1_000, 3.14, 2e9, 1.5e-7 (not the `..` of a range).
+      stream.match(/^\d[\d_]*(\.\d[\d_]*)?([eE][+-]?\d+)?/);
       return "number";
     }
     if (/[A-Za-z_]/.test(ch)) {
