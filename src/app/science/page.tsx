@@ -84,11 +84,11 @@ const SHOWCASES: Showcase[] = [
 ];
 
 const KMER_BENCH = [
+  { name: "BinX (all checks on)", seconds: 0.26, binx: true },
   { name: "Rust", seconds: 0.26, binx: false },
-  { name: "C", seconds: 0.36, binx: false },
-  { name: "BinX --unchecked", seconds: 0.36, binx: true },
-  { name: "BinX (all checks on)", seconds: 0.41, binx: true },
-  { name: "Go", seconds: 0.93, binx: false },
+  { name: "BinX --unchecked", seconds: 0.35, binx: true },
+  { name: "C", seconds: 0.35, binx: false },
+  { name: "Go", seconds: 0.9, binx: false },
   { name: "Python", seconds: 48.7, binx: false },
 ];
 
@@ -170,7 +170,8 @@ export default async function SciencePage() {
             <h2 className="text-2xl font-semibold tracking-tight">Measured: counting k-mers in 200 million bases</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The core loop of sequencing quality control, written the same way in each language and run natively on the same Mac. Every version prints the
-              same answer. BinX ties C and runs about 120 times faster than plain Python, with all its safety checks still on.
+              same answer. With all its safety checks on, BinX ties Rust, beats C by a quarter and plain Python by about 190 times. The checks even help: they
+              tell the optimizer that values can't silently wrap around.
             </p>
             <p className="text-muted-foreground mt-4 text-sm">
               Source and script: <code className="font-mono">compiler/bench/science/</code>
