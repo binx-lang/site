@@ -8,7 +8,7 @@ import { tags as t } from "@lezer/highlight";
 
 const KEYWORDS = new Set([
   "fn", "type", "let", "var", "if", "else", "while", "for", "in", "match", "return", "break", "continue",
-  "end", "import", "spawn", "and", "or", "not", "extern",
+  "import", "spawn", "and", "or", "not", "extern",
 ]);
 const CONSTANTS = new Set(["true", "false", "none", "some"]);
 const TYPES = new Set(["Int", "Float", "Decimal", "Bool", "String", "List", "Map", "Channel", "Json"]);
@@ -18,11 +18,14 @@ interface State {
   interp: number[];
   inString: false | '"' | "'";
   afterDecl: boolean;
+  /** Open `{` blocks (and Maps), for auto-indentation. */
+  depth: number;
 }
 
 const parser: StreamParser<State> = {
   name: "binx",
-  startState: () => ({ interp: [], inString: false, afterDecl: false }),
+  startState: () => ({ interp: [], inString: false, afterDecl: false, depth: 0 }),
+  copyState: (s) => ({ ...s, interp: [...s.interp] }),
   token(stream, s) {
     if (s.inString) {
       const q = s.inString;
@@ -58,6 +61,10 @@ const parser: StreamParser<State> = {
     }
     if (ch === "{" && s.interp.length) s.interp[s.interp.length - 1]++;
     if (ch === "}" && s.interp.length) s.interp[s.interp.length - 1]--;
+    if (!s.interp.length) {
+      if (ch === "{") s.depth++;
+      if (ch === "}") s.depth = Math.max(0, s.depth - 1);
+    }
     if (ch === '"' || ch === "'") {
       stream.next();
       s.inString = ch;
@@ -86,7 +93,9 @@ const parser: StreamParser<State> = {
     stream.next();
     return null;
   },
-  languageData: { commentTokens: { line: "#" }, indentOnInput: /^\s*(end|else)$/ },
+  // One level per open `{`; a line starting with `}` goes back one.
+  indent: (s, textAfter, cx) => Math.max(0, s.depth - (/^\s*\}/.test(textAfter) ? 1 : 0)) * cx.unit,
+  languageData: { commentTokens: { line: "#" }, indentOnInput: /^\s*\}$/ },
 };
 
 export const binxLanguage = StreamLanguage.define(parser);

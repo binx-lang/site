@@ -5,65 +5,65 @@ import { highlight } from "@/lib/markdown";
 
 const SERVER = `import http
 
-type Hello
+type Hello {
   message: String
   version: Int
-end
+}
 
-fn route(req: http.Request) -> http.Response
-  match req.path
+fn route(req: http.Request) -> http.Response {
+  match req.path {
     "/" -> http.json(Hello(message: "Hello from BinX!", version: 1))
     _ -> http.text("not found").status(404)
-  end
-end
+  }
+}
 
-fn main()
+fn main() {
   http.serve(8080, route)
-end`;
+}`;
 
-const PROCESSES = `fn worker(id: Int, out: Channel[Int])
+const PROCESSES = `fn worker(id: Int, out: Channel[Int]) {
   out.send(id * id)
-end
+}
 
-fn main()
+fn main() {
   let results: Channel[Int] = channel()
-  for i in 0..1_000_000
+  for i in 0..1_000_000 {
     spawn worker(i, results)
-  end
+  }
   var total = 0
-  for i in 0..1_000_000
+  for i in 0..1_000_000 {
     total += results.receive() ?? 0
-  end
+  }
   print("done: {total}")
-end`;
+}`;
 
-const SAFE = `type User
+const SAFE = `type User {
   name: String
   email: String
-end
+}
 
-fn find(users: List[User], email: String) -> User?
-  for u in users
-    if u.email == email
+fn find(users: List[User], email: String) -> User? {
+  for u in users {
+    if u.email == email {
       return u
-    end
-  end
+    }
+  }
   none
-end
+}
 
-fn main()
+fn main() {
   let users = [User("Ana", "ana@mail.com")]
-  match find(users, "ana@mail.com")
+  match find(users, "ana@mail.com") {
     some(u) -> print("found {u.name}")
     none -> print("no such user")
-  end
-end`;
+  }
+}`;
 
 const FEATURES = [
   {
     icon: Feather,
     title: "Simple to read",
-    text: "If you know PHP or Visual Basic, you can read BinX today: fn, if … end, \"Hello {name}\". No semicolons, no $, no ceremony. One formatter, and unused code is refused.",
+    text: "If you know PHP, C, Rust or Go, you can read BinX today: fn, if (…) { … }, \"Hello {name}\". No semicolons, no $, no ceremony. One formatter, and unused code is refused.",
   },
   {
     icon: Cpu,

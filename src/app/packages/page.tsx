@@ -13,13 +13,13 @@ const STD = [
     text: "An HTTP/1.1 server. Every connection is its own process; malformed or oversized requests are refused.",
     use: `import http
 
-fn route(req: http.Request) -> http.Response
+fn route(req: http.Request) -> http.Response {
   http.text("Hello, {req.path}")
-end
+}
 
-fn main()
+fn main() {
   http.serve(8080, route)
-end`,
+}`,
   },
   {
     name: "json",
@@ -27,14 +27,14 @@ end`,
     text: "JSON encoding and decoding for your own types, with the code generated at compile time for each type.",
     use: `import json
 
-type User
+type User {
   name: String
   age: Int
-end
+}
 
-fn main()
+fn main() {
   print(json.encode(User(name: "Ana", age: 31)))
-end`,
+}`,
   },
   {
     name: "net",
@@ -42,23 +42,24 @@ end`,
     text: "TCP: listen, accept, read, write and close. Anything that can fail returns an optional.",
     use: `import net
 
-fn handle(conn: net.Conn)
+fn handle(conn: net.Conn) {
   conn.write("hi")
   conn.close()
-end
+}
 
-fn main()
-  match net.listen(9000)
+fn main() {
+  match net.listen(9000) {
     none -> print("port 9000 is taken")
-    some(server) ->
-      while true
-        match server.accept()
+    some(server) -> {
+      while true {
+        match server.accept() {
           some(conn) -> spawn handle(conn)
           none -> continue
-        end
-      end
-  end
-end`,
+        }
+      }
+    }
+  }
+}`,
   },
   {
     name: "time",
@@ -66,11 +67,11 @@ end`,
     text: "Clocks and waiting. time.sleep pauses only the calling process; the others keep running.",
     use: `import time
 
-fn main()
+fn main() {
   let start = time.now_ms()
   time.sleep(100)
   print("waited {time.now_ms() - start} ms")
-end`,
+}`,
   },
   {
     name: "math",
@@ -78,11 +79,11 @@ end`,
     text: "Trigonometry, logarithms, powers and constants for Float numbers, straight from the system's math library.",
     use: `import math
 
-fn main()
+fn main() {
   let r = 6371.0
   print("Earth's surface: {(4.0 * math.pi() * r * r).round()} km²")
   print("log2(1024) = {math.log2(1024.0)}")
-end`,
+}`,
   },
 ];
 
@@ -99,9 +100,9 @@ binx remove money`,
   );
   const useCode = await highlight(`import money
 
-fn main()
+fn main() {
   print(money.with_tax(1250))
-end`);
+}`);
   return (
     <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-muted-foreground text-sm">Project</p>
