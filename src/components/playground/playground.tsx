@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 export interface PlaygroundExample {
   id: string;
   title: string;
+  group: string;
   source: string;
 }
 
@@ -254,10 +255,16 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
             className="bg-background h-8 max-w-56 rounded-lg border px-2 text-sm"
           >
             {!examples.some((e) => e.id === exampleId) && <option value="">Your code</option>}
-            {examples.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.title}
-              </option>
+            {[...new Set(examples.map((e) => e.group))].map((g) => (
+              <optgroup key={g} label={g}>
+                {examples
+                  .filter((e) => e.group === g)
+                  .map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.title}
+                    </option>
+                  ))}
+              </optgroup>
             ))}
           </select>
           <span className="text-muted-foreground ms-1 hidden font-mono text-xs sm:inline">main.bx</span>

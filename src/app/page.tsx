@@ -1,4 +1,4 @@
-import { ArrowRight, Cpu, Feather, Layers, ShieldCheck } from "lucide-react";
+import { ArrowRight, Cpu, Feather, FlaskConical, Globe, Landmark, Layers, Radio, ShieldCheck, Terminal } from "lucide-react";
 import Link from "next/link";
 
 import { highlight } from "@/lib/markdown";
@@ -82,6 +82,57 @@ const FEATURES = [
   },
 ];
 
+const FIELDS = [
+  {
+    icon: Globe,
+    title: "Web services and APIs",
+    text: "A JSON API in one small binary: the fastest server in our benchmark, in about 5 MB of memory.",
+    href: "/docs/stdlib",
+    cta: "The http module",
+    today: true,
+  },
+  {
+    icon: Radio,
+    title: "Real-time systems",
+    text: "Chat, game servers, live dashboards: one process per user, a million of them in a third of a gigabyte, and a crash stays in its process.",
+    href: "/docs/concurrency",
+    cta: "How processes work",
+    today: true,
+  },
+  {
+    icon: FlaskConical,
+    title: "Science and research",
+    text: "DNA analysis, epidemic models and simulations at C speed, on every core, with errors that can't silently corrupt results.",
+    href: "/science",
+    cta: "See the science examples",
+    today: true,
+  },
+  {
+    icon: Terminal,
+    title: "Command-line tools",
+    text: "Starts instantly and ships as one file with nothing to install. File access is next on the roadmap.",
+    href: "/docs/getting-started",
+    cta: "Get started",
+    today: true,
+  },
+  {
+    icon: Landmark,
+    title: "Finance and COBOL replacement",
+    text: "Exact Decimal numbers built into the language, and a cobol package for mainframe records: a modern home for business-critical code.",
+    href: "/roadmap",
+    cta: "See the plan",
+    today: false,
+  },
+  {
+    icon: Cpu,
+    title: "Hardware and IoT",
+    text: "Linux devices first, then microcontrollers: safe drivers, with unsafe memory access kept rare, visible and opt-in.",
+    href: "/roadmap",
+    cta: "See the plan",
+    today: false,
+  },
+];
+
 export default async function Home() {
   const [server, processes, safe] = await Promise.all([highlight(SERVER), highlight(PROCESSES), highlight(SAFE)]);
   return (
@@ -98,8 +149,8 @@ export default async function Home() {
               <span className="text-muted-foreground">Fast as C. Safe by default.</span>
             </h1>
             <p className="text-muted-foreground mt-6 max-w-xl text-lg leading-8">
-              BinX is a programming language for services that must be fast, cheap to run and hard to break. It reads like PHP, compiles to native code, and runs
-              millions of lightweight processes on every core.
+              BinX is a general-purpose language for anything that must be fast, cheap to run and hard to break: web services, real-time systems, science and
+              tools. It reads like PHP, compiles to native code, and runs millions of lightweight processes on every core.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
@@ -198,6 +249,41 @@ export default async function Home() {
           <Link href="/docs/security" className="text-brand mt-6 inline-flex items-center gap-1 text-sm font-medium">
             What BinX guarantees <ArrowRight className="size-4" />
           </Link>
+        </div>
+      </section>
+
+      <section className="border-t">
+        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">One language, from the web to the lab</h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              The same small set of ideas (plain code, native speed, isolated processes, no hidden failures) fits very different work. Specialized tools come as
+              packages, so the language stays small while it grows into each field.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FIELDS.map((f) => (
+              <Link key={f.title} href={f.href} className="group hover:bg-muted/50 rounded-2xl border p-6 transition-colors">
+                <div className="flex items-center justify-between">
+                  <f.icon className="text-brand size-5" />
+                  <span
+                    className={
+                      f.today
+                        ? "rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-400"
+                        : "text-muted-foreground rounded-full border px-2 py-0.5 text-xs"
+                    }
+                  >
+                    {f.today ? "Works today" : "On the roadmap"}
+                  </span>
+                </div>
+                <h3 className="mt-4 font-semibold">{f.title}</h3>
+                <p className="text-muted-foreground mt-2 text-sm leading-6">{f.text}</p>
+                <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium">
+                  {f.cta} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
