@@ -141,7 +141,7 @@ export default async function Home() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs">
-              <span className="bg-success size-1.5 rounded-full" /> In development · macOS on Apple Silicon
+              <span className="bg-success size-1.5 rounded-full" /> In development · macOS and Linux on ARM
             </p>
             <h1 className="mt-6 text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
               Simple to write.
