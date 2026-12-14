@@ -149,7 +149,7 @@ export default async function SciencePage() {
             </div>
             <div className="mt-6 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
               <div className="bg-code overflow-hidden rounded-2xl border">
-                <p className="text-muted-foreground border-b px-4 py-2 font-mono text-xs">{s.file.replace("compiler/", "")}</p>
+                <p className="text-muted-foreground border-b px-4 py-2 font-mono text-xs">{s.file}</p>
                 <div
                   className="max-h-[26rem] overflow-auto p-4 font-mono text-[12.5px] leading-6 [&_pre]:!bg-transparent"
                   dangerouslySetInnerHTML={{ __html: s.code }}
@@ -174,7 +174,7 @@ export default async function SciencePage() {
               tell the optimizer that values can&apos;t silently wrap around.
             </p>
             <p className="text-muted-foreground mt-4 text-sm">
-              Source and script: <code className="font-mono">compiler/bench/science/</code>
+              Source and script: <code className="font-mono">bench/science/</code>
             </p>
           </div>
           <div className="space-y-3">

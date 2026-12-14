@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Write, check and run BinX in your browser. Nothing to install.",
 };
 
-/** The examples' source, read from the compiler repository (test markers removed). */
+/** The examples' source, read from the binx repository (test markers removed). */
 async function examples(): Promise<PlaygroundExample[]> {
   return Promise.all(
     EXAMPLES.map(async (e) => {

@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: {
-    // The docs are read from the repository (../docs, ../editors): let Turbopack see the parent folder.
+    // The docs and examples are read from ../binx, and the grammar from ../editors: let Turbopack see the parent folder.
     root: path.join(__dirname, ".."),
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

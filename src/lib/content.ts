@@ -6,11 +6,12 @@ import path from "node:path";
 import { cache } from "react";
 
 /**
- * The site's content comes from the BinX repository itself: the guides in `docs/` (the same files
- * you read on GitHub), plus CHANGELOG.md, IDEAS.md and SECURITY.md at the root. Nothing is copied
- * into the site, so the docs and the site can't drift apart.
+ * The site's content comes from the BinX repository itself (`../binx`, checked out next to this
+ * one): the guides in `docs/` (the same files you read on GitHub), CHANGELOG.md, IDEAS.md and
+ * SECURITY.md at its root, and the examples. Nothing is copied into the site, so the docs and the
+ * site can't drift apart.
  */
-export const REPO = path.join(process.cwd(), "..");
+export const REPO = path.join(process.cwd(), "..", "binx");
 
 export interface DocEntry {
   slug: string;
