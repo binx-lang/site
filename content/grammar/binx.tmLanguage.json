@@ -70,7 +70,7 @@
     "constant": {
       "patterns": [
         { "name": "constant.language.binx", "match": "\\b(true|false|none)\\b" },
-        { "name": "support.function.builtin.binx", "match": "\\b(some|print|channel)\\b(?=\\s*\\()" }
+        { "name": "support.function.builtin.binx", "match": "\\b(some|print|channel|panic|assert|assert_eq|dump|dd)\\b(?=\\s*\\()" }
       ]
     },
     "number": { "name": "constant.numeric.binx", "match": "\\b(0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)\\b" },
