@@ -8,6 +8,10 @@ What changed in BinX, newest first. BinX hasn't had a numbered release yet: ever
 
 - **Intel and AMD processors (x86-64) on Linux:** most cloud servers and PCs. The code generator's ARM64 assembly is translated into x86-64 instruction by instruction, so both processors share one code generator; compute functions are compiled by LLVM for x86-64 directly. Processes, preemption, growable stacks, crash cleanup and graceful shutdown work as on ARM, and the whole test suite passes on x86-64 Linux (`ci/linux/test.sh --amd64`).
 
+### Fixes
+
+- **Linux: a rare crash with many sleeping processes.** A timer could wake its process twice when two workers saw it at the same moment, crashing the program (`time.sleep` in many processes at once). Timers are now one-shot events. Found while testing on x86-64, where it happened more often; the new `examples/many_timers.bx` failed every time without the fix.
+
 ### Language
 
 - **Error results:** `fn find(id: Int) -> User!` returns a user or an error, and `-> !` means nothing or an error. Write `return error("user {id} not found")` to fail, `find(id)?` to pass an error on to the caller, `find(id) ?? guest` for a default, and `match` with `ok(u)` / `err(e)` (`e.message`) to handle both. Calling something that can fail and ignoring the result is a compile error. Results work in both back ends and the playground, travel between processes, and cost one comparison on success. See [Errors](docs/language.md#errors-t--and-error).
