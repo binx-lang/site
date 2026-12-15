@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import * as React from "react";
 
+import { queryWords } from "@/components/docs/docs-search";
 import { fuzzyMatch, highlightRuns } from "@/lib/fuzzy";
 import type { PaletteIndex } from "@/lib/palette-index";
 import { SECTIONS } from "@/lib/site";
@@ -110,6 +111,7 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
 
   const visible = React.useMemo(() => {
     const q = query.trim();
+    const words = queryWords(q);
     if (!q) {
       const byId = new Map(rows.map((r) => [r.id, r]));
       const rec = recent
@@ -125,7 +127,13 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
       .map((row) => {
         const m = fuzzyMatch(q, row.title);
         const d = row.detail ? fuzzyMatch(q, row.detail) : null;
-        const score = Math.max(m?.score ?? -Infinity, (d?.score ?? -Infinity) - 300);
+        let score = Math.max(m?.score ?? -Infinity, (d?.score ?? -Infinity) - 300);
+        // A pasted error message: most of its words in a section's title.
+        if (score === -Infinity && words.length >= 3) {
+          const t = row.title.toLowerCase();
+          const found = words.filter((w) => t.includes(w)).length;
+          if (found >= Math.ceil(words.length * 0.6)) score = 50 * found;
+        }
         const weight = row.group === "Pages" ? 60 : row.group === "Docs" ? 40 : row.group === "Sections" ? 0 : 20;
         return { row, hits: m?.hits ?? [], score: score + weight };
       })

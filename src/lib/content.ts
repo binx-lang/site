@@ -33,6 +33,7 @@ export const DOCS: DocEntry[] = [
   { slug: "errors", file: "docs/errors.md", group: "Using BinX" },
   { slug: "packages", file: "docs/packages.md", group: "Using BinX" },
   { slug: "cli", file: "docs/cli.md", group: "Using BinX" },
+  { slug: "deploying", file: "docs/deploying.md", group: "Using BinX" },
   { slug: "security", file: "docs/security.md", group: "Using BinX" },
   { slug: "contributing", file: "CONTRIBUTING.md", group: "Contributing" },
   { slug: "development", file: "docs/development.md", group: "Contributing" },
