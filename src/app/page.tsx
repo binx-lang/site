@@ -117,11 +117,11 @@ const FIELDS = [
   },
   {
     icon: Landmark,
-    title: "Finance and COBOL replacement",
-    text: "Exact Decimal numbers built into the language, and a cobol package for mainframe records: a modern home for business-critical code.",
-    href: "/roadmap",
-    cta: "See the plan",
-    today: false,
+    title: "Finance and exact money math",
+    text: "Exact Decimal numbers are built in: 38 digits, 0.1 + 0.2 is exactly 0.3, and an overflow stops the program instead of losing digits. A cobol package for mainframe records comes next.",
+    href: "/docs/language#decimal",
+    cta: "How Decimal works",
+    today: true,
   },
   {
     icon: Cpu,
