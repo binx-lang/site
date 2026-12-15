@@ -17,6 +17,7 @@ export const EXAMPLES = [
   { id: "floats", title: "Float numbers", file: "examples/floats.bx", group: "Language" },
   { id: "decimal", title: "Decimal: exact money math", file: "examples/decimal.bx", group: "Language" },
   { id: "maps", title: "Maps: keys to values", file: "examples/maps.bx", group: "Language" },
+  { id: "enums", title: "Enums with data", file: "examples/enums.bx", group: "Language" },
   { id: "pi-digits", title: "500 digits of pi", file: "examples/math/pi_digits.bx", group: "Math", native: 6.3 },
   { id: "mandelbrot", title: "The Mandelbrot set", file: "examples/math/mandelbrot.bx", group: "Math", native: 3.5 },
   { id: "solar-system", title: "A year on each planet (gravity)", file: "examples/math/solar_system.bx", group: "Math", native: 11 },

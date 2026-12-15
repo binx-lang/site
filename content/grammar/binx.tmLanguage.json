@@ -47,7 +47,7 @@
           "captures": { "1": { "name": "keyword.declaration.function.binx" }, "2": { "name": "entity.name.function.binx" } }
         },
         {
-          "match": "\\b(type)\\s+([A-Z][A-Za-z0-9_]*)",
+          "match": "\\b(type|enum)\\s+([A-Z][A-Za-z0-9_]*)",
           "captures": { "1": { "name": "keyword.declaration.type.binx" }, "2": { "name": "entity.name.type.binx" } }
         },
         {
@@ -63,7 +63,7 @@
     "keyword": {
       "patterns": [
         { "name": "keyword.control.binx", "match": "\\b(if|else|while|for|in|match|return|break|continue|spawn)\\b" },
-        { "name": "keyword.other.binx", "match": "\\b(fn|type|let|var|import|extern|unsafe)\\b" },
+        { "name": "keyword.other.binx", "match": "\\b(fn|type|enum|let|var|import|extern|unsafe)\\b" },
         { "name": "keyword.operator.logical.binx", "match": "\\b(and|or|not)\\b" }
       ]
     },
