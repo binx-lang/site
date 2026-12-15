@@ -9,9 +9,12 @@ BinX's plan for the next stretch, in this order. Each phase is pushed when it's 
 **Phase 1: the foundations everything else needs**
 
 53. ~~**Error results**~~ ✅ (see [the language guide](language.md#errors-t--and-error)): `User!` is a user or an error, `!` is nothing or an error, `?` passes an error on, `??` gives a default, and `match` handles `ok(v)` and `err(e)`. A result can't be ignored.
-54. **Files and streams**: item 21 below, with gzip and `.env` files.
-55. **x86-64 on Linux**: item 47 below, for most servers and HPC clusters.
-56. **Signals and graceful shutdown**: `os.signals()` delivers `SIGTERM`, `SIGINT` and `SIGHUP` as messages on a channel, so a program can finish its work before exiting (like Laravel's queue workers), and `http.serve` stops accepting connections and lets requests in progress finish on its own. Today a signal ends the program at once, as in C.
+54. ~~**Files and streams**~~ ✅ (see [the standard library](stdlib.md#fs-files-and-folders)): `fs` reads and writes files of any size, whole or a line or chunk at a time, reads gzip transparently (including bgzip), and lists, creates and removes folders. `env` reads environment variables and `.env` files, and `os` gives the program's arguments and exit status.
+55. ~~**x86-64 on Linux**~~ ✅ Intel and AMD servers and PCs. The whole test suite passes on x86-64 Linux (`ci/linux/test.sh --amd64`).
+56. ~~**Signals and graceful shutdown**~~ ✅ (see [the standard library](stdlib.md#stopping-graceful-shutdown)): `os.signals()` delivers `SIGTERM`, `SIGINT` and `SIGHUP` as messages on a channel, so a program can finish its work before exiting (like Laravel's queue workers). Today a signal ends the program at once, as in C.
+    - **Servers shut down gracefully by default, like Go:** on `SIGTERM` or Ctrl+C, `http.serve` stops accepting new connections, lets the requests in progress finish (up to a time limit, 30 seconds by default), then exits.
+    - **Your choice:** an option on `http.serve` picks the behavior: graceful with a different time limit, or `immediate` to stop everything at once. A second Ctrl+C always stops at once, so a stuck shutdown never traps you.
+    - Programs that don't use servers or `os.signals()` keep today's behavior: a signal stops them at once.
 
 **Phase 2: DNA and sequencing**: a `bio` package (FASTA/FASTQ readers, k-mers, reverse complement), and a published benchmark against Rust's bioinformatics libraries on a real FASTQ file.
 
@@ -23,7 +26,7 @@ BinX's plan for the next stretch, in this order. Each phase is pushed when it's 
 
 45. ~~**Enums with data**~~ ✅ (see [the language guide](language.md#enums)): `enum Shape { ... }` with one case per line, like `Circle(radius: Float)`, and `match` over the cases, with the compiler checking that every case is handled. The safe, fast kind of polymorphism Rust uses. It's the base for [error results](language.md#errors-t--and-error), for parsers and state machines, and for a self-hosted compiler.
 46. **A language server**: errors as you type, go to definition, hover for types and autocompletion, in VS Code and any editor that speaks the Language Server Protocol. It reuses the compiler's own parser and type checker, so the editor and `binx check` always agree.
-47. **x86-64**: Intel and AMD processors, on Linux first (most servers), then macOS and Windows.
+47. **x86-64**: Intel and AMD processors. ✅ Linux (item 55); next macOS on Intel, then Windows. How it works: the code generator's ARM64 assembly is translated instruction by instruction (`src/x86.rs`), so one code generator serves both processors, and the LLVM-compiled compute functions are compiled for x86-64 directly.
 48. **Closures, captured by value**: functions without a name, like PHP's `fn($u) => $u->name`. A closure takes a copy of the variables it uses when it's created, exactly like passing them to a function, and can't change the variables outside it (`count += 1` inside one is an error that suggests returning the new value). This is what keeps BinX free of reference cycles: a closure can't hold itself, since it doesn't exist yet when its copies are taken. PHP's `fn() =>` captures by value too.
 49. **A warning for copies inside loops**: `binx check` warns when a loop changes a list or Map while an older copy of it is still alive, so every pass copies the whole thing. It warns only when it's sure, never on a guess: a warning that's often wrong is worse than none.
 
@@ -72,6 +75,12 @@ BinX's plan for the next stretch, in this order. Each phase is pushed when it's 
 50. **`--glibc=2.28`**: build a `--system-libc` program for an older glibc from any build machine, so it runs on older servers without building on an old Linux (Zig's `cc` does this with glibc stubs).
 51. **Compression formats**, as importable packages: gzip first (with Files), then zstd, bzip2, xz and zip, for reading and writing.
 52. **Data-format packages**: `protobuf` (messages from `.proto` files) and `xml` (reading and writing), imported only by programs that use them, like `json` today.
+57. **Native code in packages (C and assembly)**: a package can ship `.c` and `.s` files next to its `.bx` files and declare their functions with `extern fn`, exactly as the standard library does today (BinX's HTTP parser, JSON, gzip and scheduler are C and assembly underneath, which is a large part of why they're fast). `binx build` compiles them with the system's C compiler and links them into the same single executable.
+    - **Safety stays visible:** native code is outside BinX's checks, so `binx add` says when a package contains it, `binx.toml` must allow it per package (`native = ["fastparse"]`), and `binx check --native` lists every native function a program can reach.
+    - **A narrow, safe boundary:** only plain values cross it (`Int`, `Float`, `Bool`, read-only `String`, and `Bytes` once it exists), through the same calling convention the runtime uses, with no BinX objects to corrupt.
+    - **Rust, Zig and C++ too:** anything that can export plain C functions works through the same boundary. A Rust package ships a small crate built as a static library (`crate-type = ["staticlib"]`, `#[no_mangle] pub extern "C" fn`, `panic = "abort"` so a Rust panic can't unwind into BinX); `binx build` runs `cargo build --release` for it and links the result. It needs Rust installed where the program is built (not where it runs), and should use `#![no_std]` where it can, since Rust's standard library adds a few hundred KB to the program.
+    - **Checked for the target:** a package says which processors and systems its native code supports (`targets = ["linux-arm64", "linux-x86_64", "macos-arm64"]` in its `binx.toml`; plain BinX packages need nothing, since they compile for every target BinX does). `binx build` refuses, before compiling anything, when a package used by the program doesn't support the target being built, and names the package, the target and the targets it does support. A `.s` file is written for one processor, so assembly in a package must come per processor (`fast_x86_64.s`, `fast_arm64.s`) or with a C fallback, which builds anywhere.
+    - **When it pays off:** hand-written assembly rarely beats C compiled by LLVM (in our benchmarks LLVM beat it on fib and primes). It wins for SIMD kernels, special instructions (CRC, AES, popcount), or reusing a proven C library such as zstd or SQLite.
 
 
 ## Production readiness
@@ -79,7 +88,7 @@ BinX's plan for the next stretch, in this order. Each phase is pushed when it's 
 The path to running systems at Erlang's scale (as at WhatsApp or Discord).
 
 15. ~~**Linux** on 64-bit ARM (epoll instead of kqueue)~~ ✅ Raspberry Pi, AWS Graviton and other ARM servers. The whole test suite passes on Linux, with and without clang (`ci/linux/test.sh`).
-    - **Next: Intel and AMD (x86-64).** BinX's code generator writes ARM assembly, so this needs a second back end: the largest remaining piece of platform work, since most cloud servers are x86-64.
+    - **Intel and AMD (x86-64):** ✅ on Linux (item 55).
     - **Cross-compiling**: `binx build --target linux-arm64` on a Mac, to build Linux programs without a Linux machine.
     - **TLS/HTTPS** (separate item, still to come). Until then, a BinX server sits behind a proxy (Caddy, nginx) for HTTPS.
 16. **Supervisors, links and monitors**, as in Erlang/OTP: a process can watch another and learn when it dies, and supervisors restart crashed processes automatically, in trees with restart strategies ("let it crash, and heal"). Builds on the crash isolation that already exists.
@@ -94,7 +103,7 @@ For example DNA sequencing and analysis. These are the general building blocks; 
 20. **Numbers**: ~~`Float` (64-bit floating point, with math functions) for science~~ (done: `Float` and the `math` module), and ~~an exact `Decimal`~~ (done) for money and business: base-10 math with up to 38 digits as in COBOL (`0.1 + 0.2` is exactly `0.3`), `+ - * /` working directly, rounding always explicit (`x.round(2, half_even)`), and overflow stopping with an error rather than silently losing digits. Precision comes from the type, never from a mode that would change what `+` means elsewhere in the program.
     - Built on it, a **`cobol` package** (not part of the language) would make BinX a modern replacement for COBOL: fixed-width record layouts like COBOL copybooks, packed decimal (COMP-3) and EBCDIC conversion to read mainframe data files as they are, `PIC`-style number formatting, interest and day-count calculations, and report generation.
     - **The benchmark that proves it**: the same job in GnuCOBOL and in BinX with the `cobol` package, side by side on the same machine. Read a multi-gigabyte file of 100-byte mainframe records (EBCDIC text, COMP-3 packed balances, big-endian counts; generated by `bench/cobol/make_data.py`, which also writes the correct totals), then total the balances exactly, count negative balances and record types, and sum the transaction counts. Both programs must print the same totals as `<file>.expected.json`. BinX's goal is to be faster than COBOL here, then to split the file across all CPU cores (item 23), which a COBOL batch job doesn't do. Needs files (item 21) and the `cobol` package first.
-21. **Files and streams**: read and write files, including multi-gigabyte ones, line by line or in chunks, plus gzip (sequencing data ships as `.fastq.gz`).
+21. ~~**Files and streams**~~ ✅: read and write files, including multi-gigabyte ones, line by line or in chunks, plus gzip (sequencing data ships as `.fastq.gz`). Still to come: writing gzip, and reading and writing raw bytes once `Bytes` exists (item 22).
     - **Environment and `.env` files**: an `env` module, `env.get("DATABASE_URL")` giving a `String?` and `env.load()` reading a `.env` file in the usual format (`KEY=value`, quotes and `#` comments), as Laravel and most frameworks do. Values already set in the real environment win over the file, so production settings can't be overridden by a stray `.env`.
 22. **Compact data**: a `Bytes` type and `List[Byte]`, so data like DNA bases (A, C, G, T) is stored one byte or less per item; ~~`Map` (dictionaries) for counting and lookups~~ (done: `Map[K, V]`, faster than Rust's and Go's built-in maps in the benchmark).
 23. **Data parallelism**: split one big computation across all CPU cores in one line (a parallel `map`/`for` built on processes), and SIMD vector instructions for loops over numbers.
@@ -113,6 +122,23 @@ BinX frees memory by reference counting: no garbage collector, no pauses, nothin
       4. **Fully shared, changeable memory with a lock**, for the rare case the others can't express: only inside `unsafe` (item 28), listed by `binx check` like every `unsafe` block. The programmer is responsible for locking correctly.
 
 ## Hardware and IoT
+
+### Where BinX runs, and where it will
+
+| Platform | Processor | Status |
+|---|---|---|
+| macOS (Apple silicon) | ARM64 | ✅ works today |
+| Linux: servers, Raspberry Pi 4/5, IoT gateways | ARM64 | ✅ works today (static by default) |
+| Linux: most cloud servers and PCs | x86-64 | ✅ works today |
+| macOS on Intel | x86-64 | after Linux x86-64: same processor, macOS's file format |
+| Windows | x86-64 and ARM64 | planned: a different executable format (PE), calling convention, and event system (I/O completion ports instead of epoll/kqueue), and console events instead of signals |
+| Android phones and tablets | ARM64 | planned: same processor as today; needs Android's C library (bionic) and packaging as a library inside an app |
+| iPhone and iPad | ARM64 | planned: same processor and nearly the same system as macOS; needs packaging inside an app (iOS doesn't run standalone programs) |
+| 32-bit ARM boards (older Raspberry Pi, many industrial devices) | ARMv7 | planned: a 32-bit back end |
+| RISC-V boards and servers | RISC-V 64 | planned: the same approach as x86-64 (BinX's ARM assembly is translated) |
+| Microcontrollers (STM32, nRF, ESP32, RP2040) | Cortex-M, RISC-V, Xtensa | planned (item 30): no operating system, so a small runtime of its own |
+
+Phones run BinX as the fast core of an app (networking, data, crypto), with the screens in Swift or Kotlin, the same way apps use C and Rust libraries today.
 
 Devices, sensors and microcontrollers.
 

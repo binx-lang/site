@@ -2,11 +2,20 @@
 
 What changed in BinX, newest first. BinX hasn't had a numbered release yet: everything so far is part of the first development version, **0.1.0-dev**. Every item links to what it is, in the docs.
 
-## 0.1.0-dev (in development, macOS and Linux on 64-bit ARM)
+## 0.1.0-dev (in development: macOS on Apple Silicon; Linux on ARM64 and x86-64)
+
+### Platforms
+
+- **Intel and AMD processors (x86-64) on Linux:** most cloud servers and PCs. The code generator's ARM64 assembly is translated into x86-64 instruction by instruction, so both processors share one code generator; compute functions are compiled by LLVM for x86-64 directly. Processes, preemption, growable stacks, crash cleanup and graceful shutdown work as on ARM, and the whole test suite passes on x86-64 Linux (`ci/linux/test.sh --amd64`).
 
 ### Language
 
 - **Error results:** `fn find(id: Int) -> User!` returns a user or an error, and `-> !` means nothing or an error. Write `return error("user {id} not found")` to fail, `find(id)?` to pass an error on to the caller, `find(id) ?? guest` for a default, and `match` with `ok(u)` / `err(e)` (`e.message`) to handle both. Calling something that can fail and ignoring the result is a compile error. Results work in both back ends and the playground, travel between processes, and cost one comparison on success. See [Errors](docs/language.md#errors-t--and-error).
+
+- **Files, `.env` and arguments:** the new `fs` module reads and writes files whole or a line or chunk at a time (any size), reads gzip transparently, including the multi-part bgzip files of sequencing data, with the checksum verified, and lists, creates and removes folders. Every failure is a result whose message says what happened: `could not open "data.csv": no such file or folder`. `env.get` and `env.load()` read environment variables and `.env` files (the real environment wins over the file), and `os.args()` and `os.exit(code)` cover the command line. See [the standard library](docs/stdlib.md#fs-files-and-folders).
+
+- **Signals and graceful shutdown:** `http.serve` now shuts down like Go's servers on `SIGTERM` or Ctrl+C: it stops accepting, lets requests in progress finish (30 seconds at most) and returns. `http.serve_with(port, route, http.Immediate)` stops at once instead, and `http.Graceful(5)` picks another limit. `os.signals()` gives any program the stop signals as channel messages. A second Ctrl+C always stops at once. See [graceful shutdown](docs/stdlib.md#stopping-graceful-shutdown).
+- **Fixed:** an HTTP handler that called `time.sleep` could leave its keep-alive connection stuck after answering.
 
 ### Website and tooling
 
