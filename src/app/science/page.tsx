@@ -202,14 +202,11 @@ export default async function SciencePage() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">What&apos;s still missing for real research</h2>
             <p className="text-muted-foreground mt-4 leading-7">
-              BinX is young, and the examples show it: they generate their data instead of reading files. <span className="text-foreground font-medium">Float</span>,
-              exact <span className="text-foreground font-medium">Decimal</span> numbers and <span className="text-foreground font-medium">Map</span> are already built in.
+              BinX is young. <span className="text-foreground font-medium">Float</span>, exact <span className="text-foreground font-medium">Decimal</span> numbers,{" "}
+              <span className="text-foreground font-medium">Map</span>, and reading files of any size (gzip-compressed .fastq.gz included) already work.
               These general building blocks come next. They&apos;re on the roadmap:
             </p>
             <ul className="text-muted-foreground mt-4 list-disc space-y-1.5 ps-5 leading-7">
-              <li>
-                <span className="text-foreground font-medium">Files and streams</span>, multi-gigabyte and gzip (sequencing data ships as .fastq.gz)
-              </li>
               <li>
                 <span className="text-foreground font-medium">Bytes</span>, for compact sequences
               </li>
