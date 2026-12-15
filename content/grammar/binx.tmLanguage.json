@@ -73,13 +73,13 @@
         { "name": "support.function.builtin.binx", "match": "\\b(some|ok|err|print|channel|panic|error|assert|assert_eq|dump|dd)\\b(?=\\s*\\()" }
       ]
     },
-    "number": { "name": "constant.numeric.binx", "match": "\\b(0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)\\b" },
+    "number": { "name": "constant.numeric.binx", "match": "\\b(0[xX][0-9A-Fa-f_]+|0[bB][01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)\\b" },
     "type": { "name": "entity.name.type.binx", "match": "\\b[A-Z][A-Za-z0-9_]*\\b" },
     "call": { "name": "entity.name.function.call.binx", "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\s*\\()" },
     "operator": {
       "patterns": [
         { "name": "keyword.operator.arrow.binx", "match": "->" },
-        { "name": "keyword.operator.binx", "match": "\\?\\?|\\.\\.|\\+\\+|--|[-+*/%]=?|==|!=|<=|>=|<|>|=|\\?|!" }
+        { "name": "keyword.operator.binx", "match": "\\?\\?|\\.\\.|\\+\\+|--|<<=?|>>=?|[-+*/%&|^]=?|~|==|!=|<=|>=|<|>|=|\\?|!" }
       ]
     }
   }

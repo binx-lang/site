@@ -1,4 +1,4 @@
-import { ArrowRight, Box, Clock, Globe, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
+import { ArrowRight, Box, Clock, Dna, Globe, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -98,6 +98,31 @@ binx update                            # newest, same major version
 binx remove money`,
     "sh",
   );
+  const bioCode = await highlight(`import bio
+import fs
+
+fn main() {
+  match count("reads.fastq.gz") {
+    ok(n) -> print("{n} reads")
+    err(e) -> print("error: {e.message}")
+  }
+}
+
+fn count(path: String) -> Int! {
+  let f = fs.open(path)?
+  var n = 0
+  while true {
+    match bio.next_fastq(f)? {
+      some(r) -> {
+        n++
+        print("{r.id()}: GC {(bio.gc_content(r.seq) * 100.0).fixed(1)}%")
+      }
+      none -> break
+    }
+  }
+  fs.close(f)?
+  n
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -135,6 +160,33 @@ fn main() {
       <Link href="/docs/stdlib" className="text-brand mt-5 inline-flex items-center gap-1 text-sm font-medium">
         Full standard library reference <ArrowRight className="size-4" />
       </Link>
+
+      <h2 className="mt-16 text-xl font-semibold">Official packages</h2>
+      <p className="text-muted-foreground mt-2 text-sm">Maintained with BinX, tested to 100% coverage. Add one with <code className="font-mono">binx add</code>.</p>
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Dna className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">bio</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-lang/bio</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            DNA sequencing files and the basics around them: FASTQ and FASTA readers (plain or gzip, one read at a time so memory stays flat), reverse
+            complement, GC content, Phred qualities and 2-bit k-mer codes. Every malformed file is an error that names the read and what was wrong.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Statistics over one million reads (318 MB) take 1.15 s in a checked BinX build: Rust takes 1.00–1.08 s and C 0.97 s, with the same 35 MB of
+            memory.
+          </p>
+          <Link href="/science" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            BinX for science <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: bioCode }}
+        />
+      </section>
 
       <h2 className="mt-16 text-xl font-semibold">Community packages</h2>
       <div className="mt-6 grid gap-8 rounded-2xl border p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr]">

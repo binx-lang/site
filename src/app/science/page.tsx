@@ -203,15 +203,15 @@ export default async function SciencePage() {
             <h2 className="text-2xl font-semibold tracking-tight">What&apos;s still missing for real research</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               BinX is young. <span className="text-foreground font-medium">Float</span>, exact <span className="text-foreground font-medium">Decimal</span> numbers,{" "}
-              <span className="text-foreground font-medium">Map</span>, and reading files of any size (gzip-compressed .fastq.gz included) already work.
-              These general building blocks come next. They&apos;re on the roadmap:
+              <span className="text-foreground font-medium">Map</span>, bytes and bit operators, and reading files of any size (gzip-compressed .fastq.gz
+              included) already work. These come next. They&apos;re on the roadmap:
             </p>
             <ul className="text-muted-foreground mt-4 list-disc space-y-1.5 ps-5 leading-7">
               <li>
-                <span className="text-foreground font-medium">Bytes</span>, for compact sequences
+                <span className="text-foreground font-medium">A parallel for</span> over all cores in one line, and vector (SIMD) instructions
               </li>
               <li>
-                <span className="text-foreground font-medium">A parallel for</span> over all cores in one line, and vector (SIMD) instructions
+                <span className="text-foreground font-medium">Alignment, BAM and VCF</span> in the <code className="font-mono text-sm">bio</code> package
               </li>
             </ul>
           </div>
@@ -219,10 +219,14 @@ export default async function SciencePage() {
             <h2 className="text-2xl font-semibold tracking-tight">Packages for each field</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The language stays small; specialized tools are packages you import only when you need them, compiled together with your program at full native
-              speed. A <code className="font-mono text-sm">dna</code> package with FASTA/FASTQ readers, 2-bit sequences, k-mers and alignment would be built on
-              those building blocks, and so would packages for statistics, chemistry or astronomy.
+              speed. The first is <code className="font-mono text-sm">bio</code>: FASTQ and FASTA readers (plain or gzip), reverse complement, GC content,
+              qualities and k-mers. On one million reads (318 MB), a checked BinX build takes 1.15 s; Rust 1.00–1.08 s, C 0.97 s, all in 35 MB. Packages for
+              statistics, chemistry or astronomy would work the same way.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/packages" className="hover:bg-background inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium">
+                The bio package
+              </Link>
               <Link href="/roadmap" className="hover:bg-background inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium">
                 See the roadmap
               </Link>

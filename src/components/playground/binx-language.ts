@@ -71,8 +71,9 @@ const parser: StreamParser<State> = {
       return "string";
     }
     if (/\d/.test(ch)) {
-      // Whole numbers and Floats: 42, 1_000, 3.14, 2e9, 1.5e-7 (not the `..` of a range).
-      stream.match(/^\d[\d_]*(\.\d[\d_]*)?([eE][+-]?\d+)?/);
+      // Hex and binary (0xFF, 0b1010), whole numbers and Floats: 42, 1_000,
+      // 3.14, 2e9, 1.5e-7 (not the `..` of a range).
+      stream.match(/^(0[xX][\dA-Fa-f_]+|0[bB][01_]+|\d[\d_]*(\.\d[\d_]*)?([eE][+-]?\d+)?)/);
       return "number";
     }
     if (/[A-Za-z_]/.test(ch)) {
@@ -89,7 +90,7 @@ const parser: StreamParser<State> = {
       if (stream.peek() === "(") return "variableName.function";
       return "variableName";
     }
-    if (stream.match(/^(->|\?\?|\.\.|==|!=|<=|>=|\+\+|--|[+\-*/%]=)/) || stream.match(/^[+\-*/%<>=?!]/)) return "operator";
+    if (stream.match(/^(<<=|>>=|->|\?\?|\.\.|==|!=|<=|>=|<<|>>|\+\+|--|[+\-*/%&|^]=)/) || stream.match(/^[+\-*/%<>=?!&|^~]/)) return "operator";
     stream.next();
     return null;
   },
