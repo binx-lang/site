@@ -366,6 +366,13 @@ export default async function Home() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Write your first program</h2>
             <p className="text-muted-foreground mt-2">The playground checks and runs BinX right in your browser. Nothing to install.</p>
+            <p className="text-muted-foreground mt-1">
+              In your editor, the language server shows errors as you type, types on hover, definitions and completion.{" "}
+              <Link href="/docs/getting-started#your-editor" className="text-foreground underline underline-offset-4">
+                Set up VS Code or another editor
+              </Link>
+              .
+            </p>
           </div>
           <div className="flex gap-3">
             <Link
