@@ -1,4 +1,4 @@
-import { ArrowRight, Box, Clock, Dna, Globe, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
+import { ArrowRight, Box, Clock, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -123,6 +123,23 @@ fn count(path: String) -> Int! {
   fs.close(f)?
   n
 }`);
+  const cobolCode = await highlight(`import cobol
+import fs
+
+fn report(path: String) -> ! {
+  let layout = cobol.copybook(fs.read("customer.cpy")?)?
+  let name = layout.field("CUST-NAME")?
+  let balance = layout.field("BALANCE")?
+  let f = fs.open(path)?
+  while true {
+    let rec = match f.read_block(layout.size)? {
+      some(r) -> r
+      none -> break
+    }
+    print("{cobol.text(rec, name)}: {cobol.number(rec, balance)}")
+  }
+  f.close()?
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -185,6 +202,32 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: bioCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Landmark className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">cobol</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-lang/cobol</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Mainframe records as they are: copybooks (fields by name, fixed or free format), packed decimals (COMP-3), big-endian binary (COMP), zoned
+            digits and EBCDIC text, read into exact <code className="font-mono">Decimal</code> values. Bad packed data stops the program with a message, as
+            it stops a mainframe, instead of becoming a wrong total.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Totalling 2 GB of mainframe records (21.5 million): 0.52 s in a checked BinX build, 11.41 s in GnuCOBOL, with the same totals. 22 times
+            faster.
+          </p>
+          <Link href="/docs/roadmap" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The COBOL replacement plan <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: cobolCode }}
         />
       </section>
 

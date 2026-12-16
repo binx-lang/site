@@ -17,6 +17,7 @@ export const EXAMPLES = [
   { id: "floats", title: "Float numbers", file: "examples/floats.bx", group: "Language" },
   { id: "decimal", title: "Decimal: exact money math", file: "examples/decimal.bx", group: "Language" },
   { id: "maps", title: "Maps: keys to values", file: "examples/maps.bx", group: "Language" },
+  { id: "bytes", title: "Bytes: data that isn't text", file: "examples/bytes.bx", group: "Language" },
   { id: "enums", title: "Enums with data", file: "examples/enums.bx", group: "Language" },
   { id: "results", title: "Errors: T!, ? and error()", file: "examples/results.bx", group: "Language" },
   { id: "filled", title: "List.filled: a list in one step", file: "examples/filled.bx", group: "Language" },
