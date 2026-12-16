@@ -118,7 +118,7 @@ const FIELDS = [
   {
     icon: Landmark,
     title: "Finance and exact money math",
-    text: "Exact Decimal numbers are built in: 38 digits, 0.1 + 0.2 is exactly 0.3, and an overflow stops the program instead of losing digits. The cobol package reads mainframe records as they are: 22 times faster than GnuCOBOL on 2 GB.",
+    text: "Exact Decimal numbers are built in: 38 digits, 0.1 + 0.2 is exactly 0.3, and an overflow stops the program instead of losing digits. The cobol package reads mainframe records as they are: 29 times faster than GnuCOBOL on 2 GB.",
     href: "/docs/language#decimal",
     cta: "How Decimal works",
     today: true,
@@ -273,7 +273,7 @@ export default async function Home() {
             />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">22 times faster than COBOL</h2>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">29 times faster than COBOL</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               Totalling 2 GB of mainframe records (21.5 million: EBCDIC text, COMP-3 packed balances, big-endian counts), read with the fields&apos; names
               from the COBOL copybook. Same totals for all. Details in <code className="font-mono text-sm">bench/cobol</code>.
@@ -283,8 +283,8 @@ export default async function Home() {
               lowerIsBetter
               rows={[
                 ["C", 0.26, "by hand"],
-                ["BinX", 0.52, "checked"],
-                ["GnuCOBOL", 11.41, "-O2"],
+                ["BinX", 0.37, "checked"],
+                ["GnuCOBOL", 10.84, "-O2"],
               ]}
               format={(v) => `${v.toFixed(2)} s`}
             />

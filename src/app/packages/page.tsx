@@ -218,7 +218,7 @@ fn main() {
             it stops a mainframe, instead of becoming a wrong total.
           </p>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Totalling 2 GB of mainframe records (21.5 million): 0.52 s in a checked BinX build, 11.41 s in GnuCOBOL, with the same totals. 22 times
+            Totalling 2 GB of mainframe records (21.5 million): 0.37 s in a checked BinX build, 10.84 s in GnuCOBOL, with the same totals. 29 times
             faster.
           </p>
           <Link href="/docs/roadmap" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
