@@ -220,7 +220,7 @@ export default async function SciencePage() {
             <p className="text-muted-foreground mt-4 leading-7">
               The language stays small; specialized tools are packages you import only when you need them, compiled together with your program at full native
               speed. The first is <code className="font-mono text-sm">bio</code>: FASTQ and FASTA readers (plain or gzip), reverse complement, GC content,
-              qualities and k-mers. On one million reads (318 MB), a checked BinX build takes 1.15 s; Rust 1.00–1.08 s, C 0.97 s, all in 35 MB. Packages for
+              qualities and k-mers. On one million reads (318 MB), a checked BinX build is level with Rust&apos;s noodles library, 6% faster than Rust&apos;s standard library and within 5% of C, all in 35 MB. Packages for
               statistics, chemistry or astronomy would work the same way.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">

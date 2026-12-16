@@ -175,8 +175,8 @@ fn main() {
             complement, GC content, Phred qualities and 2-bit k-mer codes. Every malformed file is an error that names the read and what was wrong.
           </p>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Statistics over one million reads (318 MB) take 1.15 s in a checked BinX build: Rust takes 1.00–1.08 s and C 0.97 s, with the same 35 MB of
-            memory.
+            Statistics over one million reads (318 MB), in a checked BinX build: level with Rust&apos;s noodles library, 6% faster than Rust&apos;s standard
+            library and within 5% of C, in the same 35 MB of memory.
           </p>
           <Link href="/science" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
             BinX for science <ArrowRight className="size-4" />
