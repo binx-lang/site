@@ -90,7 +90,8 @@ const parser: StreamParser<State> = {
       if (stream.peek() === "(") return "variableName.function";
       return "variableName";
     }
-    if (stream.match(/^(<<=|>>=|->|\?\?|\.\.|==|!=|<=|>=|<<|>>|\+\+|--|[+\-*/%&|^]=)/) || stream.match(/^[+\-*/%<>=?!&|^~]/)) return "operator";
+    if (ch === "@" && stream.match(/^@[a-z_]+/)) return "meta";
+    if (stream.match(/^(<<=|>>=|->|\?\?|\?:|\.\.|==|!=|<=|>=|<<|>>|\+\+|--|[+\-*]%|[+\-*/%&|^]=)/) || stream.match(/^[+\-*/%<>=?!&|^~]/)) return "operator";
     stream.next();
     return null;
   },
@@ -113,5 +114,6 @@ export const binxHighlight = syntaxHighlighting(
     { tag: t.definition(t.variableName), color: "var(--cm-function)" },
     { tag: t.function(t.variableName), color: "var(--cm-function)" },
     { tag: t.operator, color: "var(--cm-keyword)" },
+    { tag: t.meta, color: "var(--cm-type)" },
   ]),
 );

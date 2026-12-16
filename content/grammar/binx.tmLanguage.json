@@ -7,6 +7,7 @@
     { "include": "#comment" },
     { "include": "#string-double" },
     { "include": "#string-single" },
+    { "include": "#setting" },
     { "include": "#declaration" },
     { "include": "#keyword" },
     { "include": "#constant" },
@@ -17,6 +18,7 @@
   ],
   "repository": {
     "comment": { "name": "comment.line.number-sign.binx", "match": "#.*$" },
+    "setting": { "name": "storage.modifier.setting.binx", "match": "@[a-z_]+\\b" },
     "string-double": {
       "name": "string.quoted.double.binx",
       "begin": "\"",
@@ -79,7 +81,7 @@
     "operator": {
       "patterns": [
         { "name": "keyword.operator.arrow.binx", "match": "->" },
-        { "name": "keyword.operator.binx", "match": "\\?\\?|\\?:|\\.\\.|\\+\\+|--|<<=?|>>=?|[-+*/%&|^]=?|~|==|!=|<=|>=|<|>|=|\\?|!" }
+        { "name": "keyword.operator.binx", "match": "\\?\\?|\\?:|\\.\\.|\\+\\+|--|[-+*]%|<<=?|>>=?|[-+*/%&|^]=?|~|==|!=|<=|>=|<|>|=|\\?|!" }
       ]
     }
   }
