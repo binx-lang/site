@@ -79,7 +79,7 @@
     "operator": {
       "patterns": [
         { "name": "keyword.operator.arrow.binx", "match": "->" },
-        { "name": "keyword.operator.binx", "match": "\\?\\?|\\.\\.|\\+\\+|--|<<=?|>>=?|[-+*/%&|^]=?|~|==|!=|<=|>=|<|>|=|\\?|!" }
+        { "name": "keyword.operator.binx", "match": "\\?\\?|\\?:|\\.\\.|\\+\\+|--|<<=?|>>=?|[-+*/%&|^]=?|~|==|!=|<=|>=|<|>|=|\\?|!" }
       ]
     }
   }

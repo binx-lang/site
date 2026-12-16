@@ -2484,6 +2484,158 @@ error: `~` flips the bits of an Int
   = help: to negate a Bool, write `not`: `not done`
 ```
 
+### a short `if` needs a space before its `?`
+
+```binx
+fn main() {
+  let n = 5
+  let label = n > 0? "positive" : "not positive"
+  print(label)
+}
+```
+
+```text
+error: a short `if` needs a space before its `?`
+ --> app.bx:3:20
+  |
+3 |   let label = n > 0? "positive" : "not positive"
+  |                    ^
+  = help: write `condition ? value_if_true : value_if_false`, with spaces around `?`. A `?` right after a value, like `load(path)?`, returns the error if there is one
+```
+
+### expected `:` in the short `if`, found end of line
+
+```binx
+fn main() {
+  let n = 5
+  let label = n > 0 ? "positive"
+  print(label)
+}
+```
+
+```text
+error: expected `:` in the short `if`, found end of line
+ --> app.bx:3:33
+  |
+3 |   let label = n > 0 ? "positive"
+  |                                 ^
+  = help: a short `if` has both values: `condition ? value_if_true : value_if_false`. Add `:` and the value for when the condition is false
+```
+
+### the branches of this `if` have different types: String and Int
+
+```binx
+fn main() {
+  let n = 5
+  let label = n > 0 ? "positive" : 0
+  print(label)
+}
+```
+
+```text
+error: the branches of this `if` have different types: String and Int
+ --> app.bx:3:15
+  |
+3 |   let label = n > 0 ? "positive" : 0
+  |               ^^^^^^^^^^^^^^^^^^^^^^
+  = help: every branch must give a value of the same type: convert one of them (text from a number: "{n}"; a number from text: `s.to_int()`)
+```
+
+### an `if` condition must be Bool, but this is Int
+
+```binx
+fn main() {
+  let n = 5
+  let label = n ? "positive" : "not positive"
+  print(label)
+}
+```
+
+```text
+error: an `if` condition must be Bool, but this is Int
+ --> app.bx:3:15
+  |
+3 |   let label = n ? "positive" : "not positive"
+  |               ^
+  = help: BinX has no "truthy" numbers: compare instead, like `if count > 0 {` or `if count != 0 {`
+```
+
+### `?:` gives a default for empty text, Lists and Maps, but this is Int
+
+```binx
+fn main() {
+  let qty = 0
+  print(qty ?: 1)
+}
+```
+
+```text
+error: `?:` gives a default for empty text, Lists and Maps, but this is Int
+ --> app.bx:3:9
+  |
+3 |   print(qty ?: 1)
+  |         ^^^
+  = help: in BinX 0 and false are real values, never "empty": say when to use the default, like `qty > 0 ? qty : 1`
+```
+
+### `?:` gives a default for empty text, Lists and Maps, but this is String?
+
+```binx
+fn main() {
+  let city: String? = none
+  print(city ?: "Montreal")
+}
+```
+
+```text
+error: `?:` gives a default for empty text, Lists and Maps, but this is String?
+ --> app.bx:3:9
+  |
+3 |   print(city ?: "Montreal")
+  |         ^^^^
+  = help: for a value that might be none, use `??`: `a ?? b` gives the value, or `b` when it is none
+```
+
+### `?:` gives a default for empty text, Lists and Maps, but this is User
+
+```binx
+type User {
+  name: String
+}
+
+fn main() {
+  let u = User(name: "")
+  print((u ?: User(name: "Anonymous")).name)
+}
+```
+
+```text
+error: `?:` gives a default for empty text, Lists and Maps, but this is User
+ --> app.bx:7:10
+  |
+7 |   print((u ?: User(name: "Anonymous")).name)
+  |          ^
+  = help: `a ?: b` is `a`, or `b` when `a` is "", [] or {}; for a value that might be none (or an error), use `??`
+```
+
+### the default after `?:` must be String, but this is Int
+
+```binx
+fn main() {
+  let name = ""
+  print(name ?: 3)
+}
+```
+
+```text
+error: the default after `?:` must be String, but this is Int
+ --> app.bx:3:17
+  |
+3 |   print(name ?: 3)
+  |                 ^
+  = help: BinX never converts types silently: convert the value (`n.to_float()`, `x.to_int()`, `"{n}"` for text), or change the declared type
+```
+
 ## files
 
 ### this can fail, and its error is ignored
@@ -3580,6 +3732,24 @@ error: this `{` is never closed
 1 | type User {
   |           ^
   = help: add a `}` to close the fields of `User`; if it looks closed, a `{` inside it is the one missing its `}`
+```
+
+### a type can only be optional once
+
+```binx
+fn main() {
+  let x: Int?? = none
+  print(x ?? 0)
+}
+```
+
+```text
+error: a type can only be optional once
+ --> app.bx:2:13
+  |
+2 |   let x: Int?? = none
+  |             ^^
+  = help: `Int?` can already be none: write the `?` once
 ```
 
 ## results
