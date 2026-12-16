@@ -192,13 +192,13 @@ export default async function Home() {
             <BenchTable
               unit="requests / second"
               rows={[
-                ["C (hand-written)", 153800, "1 MB"],
-                ["BinX", 138700, "7 MB"],
-                ["Rust + tokio", 114000, "34 MB"],
-                ["Go (minimal HTTP)", 107800, "194 MB"],
-                ["Go net/http", 101600, "77 MB"],
-                ["Erlang/OTP", 96900, "160 MB"],
-                ["Elixir", 92500, "165 MB"],
+                ["C (hand-written)", 159700, "1 MB"],
+                ["BinX", 149000, "7 MB"],
+                ["Rust + tokio", 133100, "34 MB"],
+                ["Go (minimal HTTP)", 107500, "196 MB"],
+                ["Go net/http", 103000, "76 MB"],
+                ["Erlang/OTP", 88600, "173 MB"],
+                ["Elixir", 86100, "170 MB"],
               ]}
             />
           </div>
@@ -211,11 +211,11 @@ export default async function Home() {
               unit="peak memory"
               lowerIsBetter
               rows={[
-                ["BinX", 340, "0.90 s"],
-                ["Rust + tokio", 501, "1.03 s"],
-                ["Go", 2600, "2.01 s"],
-                ["Erlang/OTP", 2600, "2.38 s"],
-                ["Elixir", 2900, "2.76 s"],
+                ["BinX", 339, "0.90 s"],
+                ["Rust + tokio", 501, "1.01 s"],
+                ["Go", 2600, "1.87 s"],
+                ["Erlang/OTP", 2500, "2.23 s"],
+                ["Elixir", 2900, "2.71 s"],
               ]}
               format={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GB` : `${v} MB`)}
             />
@@ -225,18 +225,19 @@ export default async function Home() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Safety checks on, and still level with Rust</h2>
             <p className="text-muted-foreground mt-4 leading-7">
-              Statistics for one million DNA reads (318 MB: GC content, quality, every 11-letter k-mer), with the default build: every addition checked for
-              overflow and every index for bounds, which C and Rust&apos;s release builds skip. Same 35 MB of memory for all.
+              Statistics for one million DNA reads (318 MB: GC content, quality, every 11-letter k-mer). BinX&apos;s default build checks every addition for
+              overflow and every index for bounds, which C and Rust&apos;s release builds skip; the tuned build skips them too, and ties C. About 34 MB of memory for all.
               Details in <code className="font-mono text-sm">bench/bio</code>.
             </p>
             <BenchTable
               unit="seconds"
               lowerIsBetter
               rows={[
-                ["C", 1.04, "no checks"],
-                ["BinX", 1.1, "checked"],
-                ["Rust (std)", 1.11, "no checks"],
-                ["Rust (noodles)", 1.13, "no checks"],
+                ["C", 0.99, "no checks"],
+                ["BinX", 0.99, "tuned: --unchecked"],
+                ["BinX", 1.01, "default: checked"],
+                ["Rust (noodles)", 1.03, "no checks"],
+                ["Rust (std)", 1.09, "no checks"],
               ]}
               format={(v) => `${v.toFixed(2)} s`}
             />
@@ -253,10 +254,10 @@ export default async function Home() {
               unit="seconds, planets"
               lowerIsBetter
               rows={[
-                ["BinX", 0.65, "checked"],
-                ["Rust", 0.76, "no checks"],
-                ["C", 0.97, "no checks"],
-                ["Go", 1.01, "checked"],
+                ["BinX", 0.64, "checked"],
+                ["Rust", 0.75, "no checks"],
+                ["C", 0.96, "no checks"],
+                ["Go", 0.97, "checked"],
               ]}
               format={(v) => `${v.toFixed(2)} s`}
             />
@@ -265,9 +266,9 @@ export default async function Home() {
               lowerIsBetter
               rows={[
                 ["BinX", 0.2, "checked"],
-                ["Rust", 0.32, "no checks"],
-                ["Go", 0.42, "checked"],
-                ["C", 0.48, "no checks"],
+                ["Rust", 0.33, "no checks"],
+                ["Go", 0.41, "checked"],
+                ["C", 0.49, "no checks"],
               ]}
               format={(v) => `${v.toFixed(2)} s`}
             />
@@ -286,7 +287,7 @@ export default async function Home() {
                 ["Rust", 0.24, "release"],
                 ["C", 0.26, "by hand"],
                 ["BinX", 0.28, "every check on"],
-                ["GnuCOBOL", 10.79, "-O2"],
+                ["GnuCOBOL", 10.9, "-O2"],
               ]}
               format={(v) => `${v.toFixed(2)} s`}
             />
