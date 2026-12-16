@@ -16,8 +16,8 @@ export function SiteHeader() {
   return (
     <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center gap-6 px-4 sm:px-6">
-        <Link href="/" aria-label="BinX home">
-          <Logo />
+        <Link href="/" aria-label="BinX home" className="flex items-center">
+          <Logo className="text-lg" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {HEADER_SECTIONS.map((s) => {

@@ -80,7 +80,7 @@ export function LogoMark({ className, playful = true }: { className?: string; pl
 
   const live = playful && !reduced;
   return (
-    <svg ref={svgRef} viewBox="0 0 32 32" aria-hidden="true" className={cn("binx-cat size-6 overflow-visible", live && "binx-cat-live", className)}>
+    <svg ref={svgRef} viewBox="0 0 32 32" aria-hidden="true" className={cn("binx-cat size-7 shrink-0 overflow-visible", live && "binx-cat-live", className)}>
       <rect width="32" height="32" rx="8" className="fill-foreground" />
       <g className="fill-background">
         <path className="binx-ear-l" d="M7.6 14.2 7.9 6.4c.05-.72.87-1.07 1.42-.6l4.5 3.8Z" />
@@ -108,7 +108,7 @@ export function LogoMark({ className, playful = true }: { className?: string; pl
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("group/logo inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
+    <span className={cn("group/logo inline-flex items-center gap-2.5 leading-none font-semibold tracking-tight", className)}>
       <LogoMark />
       <span>BinX</span>
     </span>
