@@ -16,6 +16,7 @@ export const EXAMPLES = [
   { id: "json-decode", title: "JSON decoding", file: "examples/json_decode.bx", group: "Language" },
   { id: "floats", title: "Float numbers", file: "examples/floats.bx", group: "Language" },
   { id: "decimal", title: "Decimal: exact money math", file: "examples/decimal.bx", group: "Language" },
+  { id: "decimal-loops", title: "Decimal in loops: invoices with Quebec tax", file: "examples/decimal_loops.bx", group: "Language" },
   { id: "maps", title: "Maps: keys to values", file: "examples/maps.bx", group: "Language" },
   { id: "bytes", title: "Bytes: data that isn't text", file: "examples/bytes.bx", group: "Language" },
   { id: "records", title: "Fixed-size records, read in place", file: "examples/record_views.bx", group: "Language" },
