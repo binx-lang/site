@@ -68,7 +68,7 @@ const FEATURES = [
   {
     icon: Cpu,
     title: "Native speed",
-    text: "Compiles to machine code. Number-crunching goes through LLVM, the optimizer behind C and Rust: with --unchecked it ties C on our benchmarks. No VM, no garbage collector, no pauses.",
+    text: "Compiles to machine code. Number-crunching goes through LLVM, the optimizer behind C and Rust: with every safety check on, BinX keeps pace with Rust and beats C on some of our benchmarks. No VM, no garbage collector, no pauses.",
   },
   {
     icon: Layers,
@@ -86,7 +86,7 @@ const FIELDS = [
   {
     icon: Globe,
     title: "Web services and APIs",
-    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 5 MB of memory.",
+    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory.",
     href: "/docs/stdlib",
     cta: "The http module",
     today: true,
@@ -102,7 +102,7 @@ const FIELDS = [
   {
     icon: FlaskConical,
     title: "Science and research",
-    text: "DNA analysis, epidemic models and simulations at C speed, on every core, with errors that can't silently corrupt results.",
+    text: "DNA analysis with the bio package, epidemic models and simulations, faster than Rust and close to C, on every core, with errors that can't silently corrupt results.",
     href: "/science",
     cta: "See the science examples",
     today: true,
@@ -183,22 +183,22 @@ export default async function Home() {
       <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than Rust, Go and Erlang, in 5 MB</h2>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than Rust, Go and Erlang, in 7 MB</h2>
             <p className="text-muted-foreground mt-4 leading-7">
-              The same JSON server in six languages, run natively on the same M1 Mac at 2,000 concurrent connections. Each BinX connection is its own process.
+              The same JSON server in six languages, run natively on the same Apple M1 Mac at 2,000 concurrent connections (best of 3 runs). Each BinX connection is its own process.
               Hand-written C, with one event loop per core and no safety checks, is still faster.
               Method and caveats are in the repository (<code className="font-mono text-sm">bench/compare</code>).
             </p>
             <BenchTable
               unit="requests / second"
               rows={[
-                ["C (hand-written)", 147400, "1 MB"],
-                ["BinX", 127700, "5 MB"],
-                ["Rust + tokio", 110100, "34 MB"],
-                ["Go (minimal HTTP)", 101900, "200 MB"],
-                ["Go net/http", 93800, "79 MB"],
-                ["Erlang/OTP", 85200, "160 MB"],
-                ["Elixir", 84500, "163 MB"],
+                ["C (hand-written)", 153800, "1 MB"],
+                ["BinX", 138700, "7 MB"],
+                ["Rust + tokio", 114000, "34 MB"],
+                ["Go (minimal HTTP)", 107800, "194 MB"],
+                ["Go net/http", 101600, "77 MB"],
+                ["Erlang/OTP", 96900, "160 MB"],
+                ["Elixir", 92500, "165 MB"],
               ]}
             />
           </div>
@@ -211,13 +211,65 @@ export default async function Home() {
               unit="peak memory"
               lowerIsBetter
               rows={[
-                ["BinX", 339, "0.91 s"],
-                ["Rust + tokio", 501, "1.02 s"],
-                ["Elixir", 2000, "3.00 s"],
-                ["Erlang/OTP", 2100, "2.46 s"],
-                ["Go", 2200, "2.53 s"],
+                ["BinX", 340, "0.90 s"],
+                ["Rust + tokio", 501, "1.03 s"],
+                ["Go", 2600, "2.01 s"],
+                ["Erlang/OTP", 2600, "2.38 s"],
+                ["Elixir", 2900, "2.76 s"],
               ]}
               format={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GB` : `${v} MB`)}
+            />
+          </div>
+        </div>
+        <div className="mt-20 grid gap-12 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Safety checks on, and still level with Rust</h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              Statistics for one million DNA reads (318 MB: GC content, quality, every 11-letter k-mer), with the default build: every addition checked for
+              overflow and every index for bounds, which C and Rust&apos;s release builds skip. Same 35 MB of memory for all.
+              Details in <code className="font-mono text-sm">bench/bio</code>.
+            </p>
+            <BenchTable
+              unit="seconds"
+              lowerIsBetter
+              rows={[
+                ["C", 1.04, "no checks"],
+                ["BinX", 1.1, "checked"],
+                ["Rust (std)", 1.11, "no checks"],
+                ["Rust (noodles)", 1.13, "no checks"],
+              ]}
+              format={(v) => `${v.toFixed(2)} s`}
+            />
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than C on some workloads</h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              An n-body simulation of the planets, in Float, and a hash table: a million Int keys and 200,000 String keys. BinX&apos;s built-in{" "}
+              <code className="font-mono text-sm">Map</code> keeps a small index into a compact list of entries, as Python&apos;s dict does, which stays in the
+              processor&apos;s cache; C has no map, so its version carries a typical hand-written one. Details in{" "}
+              <code className="font-mono text-sm">bench/compute</code>.
+            </p>
+            <BenchTable
+              unit="seconds, planets"
+              lowerIsBetter
+              rows={[
+                ["BinX", 0.65, "checked"],
+                ["Rust", 0.76, "no checks"],
+                ["C", 0.97, "no checks"],
+                ["Go", 1.01, "checked"],
+              ]}
+              format={(v) => `${v.toFixed(2)} s`}
+            />
+            <BenchTable
+              unit="seconds, maps"
+              lowerIsBetter
+              rows={[
+                ["BinX", 0.2, "checked"],
+                ["Rust", 0.32, "no checks"],
+                ["Go", 0.42, "checked"],
+                ["C", 0.48, "no checks"],
+              ]}
+              format={(v) => `${v.toFixed(2)} s`}
             />
           </div>
         </div>
@@ -355,7 +407,7 @@ function BenchTable({
                 style={{ width: `${Math.max(3, (value / max) * 100)}%` }}
               />
             </span>
-            <span className="text-muted-foreground w-32 text-end font-mono text-xs tabular-nums">
+            <span className="text-muted-foreground w-36 text-end font-mono text-xs whitespace-nowrap tabular-nums">
               {format(value)} <span className="opacity-70">· {extra}</span>
             </span>
           </li>
