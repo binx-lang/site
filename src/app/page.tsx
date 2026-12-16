@@ -150,7 +150,7 @@ export default async function Home() {
             </h1>
             <p className="text-muted-foreground mt-6 max-w-xl text-lg leading-8">
               BinX is a general-purpose language for anything that must be fast, cheap to run and hard to break: web services, real-time systems, science and
-              tools. It reads like PHP, compiles to native code, and runs millions of lightweight processes on every core.
+              tools. It's simple to read, compiles to native code, and runs millions of lightweight processes on every core.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link

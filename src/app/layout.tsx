@@ -16,7 +16,7 @@ const geistMono = localFont({ src: "./fonts/GeistMono-latin.woff2", variable: "-
 export const metadata: Metadata = {
   title: { default: "BinX: simple, safe and fast", template: "%s · BinX" },
   description:
-    "BinX is a programming language that reads like PHP, runs at native speed and runs millions of lightweight processes. No garbage collector, no null, no data races.",
+    "BinX is a simple, readable programming language that compiles to native code and runs millions of lightweight processes. No garbage collector, no null, no data races.",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
