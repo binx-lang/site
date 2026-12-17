@@ -229,6 +229,16 @@ export default async function Home() {
               overflow and every index for bounds, which C and Rust&apos;s release builds skip; the tuned build skips them too, and ties C. About 34 MB of memory for all.
               Details in <code className="font-mono text-sm">bench/bio</code>.
             </p>
+            <p className="text-muted-foreground mt-3 leading-7">
+              Want another language&apos;s trade-offs? One word in <code className="font-mono text-sm">binx.json</code>,{" "}
+              <code className="font-mono text-sm">&quot;profile&quot;: &quot;rust&quot;</code> (or <code className="font-mono text-sm">go</code>,{" "}
+              <code className="font-mono text-sm">c</code>), turns off the same checks they skip, in your code only, and{" "}
+              <code className="font-mono text-sm">@checked</code> keeps a function fully checked.{" "}
+              <Link href="/docs/settings" className="text-foreground underline underline-offset-4">
+                Every setting
+              </Link>
+              .
+            </p>
             <BenchTable
               unit="seconds"
               lowerIsBetter
