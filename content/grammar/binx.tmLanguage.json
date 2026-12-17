@@ -17,7 +17,13 @@
     { "include": "#operator" }
   ],
   "repository": {
-    "comment": { "name": "comment.line.number-sign.binx", "match": "#.*$" },
+    "comment": {
+      "patterns": [
+        { "name": "comment.block.binx", "begin": "/\\*", "end": "\\*/" },
+        { "name": "comment.line.double-slash.binx", "match": "//.*$" },
+        { "name": "comment.line.number-sign.binx", "match": "#(?!\\[).*$" }
+      ]
+    },
     "setting": { "name": "storage.modifier.setting.binx", "match": "@[a-z_]+\\b" },
     "string-double": {
       "name": "string.quoted.double.binx",

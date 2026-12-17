@@ -20,13 +20,25 @@ interface State {
   afterDecl: boolean;
   /** Open `{` blocks (and Maps), for auto-indentation. */
   depth: number;
+  /** Inside a `/* … *\/` comment that goes on to the next line. */
+  inComment: boolean;
 }
 
 const parser: StreamParser<State> = {
   name: "binx",
-  startState: () => ({ interp: [], inString: false, afterDecl: false, depth: 0 }),
+  startState: () => ({ interp: [], inString: false, afterDecl: false, depth: 0, inComment: false }),
   copyState: (s) => ({ ...s, interp: [...s.interp] }),
   token(stream, s) {
+    if (s.inComment) {
+      // Comments: `#` and `//` to the end of the line, `/* … */` anywhere (not nested).
+      if (stream.skipTo("*/")) {
+        stream.match("*/");
+        s.inComment = false;
+      } else {
+        stream.skipToEnd();
+      }
+      return "comment";
+    }
     if (s.inString) {
       const q = s.inString;
       while (!stream.eol()) {
@@ -49,8 +61,18 @@ const parser: StreamParser<State> = {
     }
     if (stream.eatSpace()) return null;
     const ch = stream.peek()!;
-    if (ch === "#") {
+    if ((ch === "#" && !stream.match("#[", false)) || stream.match("//", false)) {
       stream.skipToEnd();
+      return "comment";
+    }
+    if (stream.match("/*")) {
+      s.inComment = true;
+      if (stream.skipTo("*/")) {
+        stream.match("*/");
+        s.inComment = false;
+      } else {
+        stream.skipToEnd();
+      }
       return "comment";
     }
     if (ch === "}" && s.interp.length && s.interp[s.interp.length - 1] === 0) {
@@ -97,7 +119,7 @@ const parser: StreamParser<State> = {
   },
   // One level per open `{`; a line starting with `}` goes back one.
   indent: (s, textAfter, cx) => Math.max(0, s.depth - (/^\s*\}/.test(textAfter) ? 1 : 0)) * cx.unit,
-  languageData: { commentTokens: { line: "#" }, indentOnInput: /^\s*\}$/ },
+  languageData: { commentTokens: { line: "#", block: { open: "/*", close: "*/" } }, indentOnInput: /^\s*\}$/ },
 };
 
 export const binxLanguage = StreamLanguage.define(parser);
