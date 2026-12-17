@@ -86,7 +86,7 @@ const FIELDS = [
   {
     icon: Globe,
     title: "Web services and APIs",
-    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory.",
+    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory. HTTPS built in, with certificates always checked.",
     href: "/docs/stdlib",
     cta: "The http module",
     today: true,
