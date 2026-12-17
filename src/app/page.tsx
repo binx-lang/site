@@ -375,6 +375,13 @@ export default async function Home() {
               </Link>
               .
             </p>
+            <p className="text-muted-foreground mt-1">
+              With an AI assistant, BinX&apos;s skills teach it the language, and <code>binx mcp</code> lets it check, run and test what it writes.{" "}
+              <Link href="/docs/ai-assistants" className="text-foreground underline underline-offset-4">
+                Set up your assistant
+              </Link>
+              .
+            </p>
           </div>
           <div className="flex gap-3">
             <Link
