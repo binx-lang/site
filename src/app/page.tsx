@@ -78,7 +78,7 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     title: "Safe by default",
-    text: "No null. Overflow, bad indexes and runaway recursion stop with the line number instead of corrupting data. A crash stops only its own process. TLS and cryptography come from mbedTLS, an audited library, and certificates are always checked.",
+    text: "No null. Overflow, bad indexes and runaway recursion stop with the line number instead of corrupting data. A crash stops only its own process, and a supervisor can restart it. TLS and cryptography come from mbedTLS, an audited library, and certificates are always checked.",
   },
 ];
 
@@ -301,7 +301,8 @@ export default async function Home() {
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Concurrency without the ceremony</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               <code className="font-mono text-sm">spawn</code> starts a process; channels connect them. Processes share nothing, so data races are impossible, and a
-              crash in one never takes down the rest. Long computations are time-sliced, so one busy process can&apos;t freeze the others.
+              crash in one never takes down the rest. Supervisors restart the ones that crash, as in Erlang, and give up when restarting doesn&apos;t help.
+              Long computations are time-sliced, so one busy process can&apos;t freeze the others.
             </p>
             <Link href="/docs/concurrency" className="text-brand mt-6 inline-flex items-center gap-1 text-sm font-medium">
               How concurrency works <ArrowRight className="size-4" />

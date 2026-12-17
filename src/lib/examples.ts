@@ -10,6 +10,8 @@ export const EXAMPLES = [
   { id: "strings", title: "Strings", file: "examples/strings.bx", group: "Language" },
   { id: "operators", title: "Operators: +=, ++ and friends", file: "examples/operators.bx", group: "Language" },
   { id: "processes", title: "Processes and channels", file: "examples/processes.bx", group: "Language" },
+  { id: "process_handles", title: "Waiting for a process", file: "examples/process_handles.bx", group: "Language" },
+  { id: "supervisors", title: "Supervisors", file: "examples/supervisors.bx", group: "Language" },
   { id: "crash", title: "Crash isolation", file: "examples/crash.bx", group: "Language" },
   { id: "overflow", title: "Overflow is an error", file: "examples/overflow.bx", group: "Language" },
   { id: "json", title: "JSON encoding", file: "examples/json.bx", group: "Language" },
