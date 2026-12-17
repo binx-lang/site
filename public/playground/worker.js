@@ -11,7 +11,7 @@ async function load() {
   if (wasm) return wasm;
   const res = await fetch("/playground/binx.wasm");
   const { instance } = await WebAssembly.instantiateStreaming(res, {
-    env: { binx_now: () => performance.now() },
+    env: { binx_now: () => performance.now(), binx_wall: () => Date.now() },
   });
   wasm = instance.exports;
   return wasm;
