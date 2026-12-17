@@ -392,6 +392,13 @@ export default async function Home() {
               </Link>
               .
             </p>
+            <p className="text-muted-foreground mt-1">
+              While it runs, <code>binx top</code> shows every process inside your program: its state, its memory and the messages waiting for it.{" "}
+              <Link href="/docs/cli#binx-top" className="text-foreground underline underline-offset-4">
+                Watch a program
+              </Link>
+              .
+            </p>
           </div>
           <div className="flex gap-3">
             <Link
