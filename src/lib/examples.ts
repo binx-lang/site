@@ -15,6 +15,8 @@ export const EXAMPLES = [
   { id: "stopping", title: "Stopping and linking processes", file: "examples/stopping.bx", group: "Language" },
   { id: "timeouts", title: "Time limits", file: "examples/timeouts.bx", group: "Language" },
   { id: "names", title: "Names: find a service after a restart", file: "examples/names.bx", group: "Language" },
+  { id: "failures", title: "Failure kinds: NotFound, Invalid, ...", file: "examples/failures.bx", group: "Language" },
+  { id: "catch", title: "catch: handle failures where you choose", file: "examples/catch.bx", group: "Language" },
   { id: "crash", title: "Crash isolation", file: "examples/crash.bx", group: "Language" },
   { id: "overflow", title: "Overflow is an error", file: "examples/overflow.bx", group: "Language" },
   { id: "json", title: "JSON encoding", file: "examples/json.bx", group: "Language" },

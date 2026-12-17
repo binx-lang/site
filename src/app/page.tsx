@@ -301,7 +301,7 @@ export default async function Home() {
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Concurrency without the ceremony</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               <code className="font-mono text-sm">spawn</code> starts a process; channels connect them. Processes share nothing, so data races are impossible, and a
-              crash in one never takes down the rest. Supervisors restart the ones that crash, as in Erlang, links tie processes together, any process can be stopped cleanly, every wait can have a time limit, and a restarted service keeps its inbox.
+              crash in one never takes down the rest. Supervisors restart the ones that crash, as in Erlang, links tie processes together, any process can be stopped cleanly, every wait can have a time limit, and a restarted service keeps its inbox. A function says what went wrong (<code className="font-mono text-sm">NotFound</code>, <code className="font-mono text-sm">Invalid</code>, <code className="font-mono text-sm">Unauthorized</code>...), and the web server answers with the right status by itself. Failures pass up on their own, with no <code className="font-mono text-sm">try</code> on every line, and <code className="font-mono text-sm">catch</code> handles them where you choose.
               Long computations are time-sliced, so one busy process can&apos;t freeze the others.
             </p>
             <Link href="/docs/concurrency" className="text-brand mt-6 inline-flex items-center gap-1 text-sm font-medium">
