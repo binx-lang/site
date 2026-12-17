@@ -1,4 +1,4 @@
-import { ArrowRight, Box, Clock, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
+import { ArrowRight, Database, Box, Clock, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -140,6 +140,17 @@ fn report(path: String) -> ! {
   }
   f.close()?
 }`);
+  const postgresCode = await highlight(`import postgres
+
+fn report(url: String) -> ! {
+  let db = postgres.connect(url)?
+  let rows = db.query("select name, population from cities where province = $1", ["QC"])?
+  for row in rows {
+    print("{row.string("name") ?? "?"}: {row.int("population") ?? 0}")
+  }
+  db.exec("update cities set visited = $1 where name = $2", ["true", "Montreal"])?
+  db.close()
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -228,6 +239,31 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: cobolCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Database className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">postgres</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-lang/postgres</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A PostgreSQL client written in BinX. Logs in with SCRAM-SHA-256 (the password never crosses the network, and the server must prove it knows it
+            too), MD5 or a password. Values travel apart from the SQL, so there&apos;s no SQL injection, and NULL is <code className="font-mono">none</code>.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            TLS certificates are always checked, even in the default <code className="font-mono">prefer</code> mode. Errors carry PostgreSQL&apos;s detail,
+            hint and SQLSTATE code. Tested against a real PostgreSQL 17, every line covered.
+          </p>
+          <a href="https://github.com/binx-lang/postgres" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The postgres package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: postgresCode }}
         />
       </section>
 

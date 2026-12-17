@@ -78,7 +78,7 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     title: "Safe by default",
-    text: "No null. Overflow, bad indexes and runaway recursion stop with the line number instead of corrupting data. A crash stops only its own process.",
+    text: "No null. Overflow, bad indexes and runaway recursion stop with the line number instead of corrupting data. A crash stops only its own process. TLS and cryptography come from mbedTLS, an audited library, and certificates are always checked.",
   },
 ];
 
@@ -86,7 +86,7 @@ const FIELDS = [
   {
     icon: Globe,
     title: "Web services and APIs",
-    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory. HTTPS built in, with certificates always checked.",
+    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory. HTTPS built in, with certificates always checked, and a PostgreSQL driver.",
     href: "/docs/stdlib",
     cta: "The http module",
     today: true,
@@ -141,7 +141,7 @@ export default async function Home() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs">
-              <span className="bg-success size-1.5 rounded-full" /> In development · macOS and Linux on ARM
+              <span className="bg-success size-1.5 rounded-full" /> In development · macOS, and Linux on ARM and Intel/AMD
             </p>
             <h1 className="mt-6 text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
               Simple to write.
@@ -332,7 +332,8 @@ export default async function Home() {
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">One language, from the web to the lab</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The same small set of ideas (plain code, native speed, isolated processes, no hidden failures) fits very different work. Specialized tools come as
-              packages, so the language stays small while it grows into each field.
+              packages (<Link href="/packages" className="text-foreground underline underline-offset-4">postgres, bio and cobol</Link> so far), so the language
+              stays small while it grows into each field.
             </p>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
