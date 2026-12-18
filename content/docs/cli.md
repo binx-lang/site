@@ -200,6 +200,42 @@ Flags must come **before** the file name here, because everything after the file
 
 A program started by `binx run` can be watched with [`binx top`](#binx-top) (it costs nothing that matters while developing); add `--no-top` to leave that out.
 
+## `binx repl`
+
+Type BinX and see the result at once, without a file: to try a method, check what an expression gives, or explore a standard module. It's like `php artisan tinker`, or typing `python` or `node`.
+
+```
+$ binx repl
+BinX 0.1.0 repl: type BinX and press Enter (:help for help, Ctrl-D to leave)
+binx> let cities = ["Montreal", "Laval", "Quebec"]
+binx> cities.len()
+3
+binx> for c in cities {
+  ...   print(c.upper())
+  ... }
+MONTREAL
+LAVAL
+QUEBEC
+binx> fn double(x: Int) -> Int {
+  ...   x * 2
+  ... }
+ok: fn double
+binx> double(cities.len())
+6
+binx> let n: Int = "no"
+error: the value of `n` must be Int, but this is String
+...
+```
+
+- **An expression shows its value.** A statement (`let`, `var`, a loop, a call like `print(...)`) joins the session. `fn`, `type`, `enum` and `import` add a declaration.
+- **An unfinished line continues:** while a `{`, `(` or `[` is open, the prompt becomes `...`.
+- **A line with an error is left out,** so the session stays as it was. The errors are the compiler's own, with the same `help:` lines.
+- **Commands:** `:show` prints what you've typed so far (the lines that worked, ready to paste into a file), `:reset` starts over, `:help`, and `:quit` or Ctrl-D to leave.
+
+How it works: the session is a program, checked as a whole on every line and run again from the start on the interpreter the [playground](https://binx-lang.org/playground) uses; only the new output is shown. So something random, or the clock, can give a different value the second time, and a line that runs for more than 10 seconds is stopped.
+
+What it can't do yet, like the playground: no files (`fs`), no named time zones (only `"UTC"`), no network servers and no HTTPS. Those need the operating system: put the code in a file and use `binx run`.
+
 ## `binx check`
 
 Type-checks a program and everything it imports without producing any code. It prints `ok: <file>`, or the errors. It's quick, so it works well in an editor's save hook.
@@ -385,6 +421,71 @@ note: binx 0.2.0 is out (you have 0.1.0): run `binx self-update`
 ```
 
 It never slows a command down: a command reads what the last check found, and at most once a day it starts a new check in the background, for next time. There's no note (and no check) in CI, when the output isn't a terminal (scripts, pipes), for a binx built from source, or with `BINX_NO_UPDATE_CHECK=1`.
+
+## `binx explain`
+
+Every error comes with a short `help:` line. For more, ask binx to explain it: you get a small program that causes the same error, exactly what binx prints for it, and the fix. It's the entry from the [errors page](errors.md), built into binx, so it works offline.
+
+```
+$ binx explain "a closure can't change"
+a closure can't change total: it works on its own copy, made when the closure was created (Closures)
+
+This program:
+
+    fn main() {
+      var total = 0
+      let add = fn(x: Int) {
+        total = total + x
+      }
+    ...
+```
+
+- **Paste the whole message or a few words of it.** Names in backquotes are yours (a variable, a type), so `` a closure can't change `count` `` finds the entry written with `total`. A leading `error:` is fine.
+- **In your terminal, every error ends with the exact command** to run, on a `= more:` line. Scripts and editors don't get that line.
+- When several entries are close, it shows the best one and lists the others to choose from.
+- `binx explain --list` lists every error, grouped as on the [errors page](errors.md).
+
+## `binx report`
+
+Found a bug? Run `binx report` in your project's folder. It opens a new issue on GitHub, in your browser, with everything a bug report needs already filled in:
+
+```
+$ binx report
+ok: opened a new issue in your browser, with this filled in:
+
+- binx: binx 0.1.0 (commit 3f2a1c9e0, 2026-12-18) for macos-arm64, edition 2027
+- system: macOS 15.2 (arm64)
+- C compiler (cc): Apple clang version 17.0.0 (clang-1700.3.19.1)
+- LLVM (compute functions): the same clang as cc
+- project: shop, edition 2027, build {"profile":"rust"}
+- packages: github.com/binx-lang/postgres@main (f7864d1cf)
+
+Add what happened and the smallest program that shows it, then submit it.
+```
+
+You add what happened and the program, and press **Submit**. Nothing is sent until you do: binx only opens the page. What's filled in is exactly what's printed above. It never includes your code, and your home folder is written as `~`. It also leaves out the values of environment variables (it names the `BINX_*` ones that are set, which change how binx builds).
+
+| Command | What it does |
+|---|---|
+| `binx report` | opens the issue in your browser (the quickest way, and the one to use) |
+| `binx report --info` | prints the same lines, to paste into a chat, an email or an existing issue |
+| `binx report ./app` | also says how a built program was built (see below) |
+
+On a server over SSH, or on Linux with no screen, there's no browser to open: `binx report` prints the lines and the link to open on your own computer.
+
+### How a program was built
+
+Every program BinX builds carries a one-line note: the compiler's version and commit, the system it was built for, and the settings that weren't the defaults. It's a few dozen bytes of text that is never run, and doesn't change what the program does or how fast it runs. So when a program misbehaves on a server, you can find out exactly what built it, even if that server has no binx, or a different one:
+
+```
+$ binx report --info ./app
+...
+- program ./app: built by binx 0.1.0 (commit 3f2a1c9e0, 2026-12-18); linux-arm64; --unchecked, profile rust
+```
+
+The settings it lists are `--bare-metal`, `--unchecked`, `--no-preempt`, `--system-libc`, `--strict`, `--coverage`, the [profile](#profiles-another-languages-trade-offs), and `@unchecked in the code` when your own functions turn checks off. A program built with none of them lists none. A file binx didn't build says so: `no binx note`.
+
+The commit ends in `+changes` for a binx built from source with uncommitted changes: that build isn't exactly any published version.
 
 ## `binx mcp` and `binx skills`
 

@@ -20,6 +20,7 @@ Three rules hold for all of them:
 {
   "name": "shop",
   "edition": "2027",
+  "binx": ">= 0.1",
   "dependencies": {
     "money": "github.com/acme/money@1.2.0"
   },
@@ -38,6 +39,7 @@ Three rules hold for all of them:
 |---|---|---|---|---|
 | `name` | The project's name; for a package, the name it's imported by | lowercase letters, digits, `_` | required | [Packages](packages.md#binxjson) |
 | `edition` | The language rules the code is written in | `"2027"` | `"2027"` | [Editions](language.md#editions) |
+| `binx` | The oldest binx the project builds with: an older one stops with "this needs binx 0.2 or newer" before anything else | `">= 0.2"`, `">= 0.2.1"` | none (`binx init` writes the version it is) | [Packages](packages.md#binxjson) |
 | `dependencies` | Packages: the name you `import` → where it comes from | `"github.com/acme/money@1.2.0"`, a URL, a branch, `"../folder"` | none | [Packages](packages.md#binxjson) |
 | `build.profile` | Which checks to turn off in your code, as another language's fast build does | `"safe"`, `"go"`, `"rust"`, `"c"` | `"safe"` | [Profiles](cli.md#profiles-another-languages-trade-offs) |
 | `build.top` | Whether [`binx top`](cli.md#binx-top) can watch the built program | `true`, `false` | `false` for `binx build`, `true` for `binx run` | [`binx top`](cli.md#binx-top) |
@@ -102,6 +104,9 @@ Other commands:
 | `binx fmt --check` | Show what formatting would change, and exit 1 if anything would |
 | `binx upgrade [--fix] [--yes]` | What moving to the newest edition changes (today: names that use a reserved word), and make the changes |
 | `binx self-update [--check]` | Install the newest binx (`--check`: only say whether there is one) |
+| `binx repl` | Type BinX and see the results at once (`:show`, `:reset`, `:help`, `:quit`) |
+| `binx explain <error message>` | An error explained: a program that causes it, what binx prints, the fix (`--list`: every error) |
+| `binx report [--info] [program]` | Open a bug report with your setup filled in (`--info`: print it; a program: how it was built) |
 | `binx top [<pid>] [--once] [--all]` | Watch a running program's processes; `--once` prints one snapshot, `--all` lists every process ([`binx top`](cli.md#binx-top)) |
 | `binx skills install [--project \| --dir <folder>]` | Where to install the skills for AI assistants ([AI assistants](ai-assistants.md)) |
 | `binx add <repo>[@version] [--as <name>]` | Add a package, under another name with `--as` |
@@ -169,6 +174,7 @@ For the compiler:
 | `BINX_RELEASES_URL=url` | Where `self-update` looks for releases (a company mirror) |
 | `BINX_IR_FILE=path` | For compiler work: link this LLVM file instead of the generated one |
 | `ZONEINFO=path` | Where editors (`binx lsp`) find the time zone names they complete and check, as programs do |
+| `SSH_CONNECTION`, `SSH_TTY`, `DISPLAY`, `WAYLAND_DISPLAY` | Read by `binx report` to tell whether a browser can open here: over SSH, or on Linux with no screen, it prints the issue's link instead ([`binx report`](cli.md#binx-report)) |
 
 Details: [Environment variables](cli.md#environment-variables-for-the-compiler).
 
