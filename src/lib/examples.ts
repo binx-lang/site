@@ -28,6 +28,7 @@ export const EXAMPLES = [
   { id: "maps", title: "Maps: keys to values", file: "examples/maps.bx", group: "Language" },
   { id: "bytes", title: "Bytes: data that isn't text", file: "examples/bytes.bx", group: "Language" },
   { id: "records", title: "Fixed-size records, read in place", file: "examples/record_views.bx", group: "Language" },
+  { id: "closures", title: "Closures: functions written where they're used", file: "examples/closures.bx", group: "Language" },
   { id: "enums", title: "Enums with data", file: "examples/enums.bx", group: "Language" },
   { id: "results", title: "Errors: T!, ? and error()", file: "examples/results.bx", group: "Language" },
   { id: "filled", title: "List.filled: a list in one step", file: "examples/filled.bx", group: "Language" },

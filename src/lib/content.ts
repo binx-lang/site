@@ -161,7 +161,7 @@ export async function searchIndex(): Promise<SearchChunk[]> {
       href: `/docs/${slug}${s.anchor ? `#${s.anchor}` : ""}`,
       title: s.title,
       pageTitle: doc.title,
-      text: s.text.slice(0, 600),
+      text: s.text,
     })),
   );
 }

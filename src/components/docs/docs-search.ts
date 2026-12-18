@@ -48,9 +48,23 @@ export function searchDocs(index: SearchChunk[], query: string, limit = 20): Sea
     if (found < need) continue;
     score += found === words.length ? 5 : 0;
     if (!c.href.includes("#")) score += 3;
-    const from = Math.max(0, Math.max(0, first) - 50);
-    const snippet = (from > 0 ? "…" : "") + c.text.slice(from, from + 160).trim() + (c.text.length > from + 160 ? "…" : "");
-    hits.push({ ...c, snippet, score });
+    // A word or two: the guides first. A pasted error finds its own entry
+    // on the errors page by matching most of its words.
+    if (words.length <= 2 && c.href.startsWith("/docs/errors")) score -= 8;
+    hits.push({ ...c, snippet: snippetFor(c.text, words, first), score });
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+/** About 160 characters of `text` around the first of `words` it has. */
+export function snippetFor(text: string, words: string[], at = -1): string {
+  if (at < 0) {
+    const t = fold(text);
+    for (const w of words) {
+      const i = t.indexOf(w.slice(0, Math.max(3, w.length - 2)));
+      if (i >= 0 && (at < 0 || i < at)) at = i;
+    }
+  }
+  const from = Math.max(0, at - 50);
+  return (from > 0 ? "…" : "") + text.slice(from, from + 160).trim() + (text.length > from + 160 ? "…" : "");
 }

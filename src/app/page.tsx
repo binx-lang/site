@@ -150,7 +150,7 @@ export default async function Home() {
             </h1>
             <p className="text-muted-foreground mt-6 max-w-xl text-lg leading-8">
               BinX is a general-purpose language for anything that must be fast, cheap to run and hard to break: web services, real-time systems, science and
-              tools. It's simple to read, compiles to native code, and runs millions of lightweight processes on every core.
+              tools. It&apos;s simple to read, compiles to native code, and runs millions of lightweight processes on every core.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
@@ -183,7 +183,7 @@ export default async function Home() {
       <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than Rust, Go and Erlang, in 7 MB</h2>
+            <h2 id="faster-than-rust-go-and-erlang-in-7-mb" className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than Rust, Go and Erlang, in 7 MB</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The same JSON server in six languages, run natively on the same Apple M1 Mac at 2,000 concurrent connections (best of 3 runs). Each BinX connection is its own process.
               Hand-written C, with one event loop per core and no safety checks, is still faster.
@@ -203,7 +203,7 @@ export default async function Home() {
             />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">A million processes, in a third of a gigabyte</h2>
+            <h2 id="a-million-processes-in-a-third-of-a-gigabyte" className="text-2xl font-semibold tracking-tight sm:text-3xl">A million processes, in a third of a gigabyte</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               One million processes alive at once, each waiting on a channel. A BinX process starts with a 256-byte stack that grows when needed.
             </p>
@@ -223,7 +223,7 @@ export default async function Home() {
         </div>
         <div className="mt-20 grid gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Safety checks on, and still level with Rust</h2>
+            <h2 id="safety-checks-on-and-still-level-with-rust" className="text-2xl font-semibold tracking-tight sm:text-3xl">Safety checks on, and still level with Rust</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               Statistics for one million DNA reads (318 MB: GC content, quality, every 11-letter k-mer). BinX&apos;s default build checks every addition for
               overflow and every index for bounds, which C and Rust&apos;s release builds skip; the tuned build skips them too, and ties C. About 34 MB of memory for all.
@@ -253,7 +253,7 @@ export default async function Home() {
             />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than C on some workloads</h2>
+            <h2 id="faster-than-c-on-some-workloads" className="text-2xl font-semibold tracking-tight sm:text-3xl">Faster than C on some workloads</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               An n-body simulation of the planets, in Float, and a hash table: a million Int keys and 200,000 String keys. BinX&apos;s built-in{" "}
               <code className="font-mono text-sm">Map</code> keeps a small index into a compact list of entries, as Python&apos;s dict does, which stays in the
@@ -284,7 +284,7 @@ export default async function Home() {
             />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">38 times faster than COBOL</h2>
+            <h2 id="38-times-faster-than-cobol" className="text-2xl font-semibold tracking-tight sm:text-3xl">38 times faster than COBOL</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               Totalling 2 GB of mainframe records (21.5 million: EBCDIC text, COMP-3 packed balances, big-endian counts), read with the fields&apos; names
               from the COBOL copybook. Same totals for all. Details in <code className="font-mono text-sm">bench/cobol</code>.
@@ -308,7 +308,7 @@ export default async function Home() {
       <section className="bg-muted/40 border-y">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Concurrency without the ceremony</h2>
+            <h2 id="concurrency-without-the-ceremony" className="text-2xl font-semibold tracking-tight sm:text-3xl">Concurrency without the ceremony</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               <code className="font-mono text-sm">spawn</code> starts a process; channels connect them. Processes share nothing, so data races are impossible, and a
               crash in one never takes down the rest. Supervisors restart the ones that crash, as in Erlang, links tie processes together, any process can be stopped cleanly, every wait can have a time limit, a restarted service keeps its inbox, a runaway process is stopped at its memory limit, for each process or shared by a group (set once for the whole project in <code className="font-mono text-sm">binx.json</code>), and a channel with a size makes a fast writer wait for a slow reader. A function says what went wrong (<code className="font-mono text-sm">NotFound</code>, <code className="font-mono text-sm">Invalid</code>, <code className="font-mono text-sm">Unauthorized</code>...), and the web server answers with the right status by itself. Failures pass up on their own, with no <code className="font-mono text-sm">try</code> on every line, and <code className="font-mono text-sm">catch</code> handles them where you choose; <code className="font-mono text-sm">binx check --failures</code> shows where every failure goes.
@@ -325,7 +325,7 @@ export default async function Home() {
       <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
         <CodeCard title="users.bx" html={safe} className="lg:order-1" />
         <div className="lg:order-2">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">No null. No surprises.</h2>
+          <h2 id="no-null-no-surprises" className="text-2xl font-semibold tracking-tight sm:text-3xl">No null. No surprises.</h2>
           <p className="text-muted-foreground mt-4 leading-7">
             A value that might be missing says so in its type (<code className="font-mono text-sm">User?</code>), and the compiler won&apos;t let you use it before
             you check. <code className="font-mono text-sm">&quot;1&quot; == 1</code> is a compile error, not <code className="font-mono text-sm">true</code>. Memory is
@@ -340,7 +340,7 @@ export default async function Home() {
       <section className="border-t">
         <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">One language, from the web to the lab</h2>
+            <h2 id="one-language-from-the-web-to-the-lab" className="text-2xl font-semibold tracking-tight sm:text-3xl">One language, from the web to the lab</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The same small set of ideas (plain code, native speed, isolated processes, no hidden failures) fits very different work. Specialized tools come as
               packages (<Link href="/packages" className="text-foreground underline underline-offset-4">postgres, bio and cobol</Link> so far), so the language
@@ -376,7 +376,7 @@ export default async function Home() {
       <section className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 py-20 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Write your first program</h2>
+            <h2 id="write-your-first-program" className="text-2xl font-semibold tracking-tight">Write your first program</h2>
             <p className="text-muted-foreground mt-2">The playground checks, completes and runs BinX right in your browser. Nothing to install.</p>
             <p className="text-muted-foreground mt-1">
               In your editor, the language server shows errors as you type, types on hover, definitions and completion.{" "}

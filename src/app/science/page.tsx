@@ -167,7 +167,7 @@ export default async function SciencePage() {
       <section className="border-t">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Measured: counting k-mers in 200 million bases</h2>
+            <h2 id="measured-counting-k-mers-in-200-million-bases" className="text-2xl font-semibold tracking-tight">Measured: counting k-mers in 200 million bases</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The core loop of sequencing quality control, written the same way in each language and run natively on the same Mac. Every version prints the
               same answer. With all its safety checks on, BinX ties Rust, beats C by a quarter and plain Python by about 190 times. The checks even help: they
@@ -200,7 +200,7 @@ export default async function SciencePage() {
       <section className="bg-muted/40 border-t">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">What&apos;s still missing for real research</h2>
+            <h2 id="whats-still-missing-for-real-research" className="text-2xl font-semibold tracking-tight">What&apos;s still missing for real research</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               BinX is young. <span className="text-foreground font-medium">Float</span>, exact <span className="text-foreground font-medium">Decimal</span> numbers,{" "}
               <span className="text-foreground font-medium">Map</span>, bytes and bit operators, and reading files of any size (gzip-compressed .fastq.gz
@@ -216,7 +216,7 @@ export default async function SciencePage() {
             </ul>
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Packages for each field</h2>
+            <h2 id="packages-for-each-field" className="text-2xl font-semibold tracking-tight">Packages for each field</h2>
             <p className="text-muted-foreground mt-4 leading-7">
               The language stays small; specialized tools are packages you import only when you need them, compiled together with your program at full native
               speed. The first is <code className="font-mono text-sm">bio</code>: FASTQ and FASTA readers (plain or gzip), reverse complement, GC content,

@@ -165,7 +165,7 @@ fn main() {
         database driver, is a package you import. Only what your program uses ends up in the binary.
       </p>
 
-      <h2 className="mt-14 text-xl font-semibold">Standard library</h2>
+      <h2 id="standard-library" className="mt-14 text-xl font-semibold">Standard library</h2>
       <p className="text-muted-foreground mt-2 text-sm">Ships with BinX. Nothing to install: just <code className="font-mono">import</code> it.</p>
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {STD.map((m, i) => (
@@ -189,7 +189,7 @@ fn main() {
         Full standard library reference <ArrowRight className="size-4" />
       </Link>
 
-      <h2 className="mt-16 text-xl font-semibold">Official packages</h2>
+      <h2 id="official-packages" className="mt-16 text-xl font-semibold">Official packages</h2>
       <p className="text-muted-foreground mt-2 text-sm">Maintained with BinX, tested to 100% coverage. Add one with <code className="font-mono">binx add</code>.</p>
       <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
         <div className="p-6">
@@ -267,7 +267,7 @@ fn main() {
         />
       </section>
 
-      <h2 className="mt-16 text-xl font-semibold">Community packages</h2>
+      <h2 id="community-packages" className="mt-16 text-xl font-semibold">Community packages</h2>
       <div className="mt-6 grid gap-8 rounded-2xl border p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <div className="flex items-center gap-2.5">

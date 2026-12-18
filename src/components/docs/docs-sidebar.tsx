@@ -3,9 +3,9 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { searchDocs, type SearchChunk } from "@/components/docs/docs-search";
+import { useDocsSearch } from "@/components/docs/use-docs-search";
 import { cn } from "@/lib/utils";
 
 export interface SidebarGroup {
@@ -13,11 +13,11 @@ export interface SidebarGroup {
   pages: { href: string; title: string }[];
 }
 
-export function DocsSidebar({ groups, index, onNavigate }: { groups: SidebarGroup[]; index: SearchChunk[]; onNavigate?: () => void }) {
+export function DocsSidebar({ groups, onNavigate }: { groups: SidebarGroup[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => searchDocs(index, query), [index, query]);
+  const { hits, ready } = useDocsSearch(query);
 
   // "/" focuses the docs search, like most docs sites.
   useEffect(() => {
@@ -51,7 +51,7 @@ export function DocsSidebar({ groups, index, onNavigate }: { groups: SidebarGrou
       {query.trim().length > 1 ? (
         <div>
           <p className="text-muted-foreground mb-2 px-3 text-xs" aria-live="polite">
-            {hits.length === 0 ? "No results" : `${hits.length} result${hits.length === 1 ? "" : "s"}`}
+            {!ready ? "Searching…" : hits.length === 0 ? "No results" : `${hits.length} result${hits.length === 1 ? "" : "s"}`}
           </p>
           <ul className="space-y-1">
             {hits.map((h) => (

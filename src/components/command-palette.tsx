@@ -7,6 +7,7 @@ import { Dialog } from "radix-ui";
 import * as React from "react";
 
 import { queryWords } from "@/components/docs/docs-search";
+import { useDocsSearch } from "@/components/docs/use-docs-search";
 import { fuzzyMatch, highlightRuns } from "@/lib/fuzzy";
 import type { PaletteIndex } from "@/lib/palette-index";
 import { SECTIONS } from "@/lib/site";
@@ -28,6 +29,8 @@ interface Row {
   href?: string;
   run?: () => void;
   shortcut?: string[];
+  /** A few words from the page around what was searched. */
+  snippet?: string;
   /** Only shown when the person types (there are many). */
   searchOnly?: boolean;
 }
@@ -109,6 +112,9 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
     return [...pages, ...actions, ...docs, ...examples, ...sections];
   }, [index, setTheme]);
 
+  // What the docs say, not only their titles: the same search as the docs sidebar.
+  const { hits: docHits } = useDocsSearch(open ? query : "", "site");
+
   const visible = React.useMemo(() => {
     const q = query.trim();
     const words = queryWords(q);
@@ -123,10 +129,16 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
       const rest = rows.filter((r) => !r.searchOnly && !recentIds.has(r.id) && r.group !== "Docs").map((row) => ({ row, hits: [] as number[] }));
       return [...rec, ...rest];
     }
+    const folded = q.toLowerCase();
     const scored = rows
+      // A section's title must contain what's typed: letters scattered across
+      // a long title ("channel_named..." for "lamba") are noise there.
+      .filter((row) => row.group !== "Sections" || row.title.toLowerCase().includes(folded))
       .map((row) => {
         const m = fuzzyMatch(q, row.title);
-        const d = row.detail ? fuzzyMatch(q, row.detail) : null;
+        // A description counts only when it has what's typed as a whole:
+        // scattered letters across a sentence match almost anything.
+        const d = row.detail?.toLowerCase().includes(folded) ? fuzzyMatch(q, row.detail) : null;
         let score = Math.max(m?.score ?? -Infinity, (d?.score ?? -Infinity) - 300);
         // A pasted error message: most of its words in a section's title.
         if (score === -Infinity && words.length >= 3) {
@@ -140,9 +152,17 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
       .filter((r) => r.score > -Infinity)
       .sort((a, b) => b.score - a.score)
       .slice(0, 40);
+    // The docs' full-text results lead the sections, in their order.
+    const fromText = docHits.slice(0, 12).map((h, i) => ({
+      row: { id: `sec:${h.href}`, group: "Sections" as const, icon: Hash, title: h.title, detail: h.pageTitle, href: h.href, snippet: h.snippet },
+      hits: [] as number[],
+      score: 100000 - i,
+    }));
+    const inText = new Set(fromText.map((r) => r.row.href));
+    scored.splice(0, scored.length, ...fromText, ...scored.filter((r) => !(r.row.href && inText.has(r.row.href))));
     // Grouped, groups in a fixed order, best rows first inside each group.
     return GROUP_ORDER.flatMap((g) => scored.filter((r) => r.row.group === g));
-  }, [query, rows, recent]);
+  }, [query, rows, recent, docHits]);
 
   const runRow = React.useCallback(
     (row: Row) => {
@@ -266,8 +286,9 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
                       onClick={() => runRow(row)}
                       className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm", i === active && "bg-muted")}
                     >
-                      <Icon className="text-muted-foreground size-4 shrink-0" />
-                      <span className="min-w-0 flex-1 truncate">
+                      <Icon className={cn("text-muted-foreground size-4 shrink-0", row.snippet && "self-start mt-0.5")} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">
                         {highlightRuns(row.title, hits).map((r, k) =>
                           r.hit ? (
                             <mark key={k} className="text-brand bg-transparent font-semibold">
@@ -278,6 +299,8 @@ export function CommandPalette({ index, children }: { index: PaletteIndex; child
                           ),
                         )}
                         {row.detail && <span className="text-muted-foreground ms-2 text-xs">{row.detail}</span>}
+                        </span>
+                        {row.snippet && <span className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-relaxed">{row.snippet}</span>}
                       </span>
                       {row.shortcut && (
                         <span className="flex gap-1">

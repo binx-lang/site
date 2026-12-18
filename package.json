@@ -19,6 +19,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
+    "@orama/orama": "^3.1.18",
     "@shikijs/rehype": "^4.6.1",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",

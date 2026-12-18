@@ -5,10 +5,9 @@ import { Dialog } from "radix-ui";
 import { useState } from "react";
 
 import { DocsSidebar, type SidebarGroup } from "@/components/docs/docs-sidebar";
-import type { SearchChunk } from "@/components/docs/docs-search";
 
 /** The docs sidebar as a drawer on small screens. */
-export function MobileDocsNav({ groups, index }: { groups: SidebarGroup[]; index: SearchChunk[] }) {
+export function MobileDocsNav({ groups }: { groups: SidebarGroup[] }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -27,7 +26,7 @@ export function MobileDocsNav({ groups, index }: { groups: SidebarGroup[]; index
               <X className="size-5" />
             </Dialog.Close>
           </div>
-          <DocsSidebar groups={groups} index={index} onNavigate={() => setOpen(false)} />
+          <DocsSidebar groups={groups} onNavigate={() => setOpen(false)} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
