@@ -12,7 +12,7 @@ Questions and open-ended ideas go to the [discussions board](https://github.com/
 
 For anything bigger than a fix, open an issue first. One pull request per change.
 
-Everything else (how to behave, what makes a good change) is in the [BinX contributing guide](https://github.com/binx-lang/compiler/blob/master/CONTRIBUTING.md).
+Everything else (how to behave, what makes a good change) is in the [BinX contributing guide](https://github.com/binx-lang/compiler/blob/main/CONTRIBUTING.md).
 
 ## License of contributions
 
