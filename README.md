@@ -17,3 +17,7 @@ The copy holds:
 | `content/grammar/` (from `../editors/binx-grammar/`) | Highlighting BinX code |
 | `content/examples/` (from `../binx/examples/`) | The playground's and Science page's examples |
 | `public/playground/binx.wasm` | The playground's checker, formatter and interpreter, built from the compiler (see `../binx/wasm/`) |
+
+## License
+
+Apache License, Version 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The BinX name and cat logo are not covered by the license.
