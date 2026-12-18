@@ -140,8 +140,12 @@ async function find(
   return [...exact, ...more].slice(0, limit);
 }
 
-/** The same search for the command palette, which has its own rows. */
-export { find as findInDocs };
+/** The words to mark in results: what was typed, plus what BinX calls
+ *  it ("lambda" also marks "closure"). */
+export function markWords(query: string): string[] {
+  const words = queryWords(query);
+  return [...words, ...words.flatMap(synonyms)];
+}
 
 /** The docs sidebar searches the docs; the command palette, the whole site. */
 export type Scope = "docs" | "site";
