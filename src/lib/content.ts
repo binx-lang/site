@@ -30,6 +30,7 @@ export const DOCS: DocEntry[] = [
   { slug: "stdlib", file: "docs/stdlib.md", group: "Language" },
   { slug: "concurrency", file: "docs/concurrency.md", group: "Language" },
   { slug: "testing", file: "docs/testing.md", group: "Using BinX" },
+  { slug: "speed", file: "docs/speed.md", group: "Using BinX" },
   { slug: "errors", file: "docs/errors.md", group: "Using BinX" },
   { slug: "packages", file: "docs/packages.md", group: "Using BinX" },
   { slug: "cli", file: "docs/cli.md", group: "Using BinX" },
