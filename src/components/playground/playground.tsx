@@ -1,7 +1,8 @@
 "use client";
 
+import { autocompletion, completionKeymap, type Completion, type CompletionContext } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { bracketMatching, indentOnInput, indentUnit } from "@codemirror/language";
+import { bracketMatching, indentOnInput, indentUnit, syntaxTree } from "@codemirror/language";
 import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { EditorState } from "@codemirror/state";
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
@@ -49,14 +50,19 @@ function useCheckWorker() {
     ref.current = w;
     return () => w.terminate();
   }, []);
-  return useCallback(<T,>(type: "check" | "format", source: string) => {
+  return useCallback(<T,>(type: "check" | "format" | "complete", source: string, at?: number) => {
     return new Promise<T>((resolve) => {
       const id = ++seq.current;
       pending.current.set(id, resolve as (v: unknown) => void);
-      ref.current?.postMessage({ id, type, source });
+      ref.current?.postMessage({ id, type, source, at });
     });
   }, []);
 }
+
+/** What the compiler suggests (LSP CompletionItemKind) as CodeMirror's icon names. */
+const KIND: Record<number, string> = { 2: "method", 3: "function", 5: "property", 6: "variable", 9: "namespace", 12: "text", 14: "keyword", 20: "enum", 22: "class" };
+
+type BxCompletions = { from: number; items: { label: string; kind: number; detail: string }[] };
 
 const editorTheme = EditorView.theme({
   "&": { height: "100%", fontSize: "13.5px", backgroundColor: "transparent", color: "var(--foreground)" },
@@ -127,6 +133,29 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
       },
       { delay: 250 },
     );
+    // Completion: the same suggestions the language server gives editors
+    // (the compiler's own code, in the worker), from the last version that
+    // compiled. Not in comments; inside text only where the compiler knows
+    // the values (`time.zone("`).
+    const complete = async (ctx: CompletionContext) => {
+      const tok = syntaxTree(ctx.state).resolveInner(ctx.pos, -1);
+      if (tok.name === "comment") return null;
+      // Inside text that isn't closed yet (not just after its closing quote).
+      const closed = ctx.pos - tok.from > 1 && ctx.state.sliceDoc(ctx.pos - 1, ctx.pos) === '"';
+      const inText = tok.name === "string" && !closed;
+      const word = ctx.matchBefore(/[A-Za-z_][A-Za-z0-9_]*/);
+      const afterDot = ctx.matchBefore(/\.[A-Za-z0-9_]*/) !== null;
+      if (!inText && !word && !afterDot && !ctx.explicit) return null;
+      const r = await askRef.current<BxCompletions>("complete", ctx.state.doc.toString(), ctx.pos);
+      if (ctx.aborted || r.items.length === 0) return null;
+      const options: Completion[] = r.items.map((i) => ({
+        label: i.label,
+        type: KIND[i.kind] ?? "text",
+        detail: i.detail || undefined,
+        boost: i.kind === 14 ? -1 : 0,
+      }));
+      return { from: Math.min(r.from, ctx.pos), options, validFor: inText ? /^[A-Za-z0-9_/+-]*$/ : /^[A-Za-z0-9_]*$/ };
+    };
     const v = new EditorView({
       parent: host.current,
       state: EditorState.create({
@@ -145,10 +174,12 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
           binxHighlight,
           check,
           lintGutter(),
+          autocompletion({ override: [complete], icons: true }),
           editorTheme,
           keymap.of([
             { key: "Mod-Enter", run: () => (document.getElementById("pg-run")?.click(), true) },
             { key: "Shift-Alt-f", run: () => (document.getElementById("pg-format")?.click(), true) },
+            ...completionKeymap,
             ...defaultKeymap,
             ...historyKeymap,
             indentWithTab,

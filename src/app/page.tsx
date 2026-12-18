@@ -377,7 +377,7 @@ export default async function Home() {
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 py-20 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Write your first program</h2>
-            <p className="text-muted-foreground mt-2">The playground checks and runs BinX right in your browser. Nothing to install.</p>
+            <p className="text-muted-foreground mt-2">The playground checks, completes and runs BinX right in your browser. Nothing to install.</p>
             <p className="text-muted-foreground mt-1">
               In your editor, the language server shows errors as you type, types on hover, definitions and completion.{" "}
               <Link href="/docs/getting-started#your-editor" className="text-foreground underline underline-offset-4">

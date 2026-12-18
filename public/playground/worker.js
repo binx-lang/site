@@ -1,6 +1,6 @@
 // The BinX playground worker: loads the BinX front end and interpreter
 // (compiled from the compiler's own Rust source to WebAssembly) and answers
-// check / format / run requests. A run streams its output in small steps, so
+// check / complete / format / run requests. A run streams its output in small steps, so
 // the page stays responsive; the page stops a run by ending the worker.
 
 let wasm = null;
@@ -17,12 +17,13 @@ async function load() {
   return wasm;
 }
 
-// Calls `fn(ptr, len)` with `text` in wasm memory; returns the JSON result.
-function call(fn, text) {
+// Calls `fn(ptr, len, ...more)` with `text` in wasm memory; returns the JSON
+// result.
+function call(fn, text, ...more) {
   const bytes = enc.encode(text ?? "");
   const ptr = wasm.binx_alloc(bytes.length);
   new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
-  const out = fn(ptr, bytes.length);
+  const out = fn(ptr, bytes.length, ...more);
   wasm.binx_free(ptr, bytes.length);
   return result(out);
 }
@@ -54,10 +55,11 @@ async function run(id, source) {
 }
 
 onmessage = async (e) => {
-  const { id, type, source } = e.data;
+  const { id, type, source, at } = e.data;
   try {
     await load();
     if (type === "check") postMessage({ id, type: "check", ...call(wasm.binx_check, source) });
+    else if (type === "complete") postMessage({ id, type: "complete", ...call(wasm.binx_complete, source, at) });
     else if (type === "format") postMessage({ id, type: "format", ...call(wasm.binx_format, source) });
     else if (type === "run") await run(id, source);
   } catch (err) {

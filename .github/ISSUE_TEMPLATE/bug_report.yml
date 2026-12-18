@@ -1,0 +1,33 @@
+name: 🐞 Bug report
+description: "Something wrong on the website or in the playground"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A mistake in the documentation's text is best fixed in binx-lang/compiler (the docs live in its `docs/` folder), but reporting it here is fine too.
+
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: "https://binx-lang.org/docs/stdlib"
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: "Safari 19 on macOS"
+    validations:
+      required: false
