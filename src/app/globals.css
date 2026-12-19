@@ -193,6 +193,23 @@
   border-collapse: collapse;
   font-size: 0.9rem;
   line-height: 1.55;
+  /* Scroll shadows: a shade on a side with more to scroll, none at the
+     ends. The two covers move with the content, the two shades don't. */
+  background:
+    linear-gradient(to right, var(--background) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--background) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent) left / 1.1rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent) right / 1.1rem 100% no-repeat scroll;
+}
+/* Above a table wider than the page (see table-hints.tsx). */
+.prose-binx .table-hint + table {
+  margin-top: 0;
+}
+.prose-binx .table-hint {
+  margin-bottom: 0.2em;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  text-align: end;
 }
 .prose-binx th,
 .prose-binx td {

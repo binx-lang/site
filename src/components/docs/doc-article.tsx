@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 import Link from "next/link";
 
 import { OnThisPage } from "@/components/docs/on-this-page";
+import { TableHints } from "@/components/docs/table-hints";
 import type { Heading } from "@/lib/content";
 
 /** A rendered markdown page: title, summary line, body, "on this page", optional prev/next. */
@@ -37,6 +38,7 @@ export function DocArticle({
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <div className="prose-binx mt-8" dangerouslySetInnerHTML={{ __html: html }} />
+        <TableHints key={source} />
 
         <div className="mt-12 flex items-center justify-between border-t pt-6 text-sm">
           <span className="text-muted-foreground inline-flex items-center gap-1.5">
