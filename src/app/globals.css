@@ -205,7 +205,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1.5rem;
+  width: 1.1rem;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.15s;
@@ -213,11 +213,12 @@
 }
 .prose-binx .table-scroll::before {
   left: 0;
-  background: linear-gradient(to right, color-mix(in oklab, var(--foreground) 18%, var(--background)), transparent);
+  /* Round: strongest in the middle, fading toward the top and bottom. */
+  background: radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent);
 }
 .prose-binx .table-scroll::after {
   right: 0;
-  background: linear-gradient(to left, color-mix(in oklab, var(--foreground) 18%, var(--background)), transparent);
+  background: radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent);
 }
 .prose-binx .table-scroll[data-left]::before,
 .prose-binx .table-scroll[data-right]::after {
