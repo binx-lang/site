@@ -143,14 +143,14 @@ fn report(path: String) -> ! {
   const postgresCode = await highlight(`import postgres
 
 fn report(url: String) -> ! {
-  # Ten connections, shared by every process.
+  // Ten connections, shared by every process.
   let db = postgres.pool(url, 10)
 
   for row in db.query("select name, population from cities where province = $1", ["QC"]) {
     print("{row.string("name") ?? "?"}: {row.int("population") ?? 0}")
   }
 
-  # Both updates, or neither.
+  // Both updates, or neither.
   db.transaction(fn(tx) -> ! {
     tx.exec("update cities set visited = $1 where name = $2", ["true", "Montreal"])
     tx.exec("insert into visits (city) values ($1)", ["Montreal"])

@@ -119,7 +119,7 @@ const parser: StreamParser<State> = {
   },
   // One level per open `{`; a line starting with `}` goes back one.
   indent: (s, textAfter, cx) => Math.max(0, s.depth - (/^\s*\}/.test(textAfter) ? 1 : 0)) * cx.unit,
-  languageData: { commentTokens: { line: "#", block: { open: "/*", close: "*/" } }, indentOnInput: /^\s*\}$/ },
+  languageData: { commentTokens: { line: "//", block: { open: "/*", close: "*/" } }, indentOnInput: /^\s*\}$/ },
 };
 
 export const binxLanguage = StreamLanguage.define(parser);
