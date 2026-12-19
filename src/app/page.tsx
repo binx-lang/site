@@ -199,7 +199,7 @@ const CRITICAL = [
   {
     icon: Activity,
     title: "Visible from day one",
-    text: "Prometheus metrics and OpenTelemetry traces with the observe package. A trace follows each request into every process it starts, and crashes and backlogs come straight from the scheduler.",
+    text: "Prometheus metrics and OpenTelemetry traces, metrics and logs with the observe package. A trace follows each request into every process it starts, logs carry their trace, and crashes and backlogs come straight from the scheduler.",
     href: "/docs/critical-systems#production-visibility",
   },
   {

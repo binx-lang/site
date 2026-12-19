@@ -163,8 +163,9 @@ fn main() {
   // Prometheus scrapes :9464/metrics.
   observe.serve_metrics(9464)
 
+  // Traces, metrics and logs to
   // OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318
-  observe.trace_from_env()
+  observe.from_env()
 
   // A span and metrics for every request; the trace
   // follows the request into every process it starts.
@@ -174,6 +175,8 @@ fn main() {
 fn charge(order: Order) -> ! {
   let s = observe.span("charge card").attr("city", "montreal")
   observe.count_with("orders_total", ["city", "montreal"], 1)
+  // Linked to the trace: its ids go with the record.
+  observe.info("card charged")
   s.end()
 }`);
   const useCode = await highlight(`import money
@@ -302,13 +305,14 @@ fn main() {
             <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/observe</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Prometheus metrics and OpenTelemetry traces, written in BinX. Every request gets a span joined to the caller&apos;s trace (W3C{" "}
+            Prometheus metrics, and OpenTelemetry traces, metrics and logs, written in BinX. Every request gets a span joined to the caller&apos;s trace (W3C{" "}
             <code className="font-mono">traceparent</code>) and request metrics by route, and the trace follows the request into every process it starts,
-            with no parameter to pass along.
+            with no parameter to pass along. Log lines written in a span carry its trace, and metrics reach backends that don&apos;t scrape (cumulative
+            or delta).
           </p>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
             The program&apos;s own health comes from the scheduler: processes alive, started, crashed and waiting for a turn. A collector that&apos;s down
-            never slows the program: spans are retried, then dropped and counted. Every line covered, tested under a failing network, then against a real
+            never slows the program: spans, metrics and log records are retried, then dropped and counted. Every line covered, tested under a failing network, then against a real
             OpenTelemetry Collector and Prometheus&apos;s <code className="font-mono">promtool</code>.
           </p>
           <a href="https://github.com/binx-packages/observe" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
