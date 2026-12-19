@@ -1,10 +1,10 @@
 # BinX website
 
-The BinX website: landing page, documentation, playground, packages, roadmap, changelog, ideas, security and about pages, with a ⌘K command palette and light and dark themes. Next.js (App Router), Tailwind CSS.
+The BinX website, published at **https://binx-lang.org**: landing page, documentation, playground, packages, roadmap, changelog, ideas, security and about pages, with a ⌘K command palette and light and dark themes. Next.js (App Router), Tailwind CSS.
 
 ```sh
 npm install
-npm run dev     # http://localhost:2999
+npm run dev     # http://localhost:2999, on your own computer
 ```
 
 Its content comes from the other BinX repositories. `npm run dev` and `npm run build` first copy it into `content/` (`scripts/sync-content.mjs`) when `binx/` and `editors/` are checked out next to this folder. **Commit `content/` after changing the docs or examples**: hosts that clone only this repository, like Vercel, build from that copy. `npm run sync` copies without building.

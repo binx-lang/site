@@ -14,6 +14,9 @@ const jakarta = localFont({ src: "./fonts/PlusJakartaSans-latin.woff2", variable
 const geistMono = localFont({ src: "./fonts/GeistMono-latin.woff2", variable: "--font-geist-mono", weight: "100 900", display: "swap" });
 
 export const metadata: Metadata = {
+  // The public address: links shared from the site (previews, canonical
+  // addresses) point here, whichever server renders the page.
+  metadataBase: new URL("https://binx-lang.org"),
   title: { default: "BinX: simple, safe and fast", template: "%s · BinX" },
   description:
     "BinX is a simple, readable programming language that compiles to native code and runs millions of lightweight processes. No garbage collector, no null, no data races.",
