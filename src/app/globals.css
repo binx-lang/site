@@ -198,6 +198,11 @@
    each edge that has more to scroll, drawn above the cells (code included). */
 .prose-binx .table-scroll {
   position: relative;
+  /* A soft shadow: grey on light pages, near black on dark ones. */
+  --table-shade: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.dark .prose-binx .table-scroll {
+  --table-shade: color-mix(in oklab, black 70%, transparent);
 }
 .prose-binx .table-scroll::before,
 .prose-binx .table-scroll::after {
@@ -205,7 +210,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1.1rem;
+  width: 1.4rem;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.15s;
@@ -214,11 +219,11 @@
 .prose-binx .table-scroll::before {
   left: 0;
   /* Round: strongest in the middle, fading toward the top and bottom. */
-  background: radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent);
+  background: radial-gradient(farthest-side at 0 50%, var(--table-shade), color-mix(in oklab, var(--table-shade) 45%, transparent) 50%, transparent);
 }
 .prose-binx .table-scroll::after {
   right: 0;
-  background: radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent);
+  background: radial-gradient(farthest-side at 100% 50%, var(--table-shade), color-mix(in oklab, var(--table-shade) 45%, transparent) 50%, transparent);
 }
 .prose-binx .table-scroll[data-left]::before,
 .prose-binx .table-scroll[data-right]::after {
