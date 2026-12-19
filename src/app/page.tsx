@@ -1,4 +1,20 @@
-import { ArrowRight, Cpu, Feather, FlaskConical, Globe, Landmark, Layers, Radio, ShieldCheck, Terminal } from "lucide-react";
+import {
+  ArrowRight,
+  Cpu,
+  Feather,
+  Fingerprint,
+  FlaskConical,
+  Globe,
+  History,
+  Landmark,
+  Layers,
+  ListChecks,
+  PackageCheck,
+  Radio,
+  ShieldCheck,
+  Terminal,
+  Timer,
+} from "lucide-react";
 import Link from "next/link";
 
 import { highlight } from "@/lib/markdown";
@@ -132,6 +148,60 @@ const FIELDS = [
     today: false,
   },
 ];
+
+// What BinX guarantees for systems that can't fail (docs/critical-systems.md).
+const CRITICAL = [
+  {
+    icon: ShieldCheck,
+    title: "No pauses, no leaks",
+    text: "No garbage collector: memory is freed the moment it's unused. Values can't form cycles, and every example program ends with zero leaks under a leak checker, on every change.",
+    href: "/docs/memory",
+  },
+  {
+    icon: Timer,
+    title: "Urgent work first",
+    text: "Process priorities, 10 ms time slices, sized channels that keep memory flat under overload, and a time limit on every wait.",
+    href: "/docs/concurrency#priorities-urgent-work-first",
+  },
+  {
+    icon: ListChecks,
+    title: "Every failure accounted for",
+    text: "No null and no hidden exceptions. `binx check --failures` lists where every failure goes, and fails CI when one can stop the program.",
+    href: "/docs/cli#--failures-where-every-failure-goes",
+  },
+  {
+    icon: PackageCheck,
+    title: "Packages on a leash",
+    text: "See what each package reaches (network, files, environment) and forbid the rest at build time. Checksums in `binx.lock`, and `binx audit` for known problems.",
+    href: "/docs/packages#permissions-what-a-package-can-reach",
+  },
+  {
+    icon: Fingerprint,
+    title: "Provably the code you reviewed",
+    text: "Reproducible builds, byte for byte, on macOS and Linux, and `binx sbom` for a CycloneDX bill of materials of everything inside.",
+    href: "/docs/cli#binx-sbom",
+  },
+  {
+    icon: History,
+    title: "Still compiling in ten years",
+    text: "Code written for an edition compiles unchanged with every future BinX. Breaking changes wait for a new edition, and `binx upgrade` moves you to it.",
+    href: "/docs/critical-systems#the-compatibility-promise",
+  },
+];
+
+// Text with `commands` in backticks: each command in code, never split
+// across lines.
+function withCode(text: string) {
+  return text.split("`").map((part, i) =>
+    i % 2 ? (
+      <code key={i} className="font-mono text-xs whitespace-nowrap">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
 
 export default async function Home() {
   const [server, processes, safe] = await Promise.all([highlight(SERVER), highlight(PROCESSES), highlight(SAFE)]);
@@ -337,6 +407,32 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="bg-muted/40 border-y">
+        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 id="built-for-systems-that-cant-fail" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Built for systems that can&apos;t fail
+            </h2>
+            <p className="text-muted-foreground mt-4 leading-7">
+              Payments, telecom, control systems: where a crash costs money, or more. BinX gives you the guarantees, and the tools to prove them to an
+              auditor. It also says plainly what it doesn&apos;t do yet: it&apos;s soft real-time, like Erlang and Go, not certified hard real-time.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CRITICAL.map((c) => (
+              <Link key={c.title} href={c.href} className="group bg-background hover:bg-muted/50 rounded-2xl border p-6 transition-colors">
+                <c.icon className="text-brand size-5" />
+                <h3 className="mt-4 font-semibold">{c.title}</h3>
+                <p className="text-muted-foreground mt-2 text-sm leading-6">{withCode(c.text)}</p>
+              </Link>
+            ))}
+          </div>
+          <Link href="/docs/critical-systems" className="text-brand mt-8 inline-flex items-center gap-1 text-sm font-medium">
+            BinX for systems that can&apos;t fail <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
       <section className="border-t">
         <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
           <div className="max-w-2xl">
@@ -451,8 +547,9 @@ function BenchTable({
         {unit} · {lowerIsBetter ? "lower is better" : "higher is better"}
       </p>
       <ul className="space-y-2.5">
-        {rows.map(([name, value, extra]) => (
-          <li key={name} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm">
+        {rows.map(([name, value, extra], i) => (
+          // Two rows can share a name (BinX's default and tuned builds).
+          <li key={`${i}-${name}`} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm">
             <span className={name === "BinX" ? "font-semibold" : "text-muted-foreground"}>{name}</span>
             <span className="bg-muted h-2 overflow-hidden rounded-full">
               <span

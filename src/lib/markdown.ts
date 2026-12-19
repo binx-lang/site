@@ -50,7 +50,16 @@ function rehypeSiteLinks(file: string) {
       const [target, hash] = href.split("#");
       const repoFile = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
       const page = siteHref(repoFile);
-      if (page) el.properties.href = hash ? `${page}#${hash}` : page;
+      if (page) {
+        el.properties.href = hash ? `${page}#${hash}` : page;
+      } else if (!repoFile.startsWith("..")) {
+        // A file of the compiler's repository without a page here (a test,
+        // a benchmark): shown on GitHub.
+        const url = `https://github.com/binx-lang/compiler/blob/main/${repoFile}`;
+        el.properties.href = hash ? `${url}#${hash}` : url;
+        el.properties.target = "_blank";
+        el.properties.rel = ["noreferrer"];
+      }
     });
   };
 }
