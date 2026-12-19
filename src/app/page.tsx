@@ -59,6 +59,10 @@ fn main() {
 const SAFE = `type User {
   name: String
   email: String
+
+  fn greeting(self) -> String {
+    "Bonjour, {self.name}"
+  }
 }
 
 fn find(users: List[User], email: String) -> User? {
@@ -73,7 +77,7 @@ fn find(users: List[User], email: String) -> User? {
 fn main() {
   let users = [User("Ana", "ana@mail.com")]
   match find(users, "ana@mail.com") {
-    some(u) -> print("found {u.name}")
+    some(u) -> print(u.greeting())
     none -> print("no such user")
   }
 }`;
@@ -105,7 +109,7 @@ const FIELDS = [
   {
     icon: Globe,
     title: "Web services and APIs",
-    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory. HTTPS built in, with certificates always checked, a PostgreSQL driver, and dates that JSON writes as ISO text.",
+    text: "A JSON API in one small binary: faster than Rust, Go and Erlang in our benchmark, in about 7 MB of memory. HTTPS built in, with certificates always checked, an HTTP client that reads like Laravel's (mutual TLS, retries, fakes for tests), a PostgreSQL driver, and dates that JSON writes as ISO text.",
     href: "/docs/stdlib",
     cta: "The http module",
     today: true,
