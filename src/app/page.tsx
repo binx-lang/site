@@ -567,19 +567,31 @@ function BenchTable({
       <p className="text-muted-foreground mb-3 text-xs">
         {unit} · {lowerIsBetter ? "lower is better" : "higher is better"}
       </p>
-      <ul className="space-y-2.5">
+      {/* One grid for the whole list: each column is as wide as its widest
+          entry, so every number and every note lines up. On a phone the
+          note goes under the name, leaving room for the bar. */}
+      <ul className="grid grid-cols-[7rem_1fr_auto] items-center gap-x-3 gap-y-2.5 text-sm sm:grid-cols-[8.5rem_1fr_auto_auto]">
         {rows.map(([name, value, extra], i) => (
           // Two rows can share a name (BinX's default and tuned builds).
-          <li key={`${i}-${name}`} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm">
-            <span className={name === "BinX" ? "font-semibold" : "text-muted-foreground"}>{name}</span>
+          <li key={`${i}-${name}`} className="contents">
+            <span className={name === "BinX" ? "font-semibold" : "text-muted-foreground"}>
+              {name}
+              <span className="text-muted-foreground block font-mono text-[11px] font-normal opacity-70 sm:hidden">
+                {/* Non-breaking hyphens: `--unchecked` stays whole. */}
+                {extra.replaceAll("-", "\u2011")}
+              </span>
+            </span>
             <span className="bg-muted h-2 overflow-hidden rounded-full">
               <span
                 className={`block h-full rounded-full ${name === "BinX" ? "bg-brand" : "bg-foreground/25"}`}
                 style={{ width: `${Math.max(3, (value / max) * 100)}%` }}
               />
             </span>
-            <span className="text-muted-foreground w-36 text-end font-mono text-xs whitespace-nowrap tabular-nums">
-              {format(value)} <span className="opacity-70">· {extra}</span>
+            <span className="text-muted-foreground text-end font-mono text-xs whitespace-nowrap tabular-nums">
+              {format(value)}
+            </span>
+            <span className="text-muted-foreground hidden font-mono text-xs whitespace-nowrap tabular-nums opacity-70 sm:block">
+              {extra}
             </span>
           </li>
         ))}
