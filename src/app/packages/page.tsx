@@ -1,4 +1,4 @@
-import { ArrowRight, Database, Box, Clock, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
+import { Activity, ArrowRight, Database, Box, Clock, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -156,6 +156,26 @@ fn report(url: String) -> ! {
     tx.exec("insert into visits (city) values ($1)", ["Montreal"])
   })
 }`);
+  const observeCode = await highlight(`import http
+import observe
+
+fn main() {
+  // Prometheus scrapes :9464/metrics.
+  observe.serve_metrics(9464)
+
+  // OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318
+  observe.trace_from_env()
+
+  // A span and metrics for every request; the trace
+  // follows the request into every process it starts.
+  http.serve(8080, observe.wrap(app))
+}
+
+fn charge(order: Order) -> ! {
+  let s = observe.span("charge card").attr("city", "montreal")
+  observe.count_with("orders_total", ["city", "montreal"], 1)
+  s.end()
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -271,6 +291,33 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: postgresCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Activity className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">observe</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/observe</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Prometheus metrics and OpenTelemetry traces, written in BinX. Every request gets a span joined to the caller&apos;s trace (W3C{" "}
+            <code className="font-mono">traceparent</code>) and request metrics by route, and the trace follows the request into every process it starts,
+            with no parameter to pass along.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            The program&apos;s own health comes from the scheduler: processes alive, started, crashed and waiting for a turn. A collector that&apos;s down
+            never slows the program: spans are retried, then dropped and counted. Every line covered, tested under a failing network, then against a real
+            OpenTelemetry Collector and Prometheus&apos;s <code className="font-mono">promtool</code>.
+          </p>
+          <a href="https://github.com/binx-packages/observe" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The observe package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: observeCode }}
         />
       </section>
 

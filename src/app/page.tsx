@@ -1,8 +1,8 @@
 import {
+  Activity,
   ArrowRight,
   Cpu,
   Feather,
-  Fingerprint,
   FlaskConical,
   Globe,
   History,
@@ -192,15 +192,15 @@ const CRITICAL = [
   },
   {
     icon: PackageCheck,
-    title: "Packages on a leash",
-    text: "Signed releases, checked on every download: a version published by someone else is refused. See what each package reaches and forbid the rest at build time.",
-    href: "/docs/packages#permissions-what-a-package-can-reach",
+    title: "Provably the code you reviewed",
+    text: "Signed packages, checked on every download, and builds reproducible byte for byte, with `binx sbom` listing everything inside. See what each package reaches, and forbid the rest.",
+    href: "/docs/critical-systems#supply-chain",
   },
   {
-    icon: Fingerprint,
-    title: "Provably the code you reviewed",
-    text: "Reproducible builds, byte for byte, on macOS and Linux, and `binx sbom` for a CycloneDX bill of materials of everything inside.",
-    href: "/docs/cli#binx-sbom",
+    icon: Activity,
+    title: "Visible from day one",
+    text: "Prometheus metrics and OpenTelemetry traces with the observe package. A trace follows each request into every process it starts, and crashes and backlogs come straight from the scheduler.",
+    href: "/docs/critical-systems#production-visibility",
   },
   {
     icon: History,
