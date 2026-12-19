@@ -403,6 +403,29 @@ let dist = 2.0 * 6371.0 * math.asin(math.sin(dlat * rad / 2).sqrt())
 
 The results come from the system's math library, which is correct to within one unit in the last digit. A different machine (or the playground in your browser) can occasionally differ in that last digit. Print with `x.fixed(n)` when output must match exactly across machines. In compute-only functions (the LLVM back end), the calls go straight to the C library, so `math.sin` in a loop runs at C speed.
 
+### Random numbers
+
+| Function | Result |
+|---|---|
+| `math.random()` | A `Float` from 0.0 up to (not including) 1.0 |
+| `math.random_int(lo, hi)` | An `Int` from `lo` to `hi`, **both included**, every value as likely: `math.random_int(1, 6)` rolls a die. Stops the program if `lo` is greater than `hi` |
+
+```
+import math
+
+if math.random() < 0.1 {
+  print("one time in ten")
+}
+let seat = math.random_int(1, 180)
+```
+
+- **Different in every run**, from the operating system's random bytes at start.
+- **The same under a seed.** With `binx test --seed 3` (or `BINX_SEED=3 ./app`), the same seed gives the same numbers in the same order, so a test that uses them replays exactly, like the order of processes and the simulated network ([Testing](testing.md)).
+- **Fast**: a few nanoseconds, no lock (each worker thread has its own generator, splitmix64).
+- **Not for secrets.** Its numbers can be predicted from earlier ones. For keys, tokens, session ids and passwords use `crypto.random_bytes(n)`, which always comes from the operating system's secure generator, seed or no seed.
+
+The same as Go's `math/rand` and Rust's `rand` (with PHP's `random_int` meaning for the range: both ends included).
+
 ## `net`: TCP
 
 ```
@@ -469,6 +492,27 @@ fn main() {
 | `os.cores() -> Int` | How many processes can run at the same time: one per CPU core, or the `BINX_WORKERS` environment variable. Split a big job into this many parts. |
 | `os.exit(code)` | Stops the whole program now with exit status `code` (0 means success). Output already printed is kept. |
 | `os.signals() -> Channel[String]` | From now on, `SIGTERM`, `SIGINT` (Ctrl+C) and `SIGHUP` no longer stop the program: each arrives as a message, `"TERM"`, `"INT"` or `"HUP"`. |
+| `os.hostname() -> String` | The machine's name (`"db-montreal-2"`; in a container, the container's) |
+| `os.pid() -> Int` | The operating system's number for this program |
+| `os.system() -> String` | `"linux"` or `"macos"` |
+| `os.arch() -> String` | The processor: `"aarch64"` (64-bit ARM) or `"x86_64"` (Intel, AMD) |
+| `os.executable() -> String` | The full path of the program's own file (`""` if the system won't say) |
+| `os.binx_version() -> String` | The version of BinX that built the program (`"0.1.0"`) |
+| `os.usage() -> os.Usage` | What the program uses now: `cpu_user_ns` and `cpu_system_ns` (CPU time in its own code, and in the system on its behalf), `resident` and `virtual` memory in bytes, `open_files` and `max_files`, `started_ms` (since 1970). A number the system hides, as a [sandbox](sandbox.md) can, is `-1`. |
+
+**What the program runs on.** For logs, health pages and metrics. [`observe`](https://github.com/binx-packages/observe) uses them to name the service in traces and for Prometheus's `process_*` metrics:
+
+```
+import os
+
+fn main() {
+  let u = os.usage()
+  print("{os.hostname()} ({os.system()}, {os.arch()}), pid {os.pid()}")
+  print("CPU {(u.cpu_user_ns + u.cpu_system_ns) / 1_000_000} ms, {u.resident / 1_048_576} MB, {u.open_files} of {u.max_files} files")
+}
+```
+
+They run where the program does, so the [playground](playground.md) and `binx repl` can't use them.
 
 **Signals.** By default a `SIGTERM` or Ctrl+C ends a BinX program at once, as in C, Rust and Go. To finish your work first, like Laravel's queue workers do, listen for them:
 
