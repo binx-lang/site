@@ -47,7 +47,7 @@ export default function AboutPage() {
         <h2 id="status">Where it is today</h2>
         <p>
           BinX is young and in active development. It runs on macOS (Apple Silicon) and on Linux, on ARM and on Intel/AMD (x86-64), has a package manager, and already beats Rust, Go, Erlang and Elixir on our
-          web-server and million-process benchmarks. HTTPS and a PostgreSQL driver are next on the <Link href="/roadmap">roadmap</Link>.
+          web-server and million-process benchmarks. It has HTTPS built in and a PostgreSQL driver; what comes next is on the <Link href="/roadmap">roadmap</Link>.
         </p>
       </div>
 

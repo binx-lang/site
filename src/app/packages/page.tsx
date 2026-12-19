@@ -143,13 +143,18 @@ fn report(path: String) -> ! {
   const postgresCode = await highlight(`import postgres
 
 fn report(url: String) -> ! {
-  let db = postgres.connect(url)?
-  let rows = db.query("select name, population from cities where province = $1", ["QC"])?
-  for row in rows {
+  # Ten connections, shared by every process.
+  let db = postgres.pool(url, 10)
+
+  for row in db.query("select name, population from cities where province = $1", ["QC"]) {
     print("{row.string("name") ?? "?"}: {row.int("population") ?? 0}")
   }
-  db.exec("update cities set visited = $1 where name = $2", ["true", "Montreal"])?
-  db.close()
+
+  # Both updates, or neither.
+  db.transaction(fn(tx) -> ! {
+    tx.exec("update cities set visited = $1 where name = $2", ["true", "Montreal"])
+    tx.exec("insert into visits (city) values ($1)", ["Montreal"])
+  })
 }`);
   const useCode = await highlight(`import money
 
@@ -250,12 +255,14 @@ fn main() {
             <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/postgres</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            A PostgreSQL client written in BinX. Logs in with SCRAM-SHA-256 (the password never crosses the network, and the server must prove it knows it
-            too), MD5 or a password. Values travel apart from the SQL, so there&apos;s no SQL injection, and NULL is <code className="font-mono">none</code>.
+            A PostgreSQL client written in BinX: a pool shared by many processes, transactions that can&apos;t be left open, prepared statements with
+            binary results, COPY, LISTEN/NOTIFY, time limits and cancelling. Values travel apart from the SQL, so there&apos;s no SQL injection, and NULL
+            is <code className="font-mono">none</code>.
           </p>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            TLS certificates are always checked, even in the default <code className="font-mono">prefer</code> mode. Errors carry PostgreSQL&apos;s detail,
-            hint and SQLSTATE code. Tested against a real PostgreSQL 17, every line covered.
+            Logs in with SCRAM-SHA-256 (the password never crosses the network), MD5 or a password, and TLS certificates are always checked. Failures have a
+            kind (<code className="font-mono">Conflict</code> for a duplicate, <code className="font-mono">Unauthorized</code> for a wrong password).
+            Tested against PostgreSQL 14 to 18, every line covered.
           </p>
           <a href="https://github.com/binx-packages/postgres" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
             The postgres package <ArrowRight className="size-4" />
