@@ -30,6 +30,8 @@ export const DOCS: DocEntry[] = [
   { slug: "stdlib", file: "docs/stdlib.md", group: "Language" },
   { slug: "concurrency", file: "docs/concurrency.md", group: "Language" },
   { slug: "testing", file: "docs/testing.md", group: "Using BinX" },
+  { slug: "network-faults", file: "docs/network-faults.md", group: "Using BinX" },
+  { slug: "sandbox", file: "docs/sandbox.md", group: "Using BinX" },
   { slug: "speed", file: "docs/speed.md", group: "Using BinX" },
   { slug: "errors", file: "docs/errors.md", group: "Using BinX" },
   { slug: "packages", file: "docs/packages.md", group: "Using BinX" },
@@ -41,6 +43,9 @@ export const DOCS: DocEntry[] = [
   { slug: "critical-systems", file: "docs/critical-systems.md", group: "Using BinX" },
   { slug: "memory", file: "docs/memory.md", group: "Language" },
   { slug: "ai-assistants", file: "docs/ai-assistants.md", group: "Using BinX" },
+  { slug: "spec", file: "docs/spec.md", group: "Specification" },
+  { slug: "spec-grammar", file: "docs/spec-grammar.md", group: "Specification" },
+  { slug: "spec-semantics", file: "docs/spec-semantics.md", group: "Specification" },
   { slug: "contributing", file: "CONTRIBUTING.md", group: "Contributing" },
   { slug: "development", file: "docs/development.md", group: "Contributing" },
 ];

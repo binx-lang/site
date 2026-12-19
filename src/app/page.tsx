@@ -8,10 +8,13 @@ import {
   History,
   Landmark,
   Layers,
+  LifeBuoy,
+  Lock,
   ListChecks,
   PackageCheck,
   Radio,
   ShieldCheck,
+  Shuffle,
   Terminal,
   Timer,
 } from "lucide-react";
@@ -170,9 +173,27 @@ const CRITICAL = [
     href: "/docs/cli#--failures-where-every-failure-goes",
   },
   {
+    icon: Shuffle,
+    title: "Races and outages you can replay",
+    text: "`binx test --seeds 1000 --faults all` tries a thousand orders of your processes on a network that delays, drops and refuses. The failing seed replays it exactly, every time.",
+    href: "/docs/network-faults",
+  },
+  {
+    icon: Lock,
+    title: "Locked in by the system",
+    text: "`\"sandbox\"` in binx.json: Linux or macOS stops the program from touching anything it didn't declare. Even an exploited bug can't read your keys or start a shell.",
+    href: "/docs/sandbox",
+  },
+  {
+    icon: LifeBuoy,
+    title: "One crash stays one crash",
+    text: "A panic stops only its own process, a supervisor restarts it, and a process over its memory limit is stopped alone. The rest of the server keeps answering.",
+    href: "/docs/concurrency#crashes-stay-inside-their-process",
+  },
+  {
     icon: PackageCheck,
     title: "Packages on a leash",
-    text: "See what each package reaches (network, files, environment) and forbid the rest at build time. Checksums in `binx.lock`, and `binx audit` for known problems.",
+    text: "Signed releases, checked on every download: a version published by someone else is refused. See what each package reaches and forbid the rest at build time.",
     href: "/docs/packages#permissions-what-a-package-can-reach",
   },
   {
@@ -183,8 +204,8 @@ const CRITICAL = [
   },
   {
     icon: History,
-    title: "Still compiling in ten years",
-    text: "Code written for an edition compiles unchanged with every future BinX. Breaking changes wait for a new edition, and `binx upgrade` moves you to it.",
+    title: "Defined, and kept that way",
+    text: "A written specification says exactly what your code means, and every example in it is tested. Code for an edition compiles unchanged with every future BinX; breaking changes wait for a new edition, and `binx upgrade` moves you to it.",
     href: "/docs/critical-systems#the-compatibility-promise",
   },
 ];
