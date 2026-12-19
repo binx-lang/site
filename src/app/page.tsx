@@ -517,14 +517,15 @@ export default async function Home() {
               .
             </p>
           </div>
-          <div className="flex gap-3">
+          {/* shrink-0: the text beside it never squeezes the buttons. */}
+          <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/playground"
-              className="bg-primary text-primary-foreground inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition-opacity hover:opacity-90"
+              className="bg-primary text-primary-foreground inline-flex h-13 items-center gap-2 rounded-xl px-7 text-base font-medium whitespace-nowrap transition-opacity hover:opacity-90"
             >
-              Open the playground <ArrowRight className="size-4" />
+              Open the playground <ArrowRight className="size-5" />
             </Link>
-            <Link href="/roadmap" className="hover:bg-muted inline-flex h-11 items-center rounded-xl border px-5 text-sm font-medium transition-colors">
+            <Link href="/roadmap" className="hover:bg-muted inline-flex h-13 items-center rounded-xl border px-7 text-base font-medium whitespace-nowrap transition-colors">
               Roadmap
             </Link>
           </div>
