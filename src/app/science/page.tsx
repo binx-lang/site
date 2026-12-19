@@ -182,7 +182,8 @@ export default async function SciencePage() {
               <div key={b.name}>
                 <div className="flex justify-between text-sm">
                   <span className={b.binx ? "font-medium" : "text-muted-foreground"}>{b.name}</span>
-                  <span className="font-mono tabular-nums">{b.seconds} s</span>
+                  {/* Two decimals for all, so the numbers line up: 0.90, not 0.9. */}
+                  <span className="font-mono tabular-nums">{b.seconds.toFixed(2)} s</span>
                 </div>
                 <div className="bg-muted mt-1.5 h-2 overflow-hidden rounded-full">
                   <div
