@@ -110,7 +110,7 @@ const FIELDS = [
   {
     icon: Terminal,
     title: "Command-line tools",
-    text: "Starts instantly and ships as one file with nothing to install. Reads files of any size, gzip included, plus arguments and .env settings.",
+    text: "Starts instantly and ships as one file with nothing to install, built for your Linux server right from your Mac. Reads files of any size, gzip included, plus arguments and .env settings.",
     href: "/docs/getting-started",
     cta: "Get started",
     today: true,
