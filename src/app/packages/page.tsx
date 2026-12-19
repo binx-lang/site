@@ -196,7 +196,7 @@ fn main() {
           <div className="flex items-center gap-2.5">
             <Dna className="text-brand size-4" />
             <h3 className="font-mono font-semibold">bio</h3>
-            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-lang/bio</span>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/bio</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
             DNA sequencing files and the basics around them: FASTQ and FASTA readers (plain or gzip, one read at a time so memory stays flat), reverse
@@ -221,7 +221,7 @@ fn main() {
           <div className="flex items-center gap-2.5">
             <Landmark className="text-brand size-4" />
             <h3 className="font-mono font-semibold">cobol</h3>
-            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-lang/cobol</span>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/cobol</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
             Mainframe records as they are: copybooks (fields by name, fixed or free format), packed decimals (COMP-3), big-endian binary (COMP), zoned
@@ -247,7 +247,7 @@ fn main() {
           <div className="flex items-center gap-2.5">
             <Database className="text-brand size-4" />
             <h3 className="font-mono font-semibold">postgres</h3>
-            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-lang/postgres</span>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/postgres</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
             A PostgreSQL client written in BinX. Logs in with SCRAM-SHA-256 (the password never crosses the network, and the server must prove it knows it
@@ -257,7 +257,7 @@ fn main() {
             TLS certificates are always checked, even in the default <code className="font-mono">prefer</code> mode. Errors carry PostgreSQL&apos;s detail,
             hint and SQLSTATE code. Tested against a real PostgreSQL 17, every line covered.
           </p>
-          <a href="https://github.com/binx-lang/postgres" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+          <a href="https://github.com/binx-packages/postgres" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
             The postgres package <ArrowRight className="size-4" />
           </a>
         </div>
