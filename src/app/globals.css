@@ -193,16 +193,38 @@
   border-collapse: collapse;
   font-size: 0.9rem;
   line-height: 1.55;
-  /* Scroll shadows: a shade on a side with more to scroll, none at the
-     ends. The two covers move with the content, the two shades don't. */
-  background:
-    linear-gradient(to right, var(--background) 30%, transparent) left / 2.5rem 100% no-repeat local,
-    linear-gradient(to left, var(--background) 30%, transparent) right / 2.5rem 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent) left / 1.1rem 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 30%, transparent), transparent) right / 1.1rem 100% no-repeat scroll;
+}
+/* A table wider than the page, wrapped by table-hints.tsx: a shade over
+   each edge that has more to scroll, drawn above the cells (code included). */
+.prose-binx .table-scroll {
+  position: relative;
+}
+.prose-binx .table-scroll::before,
+.prose-binx .table-scroll::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 1;
+}
+.prose-binx .table-scroll::before {
+  left: 0;
+  background: linear-gradient(to right, color-mix(in oklab, var(--foreground) 18%, var(--background)), transparent);
+}
+.prose-binx .table-scroll::after {
+  right: 0;
+  background: linear-gradient(to left, color-mix(in oklab, var(--foreground) 18%, var(--background)), transparent);
+}
+.prose-binx .table-scroll[data-left]::before,
+.prose-binx .table-scroll[data-right]::after {
+  opacity: 1;
 }
 /* Above a table wider than the page (see table-hints.tsx). */
-.prose-binx .table-hint + table {
+.prose-binx .table-hint + .table-scroll > table {
   margin-top: 0;
 }
 .prose-binx .table-hint {
