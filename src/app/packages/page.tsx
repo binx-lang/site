@@ -267,6 +267,31 @@ fn main() -> ! {
   queue.push(jobs, queue.job("send_receipt", "1042").delay(60_000))?
   queue.worker(jobs).handle("send_receipt", send_receipt).run()?
 }`);
+  const queueMysqlCode = await highlight(`import mysql
+import queue
+import queue_mysql
+
+fn main() -> ! {
+  let db = mysql.pool("mysql://shop:secret@localhost:3306/shop", 8)?
+  queue_mysql.install(db)?
+
+  // The order and its receipt job: both saved, or neither.
+  db.transaction(fn(tx: mysql.Conn) -> ! {
+    tx.exec("insert into orders (id, city) values (?, ?)", ["1042", "Montreal"])?
+    queue.push(queue_mysql.store(tx), queue.job("send_receipt", "1042"))?
+  })?
+}`);
+  const brokersCode = await highlight(`import queue
+import queue_sqs
+
+fn main() -> ! {
+  // Or queue_beanstalkd.on_beanstalkd(url), queue_rabbitmq.on_rabbitmq(url),
+  // queue_nats.on_nats(url): the job code doesn't change.
+  let jobs = queue_sqs.on_sqs()?
+
+  queue.push(jobs, queue.job("send_receipt", "1042").delay(20 * 60_000))?
+  queue.worker(jobs).handle("send_receipt", send_receipt).run()?
+}`);
   const migrateCode = await highlight(`import migrate
 
 fn main() -> ! {
@@ -675,6 +700,48 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: queueRedisCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Database className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">queue-mysql</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/queue-mysql</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            The queue&apos;s jobs in MySQL or MariaDB: taken with <code>SKIP LOCKED</code>, so workers never wait on each other, and pushed inside your own transaction, so a job exists only if the order it belongs to was saved.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Passes the queue&apos;s own store test. Every line covered, against MySQL 8.0, 8.4 and 9, and MariaDB 10.6, 10.11, 11.4 and 11.8.
+          </p>
+          <a href="https://github.com/binx-packages/queue-mysql" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The queue-mysql package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: queueMysqlCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Network className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">queue on a message broker</h3>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            The same queue on <a href="https://github.com/binx-packages/queue-sqs" className="text-brand">Amazon SQS</a>, <a href="https://github.com/binx-packages/queue-beanstalkd" className="text-brand">Beanstalkd</a>, <a href="https://github.com/binx-packages/queue-rabbitmq" className="text-brand">RabbitMQ</a> or <a href="https://github.com/binx-packages/queue-nats" className="text-brand">NATS JetStream</a>, each its own package. Delays of any length (past SQS&apos;s 15 minutes, on RabbitMQ without plugins), retries with their count, dead jobs kept with their error, and a stuck job given back after its own time limit.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Each passes the queue&apos;s broker test, with every line covered, against ElasticMQ 1.6 and 1.7, Beanstalkd 1.12 and 1.13, RabbitMQ 4.3 and 4.4, and NATS 2.10 to 2.12. What a broker can&apos;t do (looking a job up by id, listing jobs) is said plainly in its guide.
+          </p>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: brokersCode }}
         />
       </section>
 
