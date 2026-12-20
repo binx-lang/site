@@ -223,6 +223,22 @@ fn main() -> ! {
   let c = redis.cluster(["redis://:secret@10.0.0.1:6379"], 10)?
   c.set("user:\\{42\\}:name", "Ana")?
 }`);
+  const mysqlCode = await highlight(`import mysql
+
+fn main() -> ! {
+  // A primary and its replica, in one address.
+  let db = mysql.pool("mysql://app:secret@db-1,db-2/shop?ssl_mode=require", 10)
+
+  // Values never become SQL: no injection.
+  for row in db.query("select name from cities where province = ?", ["QC"]) {
+    print(row.string("name") ?? "?")
+  }
+
+  // Commits if it succeeds, rolls back if it fails.
+  db.transaction(fn(tx) -> ! {
+    tx.exec("update stock set quantity = quantity - 1 where id = ?", ["7"])
+  })
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -422,6 +438,32 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: redisCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Database className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">mysql</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/mysql</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A MySQL and MariaDB client written in BinX, with the same API as <code className="font-mono">postgres</code>: every password login
+            (MySQL 8&apos;s fast login, and the server&apos;s RSA key when there&apos;s no TLS), TLS with certificates always checked, values sent apart
+            from the SQL, transactions that can&apos;t be left open, prepared statements and failures with a kind.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A pool shared by every process, a primary and its replicas in one address, shards that spread rows over databases by a key, time limits
+            that cancel the query on the server, and traces for OpenTelemetry. Every line covered, against MySQL 8.0 to 9 and MariaDB 10.6 to 11.8.
+          </p>
+          <a href="https://github.com/binx-packages/mysql" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The mysql package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: mysqlCode }}
         />
       </section>
 
