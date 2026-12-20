@@ -65,7 +65,7 @@ Three rules hold for all of them:
 | `signatures` | How strict package signatures are | `"checked"`: a signer, once seen, can't change; `"required"`: every package signed; `"pinned"`: signed by a key listed in `signers` | `"checked"` | [Signed packages](packages.md#signed-packages) |
 | `signers` | The keys allowed to sign each package, by fingerprint | `{"github.com/acme/money": ["SHA256:..."]}` | none: the first signer seen is recorded in binx.lock | [Signed packages](packages.md#signed-packages) |
 | `sandbox` | What the operating system lets the program do, from its first line: the network or not, which folders it reads and writes, never starting other programs. Code that needs more is a build error at its `import` | `true` (nothing), `{"network": true, "read": [...], "write": [...], "unsupported": "warn"}` | none | [The sandbox](sandbox.md) |
-| `permissions` | What each package may reach: the network, files, environment variables, C code. A package reaching more, or one the list doesn't name, is a build error at its `import` line | `{"postgres": ["network"], "money": []}`; kinds `"network"`, `"files"`, `"environment"`, `"c"` | none: packages may reach anything (`binx check --permissions` lists what they do) | [Permissions](packages.md#permissions-what-a-package-can-reach) |
+| `permissions` | What each package may reach: the network, files, environment variables, other programs, C code. A package reaching more, or one the list doesn't name, is a build error at its `import` line | `{"postgres": ["network"], "money": []}`; kinds `"network"`, `"files"`, `"environment"`, `"programs"`, `"c"` | none: packages may reach anything (`binx check --permissions` lists what they do) | [Permissions](packages.md#permissions-what-a-package-can-reach) |
 
 Sizes are written as text: `"512 KB"`, `"256 MB"`, `"2 GB"` (also `B`, `K`, `M`, `G`, with or without a space, in any case).
 
@@ -141,6 +141,7 @@ Other commands:
 | `binx repl` | Type BinX and see the results at once (`:show`, `:reset`, `:help`, `:quit`) |
 | `binx explain <error message>` | An error explained: a program that causes it, what binx prints, the fix (`--list`: every error) |
 | `binx report [--info] [program]` | Open a bug report with your setup filled in (`--info`: print it; a program: how it was built) |
+| `binx tags [<name>...] [--json] [--all] [--in <folder>]` | List the code marked `#[Tag(...)]`: every tag, or each place with all the names given; `--json` for tools, `--all` also reads downloaded packages, `--in` another folder ([`binx tags`](cli.md#binx-tags)) |
 | `binx top [<pid>] [--once] [--all]` | Watch a running program's processes; `--once` prints one snapshot, `--all` lists every process ([`binx top`](cli.md#binx-top)) |
 | `binx skills install [--project \| --dir <folder>]` | Where to install the skills for AI assistants ([AI assistants](ai-assistants.md)) |
 | `binx add <repo>[@version] [--as <name>]` | Add a package, under another name with `--as` |
