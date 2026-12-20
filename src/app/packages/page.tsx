@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Database, Box, Clock, ListChecks, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck, Zap } from "lucide-react";
+import { Activity, ArrowRight, Database, Box, Clock, Cloud, Inbox, ListChecks, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -226,8 +226,9 @@ fn main() -> ! {
   const mysqlCode = await highlight(`import mysql
 
 fn main() -> ! {
-  // A primary and its replica, in one address.
-  let db = mysql.pool("mysql://app:secret@db-1,db-2/shop?ssl_mode=require", 10)
+  // A primary and its replica, in one address; 10 connections.
+  let address = "mysql://app:secret@db-1,db-2/shop?ssl_mode=require"
+  let db = mysql.pool(address, 10)
 
   // Values never become SQL: no injection.
   for row in db.query("select name from cities where province = ?", ["QC"]) {
@@ -238,6 +239,41 @@ fn main() -> ! {
   db.transaction(fn(tx) -> ! {
     tx.exec("update stock set quantity = quantity - 1 where id = ?", ["7"])
   })
+}`);
+  const sqsCode = await highlight(`import sqs
+
+fn main() -> ! {
+  // Region and credentials as the AWS SDKs find them.
+  let q = sqs.connect()?
+  let url = q.queue_url("emails")?
+
+  let from_montreal = sqs.sending()
+    .attribute("city", sqs.text_attribute("Montreal"))
+  q.send_with(url, "ana@example.com", from_montreal)?
+
+  // Long polling: answers as soon as a message arrives.
+  for m in q.receive(url, sqs.receiving().max(10).wait(20_000))? {
+    print("{m.body} from {m.text("city") ?? "?"}")
+    q.delete(url, m.receipt)?
+  }
+}`);
+  const beanstalkdCode = await highlight(`import beanstalkd
+
+fn main() -> ! {
+  let q = beanstalkd.connect("beanstalk://localhost:11300")?
+
+  // A producer puts jobs in a tube...
+  q.put("emails", "ana@example.com")?
+
+  // ...and a worker takes them, one at a time.
+  q.watch(["emails"])?
+  match q.reserve_within(5_000)? {
+    some(job) -> {
+      print(job.text())
+      q.delete(job.id)?
+    }
+    none -> print("nothing in 5 seconds")
+  }
 }`);
   const useCode = await highlight(`import money
 
@@ -464,6 +500,57 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: mysqlCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Cloud className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">sqs</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/sqs</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Amazon SQS, written in BinX: all 23 operations of its API, standard and FIFO queues, attributes, batches, long polling, dead-letter queues
+            and moving their messages back. Every message&apos;s MD5 is checked, body and attributes, so a message changed on the way is never read.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Built on <a href="https://github.com/binx-packages/aws" className="text-foreground font-medium">aws</a>, which finds credentials and the region
+            as the AWS SDKs do (environment, profiles, roles, web identity, SSO, ECS, EKS, EC2), keeps temporary credentials fresh, and signs requests,
+            checked against AWS&apos;s own examples. Every line covered, against ElasticMQ 1.6 and 1.7.
+          </p>
+          <a href="https://github.com/binx-packages/sqs" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The sqs package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: sqsCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Inbox className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">beanstalkd</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/beanstalkd</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A Beanstalkd client written in BinX: every command (put, reserve, release, bury, kick, peek, stats, pausing tubes), names checked so a tube
+            can never add a second command, and failures with a kind.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A pool that every process shares for putting and looking, a worker&apos;s own connection for reserving, time limits, and traces for
+            OpenTelemetry. Every line covered, against Beanstalkd 1.12 and 1.13.
+          </p>
+          <a href="https://github.com/binx-packages/beanstalkd" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The beanstalkd package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: beanstalkdCode }}
         />
       </section>
 
