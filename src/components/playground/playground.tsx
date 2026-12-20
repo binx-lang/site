@@ -287,6 +287,24 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     setTimeout(() => setCopied(false), 1500);
   };
 
+  // The bug form with where it happens, this code and what it printed
+  // (GitHub fills form fields from the link; long text is cut to keep the
+  // link short enough for browsers).
+  const reportBug = () => {
+    const v = view.current;
+    if (!v) return;
+    const cut = (t: string, n: number) => (t.length > n ? t.slice(0, n) + "\n…" : t);
+    const out = lines.map((l) => l.text).join("");
+    const q = new URLSearchParams({
+      template: "bug_report.yml",
+      version: "the playground at binx-lang.org",
+      report: `- where: the playground at ${window.location.origin}/playground\n- browser: ${navigator.userAgent}`,
+      program: cut(v.state.doc.toString(), 3000),
+      output: cut(out, 1500),
+    });
+    window.open(`https://github.com/binx-lang/compiler/issues/new?${q.toString()}`, "_blank", "noopener");
+  };
+
   const errors = diags.filter((d) => d.kind === "error").length;
   const unused = diags.length - errors;
 
@@ -365,7 +383,10 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
             </span>
           )}
           <span className="ms-auto">
-            <kbd className="font-mono">⌘↵</kbd> run · <kbd className="font-mono">⇧⌥F</kbd> format
+            <kbd className="font-mono">⌘↵</kbd> run · <kbd className="font-mono">⇧⌥F</kbd> format ·{" "}
+            <button onClick={reportBug} title="Open a bug report on GitHub with this code and its output" className="hover:text-foreground underline-offset-2 hover:underline">
+              Report a bug
+            </button>
           </span>
         </div>
       </section>

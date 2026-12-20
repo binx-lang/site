@@ -8,7 +8,7 @@ import { tags as t } from "@lezer/highlight";
 
 const KEYWORDS = new Set([
   "fn", "type", "let", "var", "if", "else", "while", "for", "in", "match", "return", "break", "continue",
-  "import", "spawn", "and", "or", "not", "extern",
+  "import", "as", "spawn", "and", "or", "not", "extern",
 ]);
 const CONSTANTS = new Set(["true", "false", "none", "some"]);
 const TYPES = new Set(["Int", "Float", "Decimal", "Bool", "String", "List", "Map", "Channel", "Json"]);
