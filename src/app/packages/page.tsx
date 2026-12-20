@@ -257,6 +257,24 @@ fn main() -> ! {
     q.delete(url, m.receipt)?
   }
 }`);
+  const rabbitmqCode = await highlight(`import rabbitmq
+
+fn main() -> ! {
+  // Opened again by itself if the connection is lost.
+  let conn = rabbitmq.connect("amqp://localhost/?recover=true")?
+  let ch = conn.channel()?
+  let _ = ch.declare_queue("emails", rabbitmq.queue().quorum())?
+
+  // Published, and confirmed by RabbitMQ...
+  ch.publish_confirmed("", "emails", rabbitmq.message("ana@example.com"))?
+
+  // ...then taken by a worker.
+  let emails = ch.consume("emails", rabbitmq.consuming().prefetch(10))?
+  for d in emails.deliveries {
+    print(d.text())
+    d.ack()?
+  }
+}`);
   const beanstalkdCode = await highlight(`import beanstalkd
 
 fn main() -> ! {
@@ -551,6 +569,31 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: beanstalkdCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Inbox className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">rabbitmq</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/rabbitmq</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A RabbitMQ client written in BinX: AMQP 0-9-1 with exchanges, quorum queues and streams, publisher confirms, transactions, TLS with client
+            certificates, and failures with a kind.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Automatic recovery: a lost connection opens again by itself, with its channels, queues, bindings and consumers set up as before. One
+            connection shared by many processes, time limits, and traces for OpenTelemetry. Every line covered, against RabbitMQ 4.3 and 4.4.
+          </p>
+          <a href="https://github.com/binx-packages/rabbitmq" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The rabbitmq package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: rabbitmqCode }}
         />
       </section>
 
