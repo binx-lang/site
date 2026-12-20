@@ -179,30 +179,30 @@ fn charge(order: Order) -> ! {
   observe.info("card charged")
   s.end()
 }`);
-  const queueCode = await highlight(`import env
-import postgres
+  const queueCode = await highlight(`import json
 import queue
 
+type Order {
+  id: Int
+  email: String
+}
+
 fn send_receipt(j: queue.Job) -> ! {
-  // Retried later if it fails; cancelled on Invalid(...)
-  print("receipt sent for order {j.payload}")
+  let order: Order? = json.decode(j.payload)
+  match order {
+    some(o) -> print("receipt for order {o.id} sent to {o.email}")
+    none -> return Invalid("not an order: {j.payload}")
+  }
 }
 
 fn main() -> ! {
-  let db = postgres.connect(env.get("DATABASE_URL") ?? "")
-  queue.install(db)
+  let jobs = queue.on_postgres("postgres://shop:secret@localhost:5432/shop")?
 
-  // Saved with the order, or not at all.
-  db.transaction(fn(tx) -> ! {
-    tx.exec("insert into orders (id) values (1042)", [])
-    queue.push(tx, queue.job("send_receipt", "1042")
-      .unique_by("receipt-1042"))
-  })
+  // Where the order is taken:
+  queue.push(jobs, queue.job("send_receipt", json.encode(Order(1042, "lea@example.com"))))?
 
-  queue.worker(env.get("DATABASE_URL") ?? "")
-    .handle("send_receipt", send_receipt)
-    .every("0 9 * * 1-5", queue.job("daily_report", ""))?
-    .run()
+  // In the worker program (or the same one):
+  queue.worker(jobs).handle("send_receipt", send_receipt).run()?
 }`);
   const redisCode = await highlight(`import redis
 
@@ -256,6 +256,64 @@ fn main() -> ! {
     print("{m.body} from {m.text("city") ?? "?"}")
     q.delete(url, m.receipt)?
   }
+}`);
+  const queueRedisCode = await highlight(`import queue
+import queue_redis
+
+fn main() -> ! {
+  // Redis, Valkey or a Redis Cluster: the rest is the same queue.
+  let jobs = queue_redis.on_redis("redis://localhost:6379")?
+
+  queue.push(jobs, queue.job("send_receipt", "1042").delay(60_000))?
+  queue.worker(jobs).handle("send_receipt", send_receipt).run()?
+}`);
+  const migrateCode = await highlight(`import migrate
+
+fn main() -> ! {
+  let db = migrate.connect("postgres://binx:secret@localhost:5432/shop")?
+  let m = migrate.new(db, migrate.files("migrations")?)?
+
+  m.up()?
+}`);
+  const natsCode = await highlight(`import nats
+
+fn main() -> ! {
+  let nc = nats.connect("nats://localhost:4222")?
+
+  // Publish and subscribe...
+  let orders = nc.subscribe("orders.>")?
+  nc.publish("orders.montreal", "a poutine")?
+  match orders.next_within(1_000)? {
+    some(m) -> print("{m.subject}: {m.text()}")
+    none -> print("nothing in a second")
+  }
+
+  // ...or keep messages in JetStream, and work through them.
+  let js = nats.jetstream(nc)
+  let _ = js.create_or_update_stream(nats.stream("ORDERS", ["orders.>"]))?
+  let _ = js.create_or_update_consumer("ORDERS", nats.consumer("workers"))?
+  for m in js.fetch("ORDERS", "workers", 10, 2_000)? {
+    print(m.text())
+    m.ack()?
+  }
+
+  nc.close()
+}`);
+  const mailCode = await highlight(`import mail
+
+fn main() -> ! {
+  let mailer = mail.smtp(mail.smtp_server("smtp.bixi.example", 587).login("lea", "montreal-2026"))
+
+  let m = mail.message()
+    .from("Bixi Montréal <recus@bixi.example>")
+    .to("Léa Tremblay <lea@example.com>")
+    .subject("Votre reçu")
+    .text("Merci, Léa!")
+    .html("<p>Merci, <b>Léa</b>!</p>")
+    .attach_file("receipts/1043.pdf")?
+
+  let sent = mailer.send(m)?
+  print("sent: {sent.message_id}")
 }`);
   const rabbitmqCode = await highlight(`import rabbitmq
 
@@ -448,7 +506,7 @@ fn main() {
             <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/queue</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Background jobs that survive restarts, stored in PostgreSQL, like Elixir&apos;s Oban, Go&apos;s River and Laravel&apos;s database queues. A job
+            Background jobs that survive restarts, stored in PostgreSQL, MySQL, SQLite or Redis, like Laravel&apos;s queues, Elixir&apos;s Oban and Go&apos;s River. A job
             pushed inside a transaction exists only if the transaction commits, workers wake the moment it&apos;s pushed, and two workers never take the
             same job.
           </p>
@@ -594,6 +652,98 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: rabbitmqCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Zap className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">queue-redis</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/queue-redis</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            The queue&apos;s jobs in Redis, Valkey or a Redis Cluster, with the same API as on PostgreSQL: switching is one line. Every change to a job is one Lua script, so two workers never take the same job, and workers wake the moment a job is pushed, through pub/sub.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Passes the queue&apos;s own store test, the one every backend must pass. Every line covered, against Redis 6.2, 7.2, 7.4 and 8, Valkey 8, and a three-node cluster.
+          </p>
+          <a href="https://github.com/binx-packages/queue-redis" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The queue-redis package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: queueRedisCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Database className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">migrate</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/migrate</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Database migrations on PostgreSQL, MySQL, MariaDB and SQLite, like Laravel&apos;s migrations and Go&apos;s goose: SQL files or BinX functions, up, down, rollback by batch, fresh, status, seeders, schema dumps and squashing.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Each migration runs in a transaction where the database allows it, and a lock keeps two servers deploying at once from running the same one twice. Every line covered, against PostgreSQL 14 to 18, MySQL 8.0, 8.4 and 9, and MariaDB 10.6 to 11.8.
+          </p>
+          <a href="https://github.com/binx-packages/migrate" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The migrate package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: migrateCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Network className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">nats</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/nats</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A NATS client written in BinX: publish and subscribe, request and reply, JetStream streams and consumers, ordered and push consumers, the key-value and object stores, and services. Logs in with a token, a user and password, NKeys or a <code className="font-mono">.creds</code> file, over TLS.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Reconnects on its own, keeping what was published meanwhile, and follows the servers its cluster announces, like the Go and Rust clients. Every line covered, against NATS 2.10, 2.11 and 2.12.
+          </p>
+          <a href="https://github.com/binx-packages/nats" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The nats package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: natsCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Inbox className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">mail</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/mail</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Sending email, written in BinX: a message built once and sent by SMTP, Amazon SES, Mailgun, Postmark, Resend or SendGrid, with failover between them. Text and HTML, attachments, inline images, templates, DKIM signatures (RSA and Ed25519), and SMTP logins with PLAIN, LOGIN, CRAM-MD5 or OAuth.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Messages can go through the queue, inside the same database transaction as your data, and a fake mailer records them in tests. Every line covered, against Mailpit and pretend servers; its DKIM signatures are checked by dkimpy.
+          </p>
+          <a href="https://github.com/binx-packages/mail" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The mail package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: mailCode }}
         />
       </section>
 
