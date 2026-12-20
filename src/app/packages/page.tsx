@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Database, Box, Clock, ListChecks, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
+import { Activity, ArrowRight, Database, Box, Clock, ListChecks, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -204,6 +204,25 @@ fn main() -> ! {
     .every("0 9 * * 1-5", queue.job("daily_report", ""))?
     .run()
 }`);
+  const redisCode = await highlight(`import redis
+
+fn main() -> ! {
+  // One pool, shared by every process.
+  let r = redis.pool("redis://:secret@localhost:6379", 10)?
+
+  r.set_for("session:42", "ana", 3_600_000)?
+  r.incr("visits", 1)?
+
+  // One round trip for many commands.
+  r.pipeline()
+    .add(["ZINCRBY", "top", "1", "Mount Royal"])
+    .add(["EXPIRE", "top", "86400"])
+    .run()?
+
+  // A cluster follows its slots as they move.
+  let c = redis.cluster(["redis://:secret@10.0.0.1:6379"], 10)?
+  c.set("user:\\{42\\}:name", "Ana")?
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -310,7 +329,8 @@ fn main() {
           <p className="text-muted-foreground mt-3 text-sm leading-6">
             Logs in with SCRAM-SHA-256 (the password never crosses the network), MD5 or a password, and TLS certificates are always checked. Failures have a
             kind (<code className="font-mono">Conflict</code> for a duplicate, <code className="font-mono">Unauthorized</code> for a wrong password).
-            Tested against PostgreSQL 14 to 18, every line covered.
+            Several servers in one address follow a failover or send reads to standbys, and{" "}
+            <code className="font-mono">postgres.shards</code> spreads rows over databases by a key. Tested against PostgreSQL 14 to 18, every line covered.
           </p>
           <a href="https://github.com/binx-packages/postgres" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
             The postgres package <ArrowRight className="size-4" />
@@ -374,6 +394,34 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: queueCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Zap className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">redis</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/redis</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A Redis and Valkey client written in BinX: RESP3, TLS and ACL users, every command through{" "}
+            <code className="font-mono">do</code> and typed helpers for the common ones, pipelines, transactions with{" "}
+            <code className="font-mono">watch</code>, scripts, streams with consumer groups, and pub/sub that reconnects by itself.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            A pool shared by every process, Sentinel that follows failovers, and Cluster that follows slots as they move (MOVED, ASK, pipelines split
+            between nodes, sharded channels, reads from replicas), a Ring for caches spread over servers, and client-side caching that answers repeated
+            reads from memory, kept right by Redis. A connection that misses its time limit is closed, so a late answer can never be read as the next
+            command&apos;s. Every line covered, against Redis 6.2 to 8 and Valkey 8.
+          </p>
+          <a href="https://github.com/binx-packages/redis" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The redis package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: redisCode }}
         />
       </section>
 
