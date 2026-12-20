@@ -16,7 +16,10 @@ const TYPES = new Set(["Int", "Float", "Decimal", "Bool", "String", "List", "Map
 interface State {
   /** Inside "…{": how many interpolation braces are open, per string level. */
   interp: number[];
-  inString: false | '"' | "'";
+  /** The kind of string each open interpolation goes back to. */
+  interpQ: ('"' | '"""')[];
+  /** `"""` is text over several lines, closed by a line that starts with `"""`. */
+  inString: false | '"' | "'" | '"""';
   afterDecl: boolean;
   /** Open `{` blocks (and Maps), for auto-indentation. */
   depth: number;
@@ -26,8 +29,8 @@ interface State {
 
 const parser: StreamParser<State> = {
   name: "binx",
-  startState: () => ({ interp: [], inString: false, afterDecl: false, depth: 0, inComment: false }),
-  copyState: (s) => ({ ...s, interp: [...s.interp] }),
+  startState: () => ({ interp: [], interpQ: [], inString: false, afterDecl: false, depth: 0, inComment: false }),
+  copyState: (s) => ({ ...s, interp: [...s.interp], interpQ: [...s.interpQ] }),
   token(stream, s) {
     if (s.inComment) {
       // Comments: `#` and `//` to the end of the line, `/* … */` anywhere (not nested).
@@ -41,6 +44,10 @@ const parser: StreamParser<State> = {
     }
     if (s.inString) {
       const q = s.inString;
+      if (q === '"""' && stream.sol() && stream.match(/^\s*"""/)) {
+        s.inString = false;
+        return "string";
+      }
       while (!stream.eol()) {
         const ch = stream.next();
         if (ch === "\\") {
@@ -51,8 +58,9 @@ const parser: StreamParser<State> = {
           s.inString = false;
           return "string";
         }
-        if (q === '"' && ch === "{") {
+        if (q !== "'" && ch === "{") {
           s.interp.push(0);
+          s.interpQ.push(q);
           s.inString = false;
           return "string";
         }
@@ -65,6 +73,8 @@ const parser: StreamParser<State> = {
       stream.skipToEnd();
       return "comment";
     }
+    // An attribute, `#[Sensitive]`, coloured like a setting (`@inline`).
+    if (stream.match(/^#\[[A-Za-z_][A-Za-z0-9_]*\]/)) return "meta";
     if (stream.match("/*")) {
       s.inComment = true;
       if (stream.skipTo("*/")) {
@@ -78,7 +88,7 @@ const parser: StreamParser<State> = {
     if (ch === "}" && s.interp.length && s.interp[s.interp.length - 1] === 0) {
       stream.next();
       s.interp.pop();
-      s.inString = '"';
+      s.inString = s.interpQ.pop() ?? '"';
       return "string";
     }
     if (ch === "{" && s.interp.length) s.interp[s.interp.length - 1]++;
@@ -86,6 +96,10 @@ const parser: StreamParser<State> = {
     if (!s.interp.length) {
       if (ch === "{") s.depth++;
       if (ch === "}") s.depth = Math.max(0, s.depth - 1);
+    }
+    if (stream.match('"""')) {
+      s.inString = '"""';
+      return "string";
     }
     if (ch === '"' || ch === "'") {
       stream.next();

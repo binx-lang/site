@@ -5,8 +5,10 @@
   "fileTypes": ["bx"],
   "patterns": [
     { "include": "#comment" },
+    { "include": "#string-triple" },
     { "include": "#string-double" },
     { "include": "#string-single" },
+    { "include": "#attribute" },
     { "include": "#setting" },
     { "include": "#declaration" },
     { "include": "#keyword" },
@@ -17,6 +19,15 @@
     { "include": "#operator" }
   ],
   "repository": {
+    "attribute": {
+      "comment": "#[Sensitive] above a field or a type",
+      "match": "(#\\[)([A-Za-z_][A-Za-z0-9_]*)(\\])",
+      "captures": {
+        "1": { "name": "punctuation.definition.annotation.binx" },
+        "2": { "name": "storage.type.annotation.binx" },
+        "3": { "name": "punctuation.definition.annotation.binx" }
+      }
+    },
     "comment": {
       "patterns": [
         { "name": "comment.block.binx", "begin": "/\\*", "end": "\\*/" },
@@ -25,6 +36,23 @@
       ]
     },
     "setting": { "name": "storage.modifier.setting.binx", "match": "@[a-z_]+\\b" },
+    "string-triple": {
+      "name": "string.quoted.triple.binx",
+      "begin": "\"\"\"",
+      "end": "^\\s*\"\"\"",
+      "patterns": [
+        { "name": "constant.character.escape.binx", "match": "\\\\." },
+        {
+          "name": "meta.interpolation.binx",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.binx" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.binx" } },
+          "contentName": "source.binx",
+          "patterns": [{ "include": "$self" }]
+        }
+      ]
+    },
     "string-double": {
       "name": "string.quoted.double.binx",
       "begin": "\"",

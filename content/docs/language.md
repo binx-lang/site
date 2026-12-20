@@ -123,11 +123,11 @@ let tax = total * 15 / 100 /* or inside a line */
 - `//`, `#` and `/* */` all work, so code from PHP, JavaScript, C or Python reads naturally. `/* */` comments don't nest, as in those languages.
 - **BinX's own code writes `//`**, as PHP, JavaScript, Go and Rust do, and keeps `#` for attributes (`#[...]`), so a comment and an attribute never look alike. `#` comments keep working.
 - A `/* */` comment over several lines ends a statement like a line break does (as in Go).
-- `#[` is reserved for attributes, which may come later in that form (as PHP 8 and Rust write them, like `#[Validate]`), so it can't start a comment: write `# [note]` with a space. Settings on a function are written `@name` today, like `@unchecked`.
+- `#[` starts an attribute, as PHP 8 and Rust write them, like [`#[Sensitive]`](#hiding-secrets-sensitive), so it can't start a comment: write `# [note]` with a space. Settings on a function are written `@name`, like `@unchecked`.
 - `binx fmt` keeps every comment, and the lines inside a `/* */` exactly as written.
 - The comments right above a function or a type are its documentation: an editor shows them when you hover its name, whichever kind they are. A common style is `/* */` for a long explanation (a file's header, a note with an example in it) and `#` for a short note; the [postgres package](https://github.com/binx-packages/postgres/blob/main/postgres.bx) is written that way.
 
-Each statement sits on its own line, and no semicolons are needed. A long expression can continue on the next line when the line ends with an operator (like `+`, `+%`, `and`, `??` or `=`) or a comma, or when it's inside `(...)` or `[...]`. A line that ends with `.`, `->` or `:` doesn't continue: the [grammar](spec-grammar.md#31-when-the-lexer-emits-nl) lists every case.
+Each statement sits on its own line, and no semicolons are needed. A long expression can continue on the next line when the line ends with an operator (like `+`, `+%`, `and`, `??` or `=`) or a comma, or when it's inside `(...)` or `[...]`. A line that **starts** with `.` continues the one before, so a chain of calls can put one call per line, as in Laravel. A line that ends with `.`, `->` or `:` doesn't continue: the [grammar](spec-grammar.md#31-when-the-lexer-emits-nl) lists every case.
 
 ```
 let total = 1_000_000 * 3 +
@@ -136,6 +136,9 @@ let users = [
   User("Ana", 31),
   User("Rui", 17),
 ]
+let reminder = queue.job("remind", "{cart.id}")
+  .delay(3_600_000)        // comments and blank lines can go between
+  .tries(5)
 ```
 
 Blocks are written in curly braces, as in PHP, C, Rust and Go: `fn main() {` ... `}`. The `{` goes at the end of the line that opens the block, and `else` goes right after the `}`: `} else {`. A `{` or `else` on a line of its own still compiles, and `binx fmt` moves it up, so all BinX code looks the same. Parentheses around a condition are optional: `if x > 3 {` and `if (x > 3) {` are the same. Indentation is only for readers; the convention is two spaces, and `binx fmt` applies it.
@@ -511,6 +514,26 @@ let greeting = "Hello, {name}! You are {age} years old."   // interpolation
 let raw = '{"name": "Ana"}'                                // single quotes: no interpolation
 let both = greeting + " Welcome."                          // join with +
 ```
+
+### Text over several lines: `"""`
+
+Text that runs over several lines (SQL, an email, a template) goes between two `"""`, each on a line of its own:
+
+```
+let sql = """
+  select name, population
+  from cities
+  where province = $1
+  """
+```
+
+- The text starts on the line after the opening `"""` and ends with the line before the closing one: `sql` above is three lines, with no line break at the start or the end. For a final line break, leave an empty line before the closing `"""`.
+- **The closing `"""`'s indentation is removed from every line**, so the text can be indented with the code around it. A line indented more keeps the extra spaces; a line indented less is an error, which says to move one or the other. Blank lines can have any indentation.
+- `{values}` and escapes work exactly as in `"..."`: `"""` text is the same string, written over lines. A `"` is just a character, so quotes need no escape: `"Montreal" is in "QC"`.
+- Text can't follow the opening `"""` on its line, and the closing `"""` starts its line (after the indentation): a method or a `)` can come after it, like `""".trim()`.
+- `binx fmt` leaves everything between the two `"""` exactly as you wrote it.
+
+Python, Java, Swift, Kotlin and C# write text over several lines the same way; Java, Swift and C# also remove the closing `"""`'s indentation. PHP's heredoc does too, with a name of your choosing instead of `"""`.
 
 ### Putting text together
 
@@ -1106,6 +1129,27 @@ fn main() {
 - A module is imported once per file, under one name: `import math` and `import math as m` together are an error.
 - An import takes names in braces or a new name, not both.
 
+### Private functions: `private fn`
+
+A file's own steps, which other files shouldn't call, are `private fn`:
+
+```
+// shop.bx
+fn total(price: Int) -> Int {
+  price + taxes(price)
+}
+
+private fn taxes(price: Int) -> Int {
+  price * 14975 / 100000      // GST + QST
+}
+```
+
+- `shop.total(100)` works anywhere; `shop.taxes(100)` in another file is an error that says it's private to `shop`, and editors don't offer it after `shop.`. So a package can change or remove its private steps without breaking anyone's code.
+- **Test files next to it can test it:** a test file (a name ending in `_test.bx`, like `shop_test.bx` or `prices_test.bx`) in the same folder calls `shop.taxes` like any function, as Go's tests can. A package's private functions stay private even to your tests: you test a package through what it offers.
+- `private` goes only on functions. A type's methods take it too, with the same idea: [`private fn`](#methods) inside a type is called only by that type's methods. Types and constants are always usable by the files that import them.
+
+In other languages: Go marks the same thing with a lowercase first letter, Rust with the absence of `pub`; in PHP it's like a `private` method of a class that only groups functions.
+
 Coming from PHP: `use App\Services\Billing;` is `import billing`, `use ... as B;` is `import billing as b`, and `use function App\Helpers\money_format;` is `import helpers.{money_format}`. Coming from Python: `from stats import average` is `import stats.{average}`.
 
 ## Methods
@@ -1304,7 +1348,69 @@ let text = json.encode(User("Ana", 31, none))   // {"name":"Ana","age":31,"email
 let user: User? = json.decode(text)              // none if the text doesn't fit the type
 ```
 
-A parameter of type `Json` accepts any encodable value and receives its JSON text, so your own functions can take "anything as JSON" the way `http.json` does. Encodable values: `Int`, `Float`, `Decimal`, `Bool`, `String`, lists, Maps, optionals, and your own types made of those. A Map is a JSON object with its keys in order; `Int` keys are written as strings (`{"12": "x"}`), and decoding rejects keys that aren't whole numbers. A `Decimal` is written exactly, with its decimal places (`19.90`), and read exactly from any JSON number. A `Float` is written the way `print` writes it, and `NaN` or infinity become `null` (JSON has no such numbers). Decoding a `Float` accepts any JSON number (`3` is `3.0`) and rejects numbers too large for a `Float`. See the [standard library](stdlib.md#json).
+A parameter of type `Json` accepts any encodable value and receives its JSON text, so your own functions can take "anything as JSON" the way `http.json` does. Fields marked [`#[Sensitive]`](#hiding-secrets-sensitive) are written `"[hidden]"`. Encodable values: `Int`, `Float`, `Decimal`, `Bool`, `String`, lists, Maps, optionals, and your own types made of those. A Map is a JSON object with its keys in order; `Int` keys are written as strings (`{"12": "x"}`), and decoding rejects keys that aren't whole numbers. A `Decimal` is written exactly, with its decimal places (`19.90`), and read exactly from any JSON number. A `Float` is written the way `print` writes it, and `NaN` or infinity become `null` (JSON has no such numbers). Decoding a `Float` accepts any JSON number (`3` is `3.0`) and rejects numbers too large for a `Float`. See the [standard library](stdlib.md#json).
+
+## Hiding secrets: `#[Sensitive]`
+
+Mark a field that holds a secret (a password, an API key, a card number) with `#[Sensitive]` on the line above it, like PHP's `#[SensitiveParameter]`:
+
+```binx
+import json
+
+type Login {
+  user: String
+
+  #[Sensitive]
+  password: String
+}
+
+fn main() {
+  let login = Login("ana", "s3cret")
+  print(json.encode(login))
+  print(login.password.len())
+}
+// prints:
+// {"user":"ana","password":"[hidden]"}
+// 6
+```
+
+**Where it's hidden.** Everywhere BinX writes a value for you, so a secret can't end up in a log by accident:
+
+- `json.encode`, and every value passed as `Json`: a log line, a span attribute in the [`observe` package](https://github.com/binx-packages/observe), an HTTP response from `http.json`, a body from `.post(url, data)`. The field is written `"[hidden]"`.
+- `dump` and `dd`: `password: [hidden]`.
+- A value of your own type can't go into text (`"{login}"`) or `print` at all, so those never show it either.
+
+**Where it isn't.** The code that reads the field on purpose gets the real value: `login.password` is the password. Reading JSON fills it as usual (`json.decode` of a login form), so a hidden field can still come in.
+
+**Sending a secret on purpose.** `json.encode_with_secrets(value)` writes every field as it is, for the one place that must send it, like a login to a partner's API: `http.request().with_body(json.encode_with_secrets(login), "application/json").send("POST", url)`. The long name stands out in a code review.
+
+**A whole type.** `#[Sensitive]` above `type` hides every field of it, and any field that holds it, so a secret wrapped in its own type is hidden wherever it goes:
+
+```binx
+import json
+
+#[Sensitive]
+type ApiKey {
+  value: String
+}
+
+type Partner {
+  name: String
+  key: ApiKey
+}
+
+fn main() {
+  print(json.encode(Partner("Desjardins", ApiKey("k-123"))))
+}
+// prints:
+// {"name":"Desjardins","key":"[hidden]"}
+```
+
+Rules:
+
+- An attribute goes on its own line, above the field or the `type` it marks; `#[Sensitive]` is the only attribute so far.
+- On a method, a function or an `enum` it's an error, and so is any other name (`#[Validate]`, `#[SensitiveParameter]`): the message says where it goes. BinX never shows a function's arguments (a panic shows its message, not the call), so there's nothing to hide on a parameter.
+- `binx fmt` keeps attributes as written.
 
 ## Built-in functions
 

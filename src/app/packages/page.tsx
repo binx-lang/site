@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Database, Box, Clock, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
+import { Activity, ArrowRight, Database, Box, Clock, ListChecks, Dna, Globe, Landmark, Network, PackagePlus, Braces, Sigma, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -179,6 +179,31 @@ fn charge(order: Order) -> ! {
   observe.info("card charged")
   s.end()
 }`);
+  const queueCode = await highlight(`import env
+import postgres
+import queue
+
+fn send_receipt(j: queue.Job) -> ! {
+  // Retried later if it fails; cancelled on Invalid(...)
+  print("receipt sent for order {j.payload}")
+}
+
+fn main() -> ! {
+  let db = postgres.connect(env.get("DATABASE_URL") ?? "")
+  queue.install(db)
+
+  // Saved with the order, or not at all.
+  db.transaction(fn(tx) -> ! {
+    tx.exec("insert into orders (id) values (1042)", [])
+    queue.push(tx, queue.job("send_receipt", "1042")
+      .unique_by("receipt-1042"))
+  })
+
+  queue.worker(env.get("DATABASE_URL") ?? "")
+    .handle("send_receipt", send_receipt)
+    .every("0 9 * * 1-5", queue.job("daily_report", ""))?
+    .run()
+}`);
   const useCode = await highlight(`import money
 
 fn main() {
@@ -322,6 +347,33 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: observeCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <ListChecks className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">queue</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/queue</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Background jobs that survive restarts, stored in PostgreSQL, like Elixir&apos;s Oban, Go&apos;s River and Laravel&apos;s database queues. A job
+            pushed inside a transaction exists only if the transaction commits, workers wake the moment it&apos;s pushed, and two workers never take the
+            same job.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Failed jobs are tried again, waiting longer each time, and set aside as dead after their last try, never lost. Unique jobs, delays,
+            priorities, time limits and cron schedules that run once however many workers there are. Each job runs in its own process, and its trace
+            joins the request that pushed it. Every line covered, against PostgreSQL 14 to 18.
+          </p>
+          <a href="https://github.com/binx-packages/queue" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The queue package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: queueCode }}
         />
       </section>
 
