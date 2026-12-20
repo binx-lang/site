@@ -179,8 +179,8 @@ const CRITICAL = [
   {
     icon: Shuffle,
     title: "Races and outages you can replay",
-    text: "`binx test --seeds 1000 --faults all` tries a thousand orders of your processes on a network that delays, drops and refuses. The failing seed replays it exactly, every time.",
-    href: "/docs/network-faults",
+    text: "`binx test --seeds 1000 --faults all` runs your services as nodes in one test, then crashes them, cuts the network between them and skews their clocks. The seed that charges an order twice replays it exactly, every time.",
+    href: "/docs/network-faults#several-machines-in-one-test",
   },
   {
     icon: Lock,
