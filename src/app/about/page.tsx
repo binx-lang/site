@@ -6,6 +6,14 @@ import { LogoMark } from "@/components/logo";
 
 export const metadata: Metadata = { title: "About", description: "Why BinX exists, and the cat behind the name." };
 
+const PHOTOS = [
+  { what: "A snowy street in Montreal at sunset", url: "https://unsplash.com/photos/VhTjg8C_4VU", by: "Nathan Marko Markarian", by_url: "https://unsplash.com/@nate_marko" },
+  { what: "A Raspberry Pi 4", url: "https://unsplash.com/photos/rZKdS0wI8Ks", by: "Vishnu Mohanan", by_url: "https://unsplash.com/@vishnumaiea" },
+  { what: "A laptop on a desk by a window", url: "https://unsplash.com/photos/V9sv7QrDUgc", by: "Jefferson Santos", by_url: "https://unsplash.com/@jefflssantos" },
+  { what: "Trees covered with snow, Quebec", url: "https://unsplash.com/photos/bEen-vNmcyI", by: "YBag Media", by_url: "https://unsplash.com/@ybagmedia" },
+  { what: "A snow-covered forest, Québec", url: "https://unsplash.com/photos/lyHBeMuoQQA", by: "Claude Laprise", by_url: "https://unsplash.com/@laprise456" },
+];
+
 export default function AboutPage() {
   return (
     <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6 sm:py-20">
@@ -58,6 +66,25 @@ export default function AboutPage() {
         <Link href="/ideas" className="hover:bg-muted inline-flex h-11 items-center rounded-xl border px-5 text-sm font-medium">
           Share an idea
         </Link>
+      </div>
+
+      {/* The home page's photos (public/images/CREDITS.md lists the same, with their files). */}
+      <div className="prose-binx mt-16">
+        <h2 id="photos">Photos</h2>
+        <p>The photos on the home page come from Unsplash. Thank you to:</p>
+        <ul>
+          {PHOTOS.map((p) => (
+            <li key={p.url}>
+              <a href={p.url} target="_blank" rel="noreferrer">
+                {p.what}
+              </a>
+              , by{" "}
+              <a href={p.by_url} target="_blank" rel="noreferrer">
+                {p.by}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </main>
   );

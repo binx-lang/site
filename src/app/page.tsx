@@ -1,13 +1,26 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { Compare, type Sample } from "@/components/home/compare";
+import { OTHER_LANGUAGES } from "@/components/home/languages";
+import { HomeMotion } from "@/components/home/motion";
+import { PackagePicker, type PackageSample } from "@/components/home/package-picker";
+import { Terminal } from "@/components/home/terminal";
 import { LogoMark } from "@/components/logo";
 import { highlight } from "@/lib/markdown";
 
+import deskWindow from "../../public/images/desk-window.webp";
+import frostForest from "../../public/images/frost-forest.webp";
+import montrealStreet from "../../public/images/montreal-street.webp";
+import raspberryPi from "../../public/images/raspberry-pi.webp";
+import winterTrees from "../../public/images/winter-trees.webp";
+
 // Every BinX sample on this page is written as bx`...`: `npm run check:code`
 // (scripts/check-code.mjs) finds each one and compiles it with the real
-// compiler, so a sample that stops compiling can't ship.
+// compiler, packages included, so a sample that stops compiling can't ship.
 const bx = String.raw;
+// A .proto file a sample needs (gRPC's): check:code runs binx protoc on it.
+const proto = String.raw;
 
 const BENCH = "https://github.com/binx-lang/compiler/tree/main/bench";
 
@@ -38,7 +51,8 @@ fn main() -> ! {
   http.serve(8080, fn(req: http.Request) => http.answer(show(db, req)))
 }`;
 
-// What the server above answers (run against a books.db with one row).
+// What the server above answers: copied from a real run, against a books.db
+// with one row.
 const REPLIES = [
   { cmd: "curl localhost:8080/books/1", out: ['{"title":"Winter in Montreal","author":"Ana Roy"}'] },
   { cmd: "curl -i localhost:8080/books/9", out: ["HTTP/1.1 404 Not Found", '{"error":"no book 9","fields":{}}'] },
@@ -60,92 +74,6 @@ fn greet(user: User) -> String {
 
   "Hello, {name}."
 }`;
-
-const OTHERS = [
-  {
-    id: "php",
-    label: "PHP",
-    file: "greet.php",
-    lang: "php",
-    code: `<?php
-
-class User
-{
-    public function __construct(
-        public ?string $nickname,
-        public int $visits,
-    ) {}
-}
-
-function greet(User $user): string
-{
-    $name = $user->nickname ?? 'friend';
-
-    if ($user->visits > 10) {
-        return "Welcome back, {$name}!";
-    }
-
-    return "Hello, {$name}.";
-}`,
-  },
-  {
-    id: "python",
-    label: "Python",
-    file: "greet.py",
-    lang: "python",
-    code: `from dataclasses import dataclass
-
-@dataclass
-class User:
-    nickname: str | None
-    visits: int
-
-def greet(user: User) -> str:
-    name = user.nickname or "friend"
-
-    if user.visits > 10:
-        return f"Welcome back, {name}!"
-
-    return f"Hello, {name}."`,
-  },
-  {
-    id: "ruby",
-    label: "Ruby",
-    file: "greet.rb",
-    lang: "ruby",
-    code: `User = Struct.new(:nickname, :visits)
-
-def greet(user)
-  name = user.nickname || "friend"
-
-  if user.visits > 10
-    return "Welcome back, #{name}!"
-  end
-
-  "Hello, #{name}."
-end`,
-  },
-  {
-    id: "typescript",
-    label: "TypeScript",
-    file: "greet.ts",
-    lang: "typescript",
-    code: `type User = {
-  nickname?: string;
-  visits: number;
-};
-
-function greet(user: User): string {
-  const name = user.nickname ?? "friend";
-
-  if (user.visits > 10) {
-    return \`Welcome back, \${name}!\`;
-  }
-
-  return \`Hello, \${name}.\`;
-}`,
-  },
-];
 
 // ======================================================= fast on small machines
 // Every figure comes from the benchmark READMEs in the compiler's repository.
@@ -172,7 +100,8 @@ const NUMBERS = [
       { name: "Rust + tokio", value: 501, note: "1.01 s" },
       { name: "Go", value: 2600, note: "1.87 s" },
     ],
-    format: (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GB` : `${v} MB`),
+    // Megabytes, so the column lines up: 2.6 GB is 2,600 MB.
+    format: (v: number) => `${v.toLocaleString("en-US")} MB`,
     detail: "Peak memory. Each one waits on a channel, then answers.",
     source: `${BENCH}/compare`,
     sourceLabel: "bench/compare",
@@ -191,6 +120,307 @@ const NUMBERS = [
     sourceLabel: "bench/compute",
   },
 ];
+
+// ================================================================= packages
+// Only packages published under github.com/binx-packages, so every
+// `binx add` here works. Each sample uses the package's real API (see its
+// README); check:code adds the package to a binx.json and compiles it.
+
+const PKG = "https://github.com/binx-packages";
+
+const ORDERS_PROTO = proto`syntax = "proto3";
+
+service Orders {
+  rpc Get(GetOrder) returns (Order);
+}
+
+message GetOrder { int64 id = 1; }
+message Order { int64 id = 1; string city = 2; }`;
+
+const PACKAGES: { id: string; label: string; text: string; add: string[]; after?: string; extra?: { file: string; code: string; lang: string }; code: string }[] = [
+  {
+    id: "postgres",
+    label: "PostgreSQL",
+    text: "A PostgreSQL client, written in BinX.",
+    add: ["postgres"],
+    code: bx`import postgres
+
+fn main() -> ! {
+  let db = postgres.connect("postgres://binx:secret@localhost:5432/shop")
+
+  for row in db.query("select name from cities where province = $1", ["QC"]) {
+    print(row.string("name") ?? "?")
+  }
+}`,
+  },
+  {
+    id: "mysql",
+    label: "MySQL",
+    text: "A MySQL and MariaDB client, written in BinX.",
+    add: ["mysql"],
+    code: bx`import mysql
+
+fn main() -> ! {
+  let db = mysql.connect("mysql://binx:secret@localhost:3306/shop")
+
+  for row in db.query("select name from cities where province = ?", ["QC"]) {
+    print(row.string("name") ?? "?")
+  }
+}`,
+  },
+  {
+    id: "redis",
+    label: "Redis",
+    text: "A Redis client, which also works with Valkey.",
+    add: ["redis"],
+    code: bx`import redis
+
+fn main() -> ! {
+  let r = redis.connect("redis://localhost:6379/0")?
+
+  r.set("city", "Montreal")?
+  r.incr("visits", 1)?
+  print(r.get("city")? ?? "nobody")
+}`,
+  },
+  {
+    id: "grpc",
+    label: "gRPC",
+    text: "gRPC, gRPC-Web and Connect clients and servers, with typed code from your .proto files.",
+    add: ["grpc", "protobuf"],
+    after: "binx protoc orders.proto -o .           # writes orders_pb.bx, imported below",
+    extra: { file: "orders.proto", code: ORDERS_PROTO, lang: "proto" },
+    code: bx`import grpc
+import orders_pb
+
+fn get(_c: grpc.Context, r: orders_pb.GetOrder) -> orders_pb.Order! {
+  if r.id != 12 {
+    return NotFound("no order {r.id}")
+  }
+  orders_pb.Order(id: 12, city: "Montreal")
+}
+
+fn main() -> ! {
+  orders_pb.add_orders(grpc.server(), orders_pb.OrdersServer(get: get)).serve(50051)?
+}`,
+  },
+  {
+    id: "rabbitmq",
+    label: "RabbitMQ",
+    text: "A RabbitMQ client, speaking AMQP 0-9-1.",
+    add: ["rabbitmq"],
+    code: bx`import rabbitmq
+
+fn main() -> ! {
+  let conn = rabbitmq.connect("amqp://guest:guest@localhost/")?
+  let ch = conn.channel()?
+  let _ = ch.declare_queue("emails", rabbitmq.queue().quorum())?
+
+  ch.publish_confirmed("", "emails", rabbitmq.message("welcome, Léa").persistent())?
+
+  let emails = ch.consume("emails", rabbitmq.consuming().prefetch(10))?
+  match emails.next_within(5_000)? {
+    some(d) -> {
+      print(d.text())
+      d.ack()?
+    }
+    none -> print("nothing in 5 seconds")
+  }
+}`,
+  },
+  {
+    id: "nats",
+    label: "NATS",
+    text: "Core NATS, JetStream, and the key-value and object stores.",
+    add: ["nats"],
+    code: bx`import nats
+
+fn main() -> ! {
+  let nc = nats.connect("nats://localhost:4222")?
+
+  let orders = nc.subscribe("orders.>")?
+  nc.publish("orders.montreal", "a poutine")?
+
+  match orders.next_within(1_000)? {
+    some(m) -> print("{m.subject}: {m.text()}")
+    none -> print("nothing in a second")
+  }
+}`,
+  },
+  {
+    id: "sqs",
+    label: "Amazon SQS",
+    text: "Standard and FIFO queues: all 23 operations of SQS's API.",
+    add: ["sqs"],
+    code: bx`import sqs
+
+fn main() -> ! {
+  let q = sqs.connect()?
+  let url = q.queue_url("emails")?
+
+  q.send(url, "welcome lea@example.com")?
+
+  for m in q.receive(url, sqs.receiving().wait(20_000))? {
+    print(m.body)
+    q.delete(url, m.receipt)?
+  }
+}`,
+  },
+  {
+    id: "aws",
+    label: "AWS",
+    text: "Credentials and the region found as the AWS SDKs find them, and signed calls to any service.",
+    add: ["aws"],
+    code: bx`import aws
+
+fn main() -> ! {
+  let s = aws.session()?
+  print(s.region)
+
+  let queues = s.call_json("sqs", "AmazonSQS.ListQueues", "\{}")?
+  print(queues)
+}`,
+  },
+  {
+    id: "mail",
+    label: "Mail",
+    text: "SMTP, Amazon SES, Postmark, Resend, SendGrid and more, behind one API.",
+    add: ["mail"],
+    code: bx`import mail
+
+fn main() -> ! {
+  let mailer = mail.smtp(mail.smtp_server("smtp.example.com", 587).login("lea", "secret"))
+
+  let m = mail.message()
+    .from("Café Montréal <bonjour@example.com>")
+    .to("lea@example.com")
+    .subject("Your receipt")
+    .text("Merci, Léa!")
+
+  let sent = mailer.send(m)?
+  print("sent: {sent.message_id}")
+}`,
+  },
+  {
+    id: "queue",
+    label: "Queues",
+    text: "Background jobs that survive restarts, kept in PostgreSQL by default.",
+    add: ["queue"],
+    code: bx`import queue
+
+fn send_receipt(j: queue.Job) -> ! {
+  print("receipt sent to {j.payload}")
+}
+
+fn main() -> ! {
+  let jobs = queue.on_postgres("postgres://shop:secret@localhost:5432/shop")?
+
+  queue.push(jobs, queue.job("send_receipt", "lea@example.com"))?
+  queue.worker(jobs).handle("send_receipt", send_receipt).run()?
+}`,
+  },
+  {
+    id: "migrate",
+    label: "Migrations",
+    text: "Database migrations on PostgreSQL, MySQL and SQLite.",
+    add: ["migrate"],
+    code: bx`import migrate
+
+fn main() -> ! {
+  let db = migrate.connect("postgres://binx:secret@localhost:5432/shop")
+  let m = migrate.new(db, migrate.files("migrations"))
+
+  m.up()
+}`,
+  },
+  {
+    id: "observe",
+    label: "OpenTelemetry",
+    text: "Prometheus metrics, and OpenTelemetry traces, metrics and logs.",
+    add: ["observe"],
+    code: bx`import http
+import observe
+
+fn app(req: http.Request) -> http.Response {
+  http.text("Bonjour from {req.path}")
+}
+
+fn main() {
+  observe.serve_metrics(9464)
+  observe.from_env()
+  http.serve(8080, observe.wrap(app))
+}`,
+  },
+  {
+    id: "regex",
+    label: "Regex",
+    text: "RE2's syntax, and a search time that grows only with the text.",
+    add: ["regex"],
+    code: bx`import regex
+
+fn main() -> ! {
+  let postal = regex.compile('[A-Z]\d[A-Z] ?\d[A-Z]\d')
+  let text = "Montreal H2X 1Y4, Quebec G1R 4P5"
+
+  for m in postal.find_all(text, -1) {
+    print(m.text)
+  }
+}`,
+  },
+  {
+    id: "xml",
+    label: "XML",
+    text: "Read documents of any size safely, with simple paths, and write them.",
+    add: ["xml"],
+    code: bx`import xml
+
+fn main() -> ! {
+  let doc = xml.parse_file("alert.xml")?
+  print(doc.value("alert/info/headline") ?? "")
+
+  for area in doc.values("alert/info/area/areaDesc") {
+    print("  {area}")
+  }
+}`,
+  },
+  {
+    id: "zip",
+    label: "Zip",
+    text: "Read, list, extract and write zip archives.",
+    add: ["zip"],
+    code: bx`import zip
+
+fn main() -> ! {
+  let archive = zip.open("feeds.zip")?
+
+  for e in archive.entries {
+    print("{e.name}: {e.size} bytes")
+  }
+  archive.close()?
+}`,
+  },
+  {
+    id: "zstd",
+    label: "Zstandard",
+    text: "Zstandard compression (RFC 8878), written in BinX.",
+    add: ["zstd"],
+    code: bx`import zstd
+
+fn main() -> ! {
+  let body = "from=Montreal to=Quebec kg=12".to_bytes()
+
+  let small = zstd.compress(body)
+  print("{body.len()} -> {small.len()} bytes, back: {zstd.decompress(small) == body}")
+}`,
+  },
+];
+
+// The shell lines for one package: binx init, then each binx add.
+function setupLines(p: (typeof PACKAGES)[number]) {
+  const lines = ["binx init                                # once per project: creates binx.json"];
+  for (const name of p.add) lines.push(`binx add ${PKG.replace("https://", "")}/${name}`);
+  return lines.join("\n");
+}
 
 // ================================================================ in the box
 
@@ -227,43 +457,39 @@ const CALM = [
   },
 ];
 
-// ============================================================ what to build
-
-const PACKAGES = [
-  "PostgreSQL",
-  "MySQL",
-  "Redis",
-  "Kafka",
-  "gRPC",
-  "Protocol Buffers",
-  "RabbitMQ",
-  "NATS",
-  "Amazon SQS",
-  "AWS",
-  "Mail",
-  "Queues",
-  "Migrations",
-  "Templates",
-  "OpenTelemetry",
-  "Regex",
-  "XML",
-  "JSON Schema",
-  "Zip",
-  "Zstandard",
-];
-
 export default async function Home() {
-  const [books, greet, deploy, ai, ...others] = await Promise.all([
+  const [books, greet, deploy, ai, others, packages] = await Promise.all([
     highlight(BOOKS),
     highlight(GREET),
     highlight(DEPLOY, "sh"),
     highlight("binx skills install\nclaude mcp add binx -- binx mcp", "sh"),
-    ...OTHERS.map((o) => highlight(o.code, o.lang)),
+    Promise.all(OTHER_LANGUAGES.map((o) => highlight(o.code, o.lang))),
+    Promise.all(
+      PACKAGES.map(async (p): Promise<PackageSample> => {
+        const [setup, code, extra, then] = await Promise.all([
+          highlight(setupLines(p), "sh"),
+          highlight(p.code),
+          p.extra ? highlight(p.extra.code, p.extra.lang) : Promise.resolve(""),
+          p.after ? highlight(p.after, "sh") : Promise.resolve(""),
+        ]);
+        return {
+          id: p.id,
+          label: p.label,
+          text: p.text,
+          setup,
+          code,
+          extra: p.extra ? { file: p.extra.file, html: extra, then } : undefined,
+          readme: `${PKG}/${p.add[0]}#readme`,
+        };
+      }),
+    ),
   ]);
-  const samples: Sample[] = OTHERS.map((o, i) => ({ id: o.id, label: o.label, file: o.file, html: others[i] }));
+  const samples: Sample[] = OTHER_LANGUAGES.map((o, i) => ({ id: o.id, label: o.label, file: o.file, html: others[i] }));
 
   return (
     <main id="main" className="home">
+      <HomeMotion />
+
       {/* ================================================================ hero */}
       <section className="home-hero" aria-labelledby="hero-title">
         <div className="home-wrap text-center">
@@ -300,107 +526,94 @@ export default async function Home() {
             </figcaption>
             <div className="home-code home-code-hero" dangerouslySetInnerHTML={{ __html: books }} />
           </figure>
-
-          <figure className="home-terminal" aria-label="What the server answers">
-            <div className="home-terminal-body">
-              {REPLIES.map((r, i) => (
-                <div key={r.cmd} className="home-reply" style={{ "--d": `${900 + i * 700}ms` } as React.CSSProperties}>
-                  <p>
-                    <span className="home-prompt" aria-hidden="true">
-                      ${" "}
-                    </span>
-                    {r.cmd}
-                  </p>
-                  {r.out.map((line) => (
-                    <p key={line} className={line.startsWith("HTTP") ? "home-status" : "home-out"}>
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </figure>
+          <Terminal exchanges={REPLIES} label="What the server answers" />
         </div>
         <p className="home-caption">A JSON API with SQLite, complete. Ask for a book that isn&apos;t there, and the answer is a 404, by itself.</p>
       </section>
 
       {/* =============================================================== story */}
       <section className="home-story" aria-labelledby="story-title">
-        <div className="home-wrap-narrow">
-          <h2 id="story-title" className="sr-only">
-            Why BinX exists
-          </h2>
-          <div className="home-story-text">
-            <p className="home-reveal">I&apos;ve written PHP for most of my life, and I love it. Laravel made every day of that work a pleasure.</p>
-            <p className="home-reveal">But the machine my services run on is small, and speed was never PHP&apos;s strength.</p>
-            <p className="home-reveal">So I wondered: could a language be as pleasant as Laravel, and as fast as Rust and C?</p>
-            <p className="home-reveal">BinX is my answer. Simple to write, kind to small machines, and made to bring the joy back to programming.</p>
+        <div className="home-wrap home-story-grid">
+          <figure className="home-story-photo">
+            <Image
+              src={montrealStreet}
+              alt="A snowy street in Montreal at sunset, low sun between the buildings."
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              placeholder="blur"
+            />
+          </figure>
+          <div>
+            <h2 id="story-title" className="sr-only">
+              Why BinX exists
+            </h2>
+            <div className="home-story-text">
+              <p className="home-reveal">I&apos;ve written PHP for most of my life, and I love it. Laravel made every day of that work a pleasure.</p>
+              <p className="home-reveal">But the machine my services run on is small, and speed was never PHP&apos;s strength.</p>
+              <p className="home-reveal">So I wondered: could a language be as pleasant as Laravel, and as fast as Rust and C?</p>
+              <p className="home-reveal">BinX is my answer. Simple to write, kind to small machines, and made to bring the joy back to programming.</p>
+            </div>
+            <p className="home-signature">
+              <LogoMark className="size-6" playful={false} />
+              Why BinX exists, in its creator&apos;s words.{" "}
+              <Link href="/about" className="home-link">
+                The story and the cat
+              </Link>
+            </p>
           </div>
-          <p className="home-signature">
-            <LogoMark className="size-6" playful={false} />
-            Why BinX exists, in its creator&apos;s words.{" "}
-            <Link href="/about" className="home-link">
-              The story and the cat
-            </Link>
-          </p>
         </div>
       </section>
 
       {/* ===================================================== simple to write */}
       <section className="home-section" aria-labelledby="simple-title">
         <div className="home-wrap">
-          <header className="home-head">
+          <header className="home-head" data-reveal="">
             <h2 id="simple-title" className="home-title">
               {stop("You already know it.")}
             </h2>
             <p className="home-sub">
-              If you write PHP, Python, Ruby or TypeScript, BinX will feel like home: the same ideas, fewer symbols, and a compiler that finds the mistakes before your
-              users do.
+              Whatever you write today, BinX will feel like home: the same ideas, fewer symbols, and a compiler that finds the mistakes before your users do. Pick your
+              language.
             </p>
           </header>
-          <div className="mt-14">
+          <div className="mt-14" data-reveal="">
             <Compare samples={samples} binx={greet} />
           </div>
-          <p className="mt-10 text-center">
-            <Link href="/docs/from-php" className="home-link">
-              BinX for PHP developers
-            </Link>
-          </p>
+          <Banner
+            title="Coming from PHP or Laravel?"
+            text="A guide that puts the PHP you write today beside its BinX: classes and types, exceptions and failures, routes, validation, queues and Eloquent."
+            href="/docs/from-php"
+            action="Read BinX for PHP developers"
+          />
         </div>
       </section>
 
       {/* =============================================== fast on small machines */}
       <section className="home-section home-band" aria-labelledby="fast-title">
         <div className="home-wrap">
-          <header className="home-head">
+          <header className="home-head" data-reveal="">
             <h2 id="fast-title" className="home-title">
               {stop("Fast, even on a small machine.")}
             </h2>
             <p className="home-sub">Measured on one Apple M1 laptop, with BinX&apos;s safety checks on. The code and the method are public, so you can run them yourself.</p>
           </header>
 
+          <figure className="home-photo-zoom">
+            <div className="home-photo-frame">
+              <Image src={raspberryPi} alt="A Raspberry Pi 4 circuit board on blue fabric." sizes="(min-width: 1152px) 72rem, 100vw" placeholder="blur" />
+            </div>
+            <figcaption>A Raspberry Pi 4 with 2 GB of memory. With a 64-bit Linux, BinX runs on it.</figcaption>
+          </figure>
+
           <div className="home-numbers">
             {NUMBERS.map((n) => {
               const max = Math.max(...n.bars.map((b) => b.value));
               return (
-                <article key={n.figure} className="home-number">
+                <article key={n.figure} className="home-number" data-reveal="">
                   <h3>
                     <span className="home-figure">{n.figure}</span>
                     <span className="home-figure-label">{n.what}</span>
                   </h3>
-                  <ul className="home-bars">
-                    {n.bars.map((b) => (
-                      <li key={b.name} className={b.name === "BinX" ? "is-binx" : undefined}>
-                        <span className="home-bar-name">{b.name}</span>
-                        <span className="home-bar-track" aria-hidden="true">
-                          <span style={{ width: `${Math.max(2, (b.value / max) * 100)}%` }} />
-                        </span>
-                        <span className="home-bar-value">
-                          {n.format(b.value)} <span className="home-bar-note">{b.note}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <Bars rows={n.bars.map((b) => [b.name, b.value, b.note])} max={max} format={n.format} />
                   <p className="home-number-detail">
                     {n.detail}{" "}
                     <a href={n.source} className="home-link" target="_blank" rel="noreferrer">
@@ -422,7 +635,7 @@ export default async function Home() {
       {/* ======================================================= in the box */}
       <section className="home-section" aria-labelledby="box-title">
         <div className="home-wrap">
-          <header className="home-head">
+          <header className="home-head" data-reveal="">
             <h2 id="box-title" className="home-title">
               {stop("Everything you need is in the box.")}
             </h2>
@@ -430,7 +643,7 @@ export default async function Home() {
           </header>
 
           <div className="home-box">
-            <dl className="home-specs">
+            <dl className="home-specs" data-reveal="">
               {BOX.map((b) => (
                 <div key={b.name}>
                   <dt>
@@ -440,7 +653,7 @@ export default async function Home() {
                 </div>
               ))}
             </dl>
-            <figure className="home-window home-window-small" aria-label="Deploying to a Linux server">
+            <figure className="home-window home-window-small" aria-label="Deploying to a Linux server" data-reveal="">
               <figcaption className="home-window-bar">
                 <span className="home-dots" aria-hidden="true">
                   <span />
@@ -457,15 +670,18 @@ export default async function Home() {
       </section>
 
       {/* ===================================================== sleep at night */}
-      <section className="home-section home-band" aria-labelledby="calm-title">
-        <div className="home-wrap">
-          <header className="home-head">
+      <section className="home-calm-section" aria-labelledby="calm-title">
+        <figure className="home-bleed">
+          <Image src={winterTrees} alt="Birch trees under fresh snow in a quiet Quebec forest." sizes="100vw" placeholder="blur" />
+        </figure>
+        <div className="home-wrap home-section-after">
+          <header className="home-head" data-reveal="">
             <h2 id="calm-title" className="home-title">
               {stop("Sleep at night.")}
             </h2>
             <p className="home-sub">Things go wrong in production. BinX keeps them small, visible and repeatable.</p>
           </header>
-          <div className="home-calm">
+          <div className="home-calm" data-reveal="">
             {CALM.map((c) => (
               <div key={c.name}>
                 <h3>{c.name}</h3>
@@ -476,10 +692,31 @@ export default async function Home() {
               </div>
             ))}
           </div>
-          <p className="mt-14 text-center">
-            <Link href="/docs/critical-systems" className="home-link">
-              BinX for systems that can&apos;t fail
-            </Link>
+          <Banner
+            title="Built for systems that can't fail"
+            text="Payments, telecom, control systems: what BinX guarantees when a crash costs money, and the tools to prove it to an auditor."
+            href="/docs/critical-systems"
+            action="See what BinX guarantees"
+          />
+        </div>
+      </section>
+
+      {/* ============================================================ lasting */}
+      <section className="home-lasting" aria-labelledby="lasting-title">
+        <div className="home-lasting-photo" aria-hidden="true">
+          <Image src={frostForest} alt="" sizes="100vw" placeholder="blur" />
+        </div>
+        <div className="home-wrap home-lasting-text" data-reveal="">
+          <h2 id="lasting-title" className="home-title home-title-left">
+            {stop("Write it once, and it keeps compiling.")}
+          </h2>
+          <p>
+            Code written for edition 2027 compiles, unchanged, with every future BinX. A change that would break code waits for a new edition, which you move to
+            when you choose: <code>binx upgrade</code> shows what changes and fixes it for you. Packages on different editions work together in one program.
+          </p>
+          <p className="home-lasting-links">
+            <Link href="/docs/critical-systems#the-compatibility-promise">The compatibility promise</Link>
+            <Link href="/docs/language#editions">How editions work</Link>
           </p>
         </div>
       </section>
@@ -487,7 +724,7 @@ export default async function Home() {
       {/* ======================================================== AI-ready */}
       <section className="home-section" aria-labelledby="ai-title">
         <div className="home-wrap home-split">
-          <div>
+          <div data-reveal="">
             <h2 id="ai-title" className="home-title home-title-left">
               {stop("Your AI assistant speaks BinX.")}
             </h2>
@@ -501,36 +738,37 @@ export default async function Home() {
               </Link>
             </p>
           </div>
-          <figure className="home-window home-window-small" aria-label="Setting up Claude Code">
-            <figcaption className="home-window-bar">
-              <span className="home-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
-              <span>Terminal</span>
-            </figcaption>
-            <div className="home-code" dangerouslySetInnerHTML={{ __html: ai }} />
-            <p className="home-window-note">Any assistant that speaks MCP can use it.</p>
-          </figure>
+          <div className="home-ai-scene" data-reveal="">
+            <Image src={deskWindow} alt="A laptop on a desk by a window at dusk." sizes="(min-width: 1024px) 34rem, 100vw" placeholder="blur" />
+            <figure className="home-window home-window-small" aria-label="Setting up Claude Code">
+              <figcaption className="home-window-bar">
+                <span className="home-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span>Terminal</span>
+              </figcaption>
+              <div className="home-code" dangerouslySetInnerHTML={{ __html: ai }} />
+              <p className="home-window-note">Any assistant that speaks MCP can use it.</p>
+            </figure>
+          </div>
         </div>
       </section>
 
       {/* ===================================================== what to build */}
       <section className="home-section home-band" aria-labelledby="build-title">
         <div className="home-wrap">
-          <header className="home-head">
+          <header className="home-head" data-reveal="">
             <h2 id="build-title" className="home-title">
               What will you build?
             </h2>
-            <p className="home-sub">Web APIs, real-time apps, workers and command-line tools. The packages are ready when you are.</p>
+            <p className="home-sub">Web APIs, real-time apps, workers and command-line tools. Pick a package to see how it&apos;s added and used.</p>
           </header>
 
-          <ul className="home-packages" aria-label="Packages">
-            {PACKAGES.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
+          <div className="mt-12" data-reveal="">
+            <PackagePicker packages={packages} />
+          </div>
           <p className="mt-10 text-center">
             <Link href="/packages" className="home-link">
               Every package
@@ -538,7 +776,7 @@ export default async function Home() {
           </p>
 
           <div className="home-powers">
-            <article>
+            <article data-reveal="">
               <p className="home-power-figure">38&times;</p>
               <h3>Faster than COBOL, on COBOL&apos;s own data.</h3>
               <p>
@@ -548,7 +786,7 @@ export default async function Home() {
                 bench/cobol
               </a>
             </article>
-            <article>
+            <article data-reveal="">
               <p className="home-power-figure">1.01 s</p>
               <h3>A million DNA reads, level with C.</h3>
               <p>318 MB of sequencing data, with every check on. C takes 0.99 s, Rust 1.03 s. The bio package does the reading.</p>
@@ -562,7 +800,7 @@ export default async function Home() {
 
       {/* ========================================================== closing */}
       <section className="home-close" aria-labelledby="close-title">
-        <div className="home-wrap text-center">
+        <div className="home-wrap text-center" data-reveal="">
           <LogoMark className="home-cat" />
           <h2 id="close-title" className="home-title mt-10">
             {stop("Say hello to BinX.")}
@@ -587,15 +825,57 @@ export default async function Home() {
   );
 }
 
-// Plus Jakarta's bold full stop sits far from the letter before it at
-// display sizes: pull it in a little.
-function stop(text: string) {
-  if (!text.endsWith(".")) return text;
+// A guide worth more than a link: a wide card at the end of a section.
+function Banner({ title, text, href, action }: { title: string; text: string; href: string; action: string }) {
   return (
-    <>
-      {text.slice(0, -1)}
-      <span className="home-stop">.</span>
-    </>
+    <aside className="home-banner" data-reveal="">
+      <LogoMark className="home-banner-mark" playful={false} />
+      <div>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </div>
+      <Link href={href} className="home-button home-button-primary">
+        {action}
+      </Link>
+    </aside>
+  );
+}
+
+// Benchmark rows: name, bar, value, note. Values sit in their own column,
+// right-aligned in tabular figures, so digits and decimal points line up.
+function Bars({ rows, max, format, small }: { rows: [string, number, string][]; max: number; format: (v: number) => string; small?: boolean }) {
+  return (
+    <ul className={small ? "home-bars home-bars-small" : "home-bars"}>
+      {rows.map(([name, value, note], i) => (
+        // Two rows can share a name (BinX's default and tuned builds).
+        <li key={`${i}-${name}`} className={name === "BinX" ? "is-binx" : undefined}>
+          <span className="home-bar-name">
+            {name}
+            {/* On a phone the note goes under the name. Non-breaking hyphens keep --unchecked whole. */}
+            <span className="home-bar-note-under">{note.replaceAll("-", "\u2011")}</span>
+          </span>
+          <span className="home-bar-track" aria-hidden="true">
+            <span style={{ width: `${Math.max(2, (value / max) * 100)}%` }} />
+          </span>
+          <span className="home-bar-value">{format(value)}</span>
+          <span className="home-bar-note">{note.replaceAll("-", "\u2011")}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Plus Jakarta's bold full stop and comma sit far from the letter before
+// them at display sizes: pull each in a little.
+function stop(text: string) {
+  return text.split(/([.,])/).map((part, i) =>
+    part === "." || part === "," ? (
+      <span key={i} className="home-stop">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
 
@@ -711,19 +991,7 @@ function AllBenchmarks() {
             <p className="home-table-unit">
               {t.unit}, {t.lower ? "lower is better" : "higher is better"}
             </p>
-            <ul className="home-bars home-bars-small">
-              {t.rows.map(([name, value, note], i) => (
-                <li key={`${i}-${name}`} className={name === "BinX" ? "is-binx" : undefined}>
-                  <span className="home-bar-name">{name}</span>
-                  <span className="home-bar-track" aria-hidden="true">
-                    <span style={{ width: `${Math.max(2, (value / max) * 100)}%` }} />
-                  </span>
-                  <span className="home-bar-value">
-                    {t.format(value)} <span className="home-bar-note">{note.replaceAll("-", "\u2011")}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Bars rows={t.rows} max={max} format={t.format} small />
           </div>
         );
       })}

@@ -7,9 +7,16 @@
 // bx`...` template literals. Each one is type-checked with `binx check`;
 // a complete program (one with `fn main`) is also built with `binx build`.
 // Exit code 1 when one fails, with the compiler's message.
+//
+// Packages: a sample that imports a module outside the standard library
+// gets a binx.json with github.com/binx-packages/<name>@main, exactly what
+// the page's `binx add` lines say (so it needs the network, as `binx add`
+// does). BINX_PACKAGES=/path/to/folders uses local checkouts instead
+// (/path/to/folders/<name>), offline. A sample importing `<name>_pb` gets
+// its .proto from the page's proto`...` literal, through `binx protoc`.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,10 +30,13 @@ for (const f of readdirSync(home)) if (/\.tsx?$/.test(f)) files.push(path.join(h
 
 // `= bx\`...\`` (or as an argument): a template literal holds no backtick,
 // and these samples use no ${}. A bx`` named in a comment isn't a sample.
+const STD = new Set(["base64", "command", "crypto", "env", "fs", "gzip", "http", "json", "math", "net", "os", "process", "sim", "sqlite", "testing", "time", "tls"]);
+
 const samples = [];
+const protos = [];
 for (const file of files) {
   const text = readFileSync(file, "utf8");
-  for (const m of text.matchAll(/[=(,]\s*bx`([^`]*)`/g)) {
+  for (const m of text.matchAll(/[=(,:]\s*bx`([^`]*)`/g)) {
     if (m[1].includes("${")) {
       console.error(`${path.relative(root, file)}: a bx\`\` sample can't use \${...}`);
       process.exit(1);
@@ -34,6 +44,27 @@ for (const file of files) {
     const line = text.slice(0, m.index + m[0].indexOf("bx`")).split("\n").length;
     samples.push({ where: `${path.relative(root, file)}:${line}`, code: m[1] });
   }
+  for (const m of text.matchAll(/[=(,:]\s*proto`([^`]*)`/g)) protos.push(m[1]);
+}
+
+// The binx.json a sample needs: one dependency per package it imports.
+function project(code) {
+  const deps = {};
+  const pb = [];
+  for (const [, name] of code.matchAll(/^import (\w+)/gm)) {
+    if (STD.has(name)) continue;
+    if (name.endsWith("_pb")) {
+      pb.push(name);
+      deps.protobuf = true;
+    } else {
+      deps[name] = true;
+    }
+  }
+  const local = process.env.BINX_PACKAGES;
+  const dependencies = Object.fromEntries(
+    Object.keys(deps).map((n) => [n, local ? path.resolve(local, n) : `github.com/binx-packages/${n}@main`]),
+  );
+  return { dependencies, pb };
 }
 
 if (samples.length === 0) {
@@ -45,13 +76,30 @@ const dir = mkdtempSync(path.join(tmpdir(), "binx-site-code-"));
 let failed = 0;
 try {
   samples.forEach((s, i) => {
-    const file = path.join(dir, `sample${i}.bx`);
+    const here = path.join(dir, `sample${i}`);
+    mkdirSync(here);
+    const file = path.join(here, "main.bx");
     writeFileSync(file, s.code + "\n");
-    const steps = [["check", file]];
-    if (/^fn main\(/m.test(s.code)) steps.push(["build", file, "-o", path.join(dir, `sample${i}`)]);
+    const { dependencies, pb } = project(s.code);
+    const steps = [];
+    if (Object.keys(dependencies).length) {
+      writeFileSync(path.join(here, "binx.json"), JSON.stringify({ name: "sample", dependencies }, null, 2));
+    }
+    for (const mod of pb) {
+      if (protos.length !== 1) {
+        failed++;
+        console.error(`✗ ${s.where}: imports ${mod}, so the page needs exactly one proto\`...\` (it has ${protos.length})\n`);
+        return;
+      }
+      const name = `${mod.replace(/_pb$/, "")}.proto`;
+      writeFileSync(path.join(here, name), protos[0] + "\n");
+      steps.push(["protoc", name, "-o", "."]);
+    }
+    steps.push(["check", file]);
+    if (/^fn main\(/m.test(s.code)) steps.push(["build", file, "-o", path.join(here, "program")]);
     for (const args of steps) {
       try {
-        execFileSync(binx, args, { cwd: dir, stdio: "pipe" });
+        execFileSync(binx, args, { cwd: here, stdio: "pipe" });
       } catch (e) {
         failed++;
         const out = `${e.stdout ?? ""}${e.stderr ?? ""}`.trim() || e.message;

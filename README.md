@@ -9,7 +9,7 @@ npm run dev     # http://localhost:2999, on your own computer
 
 Its content comes from the other BinX repositories. `npm run dev` and `npm run build` first copy it into `content/` (`scripts/sync-content.mjs`) when `binx/` and `editors/` are checked out next to this folder. **Commit `content/` after changing the docs or examples**: hosts that clone only this repository, like Vercel, build from that copy. `npm run sync` copies without building.
 
-The BinX samples on the home page are written as ``bx`...` `` in `src/app/page.tsx`. `npm run check:code` compiles each one with `binx` (on `PATH`, or `BINX=/path/to/binx`), so a sample the compiler refuses can't ship: run it in CI next to `npm run lint`.
+The BinX samples on the home page are written as ``bx`...` `` in `src/app/page.tsx`. `npm run check:code` compiles each one with `binx` (on `PATH`, or `BINX=/path/to/binx`), so a sample the compiler refuses can't ship: run it in CI next to `npm run lint`. Package samples get a `binx.json` with `github.com/binx-packages/<name>@main`, as their `binx add` line says (network needed); `BINX_PACKAGES=/path/to/folders` uses local checkouts instead. Photo credits are in `public/images/CREDITS.md`.
 
 The copy holds:
 
