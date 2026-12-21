@@ -9,7 +9,8 @@
     "prebuild": "node scripts/sync-content.mjs",
     "build": "next build",
     "start": "next start -p 2999",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:code": "node scripts/check-code.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

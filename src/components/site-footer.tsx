@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="text-muted-foreground mx-auto flex w-full max-w-[90rem] flex-col gap-6 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-3">
           <Logo className="text-foreground" />
-          <span>Simple, safe and fast.</span>
+          <span>Joyful to write. Fast on small machines.</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
           {SECTIONS.map((s) => (

@@ -8,7 +8,7 @@ Questions and open-ended ideas go to the [discussions board](https://github.com/
 
 ## Pull requests
 
-`npm run lint` and `npm run build` pass. Check the page in a light and a dark theme, and on a narrow screen.
+`npm run lint`, `npm run check:code` (when the home page's code changed) and `npm run build` pass. Check the page in a light and a dark theme, and on a narrow screen.
 
 For anything bigger than a fix, open an issue first. One pull request per change.
 

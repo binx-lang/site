@@ -93,6 +93,6 @@ export async function highlight(code: string, lang = "binx"): Promise<string> {
 let shared: ReturnType<typeof createHighlighter> | null = null;
 
 function highlighter() {
-  shared ??= createHighlighter({ themes: ["github-light", "github-dark-dimmed"], langs: [binxLanguage, "sh", "json"] });
+  shared ??= createHighlighter({ themes: ["github-light", "github-dark-dimmed"], langs: [binxLanguage, "sh", "json", "php", "python", "ruby", "typescript"] });
   return shared;
 }
