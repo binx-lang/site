@@ -73,10 +73,6 @@ fn greet(user: User) -> String {
   }
 
   "Hello, {name}."
-}
-
-fn main() {
-  print(greet(User(nickname: "Ana", visits: 12)))   // Welcome back, Ana!
 }`;
 
 // ======================================================= fast on small machines
