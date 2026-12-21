@@ -324,6 +324,27 @@ fn main() -> ! {
 
   nc.close()
 }`);
+  const grpcCode = await highlight(`// binx protoc proto/shop/v1/orders.proto -I proto -o src
+import grpc
+import orders_pb
+
+fn get(_c: grpc.Context, r: orders_pb.GetOrder) -> orders_pb.Order! {
+  if r.id != 12 {
+    return NotFound("no order {r.id}")
+  }
+  orders_pb.Order(id: 12, city: "Montreal")
+}
+
+fn main() -> ! {
+  orders_pb.add_orders(grpc.server(), orders_pb.OrdersServer(get: get, watch: watch))
+    .health()
+    .reflection([orders_pb.file_descriptor()])
+    .serve(50051)?
+}
+
+// Elsewhere, a client:
+let api = orders_pb.orders_client(grpc.connect("orders.internal:50051")?)
+let order = api.with_timeout(2_000).get(orders_pb.GetOrder(id: 12))?`);
   const mailCode = await highlight(`import mail
 
 fn main() -> ! {
@@ -811,6 +832,40 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: mailCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Network className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">grpc and protobuf</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/grpc</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            gRPC and Protocol Buffers, written in BinX, HTTP/2 included. <code className="font-mono">binx protoc</code>, built into the compiler, turns your{" "}
+            <code className="font-mono">.proto</code> files into typed messages, clients and servers, byte for byte as Google&apos;s protoc.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Unary and streaming calls, TLS and mutual TLS, deadlines, metadata, compression, interceptors, retries, load balancing, keepalive, graceful stop,
+            and the health and reflection services grpcurl and Postman use. gRPC&apos;s official interop tests pass both ways against Google&apos;s Go
+            implementation, and every line is covered.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <a href="https://github.com/binx-packages/grpc" className="text-brand inline-flex items-center gap-1 text-sm font-medium">
+              The grpc package <ArrowRight className="size-4" />
+            </a>
+            <a href="https://github.com/binx-packages/protobuf" className="text-brand inline-flex items-center gap-1 text-sm font-medium">
+              The protobuf package <ArrowRight className="size-4" />
+            </a>
+            <Link href="/docs/protobuf" className="text-brand inline-flex items-center gap-1 text-sm font-medium">
+              Protocol Buffers guide <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: grpcCode }}
         />
       </section>
 
