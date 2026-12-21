@@ -1532,62 +1532,111 @@
   color: oklch(0.78 0 0);
 }
 
-/* Story: a teaser, and the whole story behind a button. The height opens
-   by animating the grid row from 0fr to 1fr. */
-.home-story-more {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.5s ease;
-}
-.home-story-more[data-open] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.home-story-more > div {
-  min-height: 0;
+/* Story: the teaser, then the rest fading out under a line with a round
+   button (components/home/story.tsx). Heights come from the component; the
+   fallbacks hold without JavaScript. */
+.home-story-body {
+  position: relative;
   overflow: hidden;
+  max-height: var(--story-closed, 24rem);
+  transition: max-height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.home-story-more .home-story-text {
-  padding-block: 1.6em 0;
+.home-story-body[data-open] {
+  max-height: var(--story-open, 200rem);
+}
+.home-story-body::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 7rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--background) 85%);
+  transition: opacity 0.5s ease;
+}
+.home-story-body[data-open]::after {
+  opacity: 0;
+}
+.home-story-body .home-story-text {
+  padding-bottom: 0;
+}
+.home-story-body > div + div .home-story-text {
+  padding-top: 1.2em;
   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
   line-height: 1.35;
   font-weight: 500;
   color: color-mix(in oklch, var(--foreground) 82%, var(--background));
 }
-@media (prefers-reduced-motion: reduce) {
-  .home-story-more {
-    transition: none;
-  }
+.home-story-cut {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+.home-story-cut::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--border);
+  transition: opacity 0.5s ease;
+}
+.home-story-cut[data-open]::before {
+  opacity: 0;
 }
 .home-story-toggle {
-  margin-top: 2rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
   height: 2.75rem;
-  padding-inline: 1.1rem;
-  border-radius: var(--radius-xl);
+  border-radius: 999px;
   border: 1px solid var(--border);
-  font-size: 0.9rem;
-  font-weight: 500;
+  background: var(--background);
+  color: var(--foreground);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: 0 6px 18px -8px oklch(0.2 0.05 265 / 35%);
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 .home-story-toggle:hover {
   background: var(--muted);
+  transform: translateY(1px);
 }
 .home-story-toggle:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .home-story-toggle svg {
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .home-story-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
+}
+/* A soft ring that breathes while the story is closed. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-story-toggle[aria-expanded="false"]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: home-breathe 2.4s ease-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-story-body,
+  .home-story-body::after,
+  .home-story-cut::before,
+  .home-story-toggle svg {
+    transition: none;
+  }
+}
+@keyframes home-breathe {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in oklch, var(--brand) 0%, transparent);
+  }
 }
 /* The setup terminal is taller than the old one: it hangs lower, clear of
    the hands in the photo. */
