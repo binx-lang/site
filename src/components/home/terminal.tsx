@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export type Exchange = { cmd: string; out: string[] };
+// A command and what it prints. `plain` shows the answer in the terminal's
+// own colour (a tool's messages) rather than as data.
+export type Exchange = { cmd: string; out: string[]; plain?: boolean };
 
 // Timing, in milliseconds.
 const TYPE = 42; // per character typed
@@ -17,7 +19,21 @@ const REST = 4200; // after the last answer, before starting over
  * invisible), so the box never changes size. It plays only while on screen,
  * and with reduced motion it shows the finished session, still.
  */
-export function Terminal({ exchanges, label }: { exchanges: Exchange[]; label: string }) {
+export function Terminal({
+  exchanges,
+  label,
+  title,
+  note,
+  className,
+}: {
+  exchanges: Exchange[];
+  label: string;
+  // With a title, the terminal is a window with a bar (inside a section);
+  // without one, it floats (the hero's).
+  title?: string;
+  note?: string;
+  className?: string;
+}) {
   // How far the session has got: the exchange, and how many characters of
   // its command are typed. `shown` is true once its answer is out.
   const [step, setStep] = useState({ at: exchanges.length, typed: 0, shown: true });
@@ -71,7 +87,17 @@ export function Terminal({ exchanges, label }: { exchanges: Exchange[]; label: s
   }, [exchanges]);
 
   return (
-    <figure className="home-terminal" aria-label={label}>
+    <figure className={["home-terminal", title ? "home-terminal-window" : "", className ?? ""].join(" ").trim()} aria-label={label}>
+      {title && (
+        <figcaption className="home-window-bar" aria-hidden="true">
+          <span className="home-dots">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>{title}</span>
+        </figcaption>
+      )}
       {/* The finished session, for screen readers: the animation is decoration. */}
       <div className="sr-only">
         {exchanges.map((e) => (
@@ -95,7 +121,7 @@ export function Terminal({ exchanges, label }: { exchanges: Exchange[]; label: s
                 {typing && <span className="invisible">{e.cmd.slice(step.typed)}</span>}
               </p>
               {e.out.map((line) => (
-                <p key={line} className={`${line.startsWith("HTTP") ? "home-status" : "home-out"} ${done ? "" : "invisible"}`}>
+                <p key={line} className={`${e.plain ? "home-out-plain" : line.startsWith("HTTP") ? "home-status" : "home-out"} ${done ? "" : "invisible"}`}>
                   {line}
                 </p>
               ))}
@@ -107,6 +133,7 @@ export function Terminal({ exchanges, label }: { exchanges: Exchange[]; label: s
           <span className="home-cursor" />
         </p>
       </div>
+      {note && <p className="home-window-note">{note}</p>}
     </figure>
   );
 }

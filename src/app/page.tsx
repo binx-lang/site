@@ -5,15 +5,16 @@ import { Compare, type Sample } from "@/components/home/compare";
 import { OTHER_LANGUAGES } from "@/components/home/languages";
 import { HomeMotion } from "@/components/home/motion";
 import { PackagePicker, type PackageSample } from "@/components/home/package-picker";
+import { Story } from "@/components/home/story";
 import { Terminal } from "@/components/home/terminal";
 import { LogoMark } from "@/components/logo";
 import { highlight } from "@/lib/markdown";
 
 import eveningDesk from "../../public/images/evening-desk.webp";
-import handsCode from "../../public/images/hands-code.webp";
+import boardCloseup from "../../public/images/board-closeup.webp";
+import handsLaptop from "../../public/images/hands-laptop.webp";
 import lighthouse from "../../public/images/lighthouse.webp";
-import raspberryPi from "../../public/images/raspberry-pi.webp";
-import romanAqueduct from "../../public/images/roman-aqueduct.webp";
+import stoneBridge from "../../public/images/stone-bridge.webp";
 
 // Every BinX sample on this page is written as bx`...`: `npm run check:code`
 // (scripts/check-code.mjs) finds each one and compiles it with the real
@@ -433,9 +434,24 @@ const BOX = [
   { name: "One file to deploy", text: "Build on your Mac for Linux. Copy one file to a $5 server and run it.", href: "/docs/deploying" },
 ];
 
-const DEPLOY = `binx build --target linux-x86_64 server.bx -o server
-scp server me@my-server:/opt/app/
-ssh me@my-server /opt/app/server`;
+// Each command prints nothing when it works, as here.
+const DEPLOY = [
+  { cmd: "binx build --target linux-x86_64 server.bx -o server", out: [] },
+  { cmd: "scp server me@my-server:/opt/app/", out: [] },
+  { cmd: "ssh me@my-server /opt/app/server", out: [] },
+];
+
+// ================================================================== AI-ready
+
+// What binx skills install prints (the folder shortened to ~).
+const AI_SETUP = [
+  {
+    cmd: "binx skills install",
+    out: ["installed ~/.claude/skills/binx", "installed ~/.claude/skills/binx-tuning", "installed ~/.claude/skills/binx-from-php"],
+    plain: true,
+  },
+  { cmd: "claude mcp add binx -- binx mcp", out: [] },
+];
 
 // ============================================================= sleep at night
 
@@ -458,11 +474,9 @@ const CALM = [
 ];
 
 export default async function Home() {
-  const [books, greet, deploy, ai, others, packages] = await Promise.all([
+  const [books, greet, others, packages] = await Promise.all([
     highlight(BOOKS),
     highlight(GREET),
-    highlight(DEPLOY, "sh"),
-    highlight("binx skills install\nclaude mcp add binx -- binx mcp", "sh"),
     Promise.all(OTHER_LANGUAGES.map((o) => highlight(o.code, o.lang))),
     Promise.all(
       PACKAGES.map(async (p): Promise<PackageSample> => {
@@ -546,12 +560,27 @@ export default async function Home() {
             <h2 id="story-title" className="sr-only">
               Why BinX exists
             </h2>
-            <div className="home-story-text">
-              <p className="home-reveal">I&apos;ve written PHP for most of my life, and I love it. Laravel made every day of that work a pleasure.</p>
-              <p className="home-reveal">But the machine my services run on is small, and speed was never PHP&apos;s strength.</p>
-              <p className="home-reveal">So I wondered: could a language be as pleasant as Laravel, and as fast as Rust and C?</p>
-              <p className="home-reveal">BinX is my answer. Simple to write, kind to small machines, and made to bring the joy back to programming.</p>
-            </div>
+            <Story
+              teaser={
+                <div className="home-story-text">
+                  <p className="home-reveal">PHP has been my home for most of my life, and Laravel made every day of it a joy.</p>
+                  <p className="home-reveal">I wanted to take that joy further.</p>
+                </div>
+              }
+              rest={
+                <div className="home-story-text">
+                  <p>
+                    Laravel taught me what a good tool feels like: code that reads like a sentence, and a framework that thinks of you before you ask.
+                  </p>
+                  <p>
+                    I wanted that same feeling in new places: on the small machine my services run on, in programs that answer thousands of people at once, and
+                    in services that run for years without a restart.
+                  </p>
+                  <p>So I wondered: could a language keep everything I love about my stack, and run as close to the machine as Rust and C?</p>
+                  <p>BinX is my answer. Simple to write, kind to small machines, and made to bring that joy to every program you write.</p>
+                </div>
+              }
+            />
             <p className="home-signature">
               <LogoMark className="size-6" playful={false} />
               Why BinX exists, in its creator&apos;s words.{" "}
@@ -580,7 +609,7 @@ export default async function Home() {
           </div>
           <Banner
             title="Coming from PHP or Laravel?"
-            text="A guide that puts the PHP you write today beside its BinX: classes and types, exceptions and failures, routes, validation, queues and Eloquent."
+            text="Bring what you love with you. A guide that puts the PHP you write today beside its BinX: classes and types, exceptions and failures, routes, validation, queues and Eloquent."
             href="/docs/from-php"
             action="Read BinX for PHP developers"
           />
@@ -599,9 +628,9 @@ export default async function Home() {
 
           <figure className="home-photo-zoom">
             <div className="home-photo-frame">
-              <Image src={raspberryPi} alt="A Raspberry Pi 4 circuit board on blue fabric." sizes="(min-width: 1152px) 72rem, 100vw" placeholder="blur" />
+              <Image src={boardCloseup} alt="A Raspberry Pi board up close: its chips and the pins of its header." sizes="(min-width: 1152px) 72rem, 100vw" placeholder="blur" />
             </div>
-            <figcaption>A Raspberry Pi 4 with 2 GB of memory. With a 64-bit Linux, BinX runs on it.</figcaption>
+            <figcaption>A Raspberry Pi, up close. BinX runs on a Pi 4 with 2 GB of memory and a 64-bit Linux.</figcaption>
           </figure>
 
           <div className="home-numbers">
@@ -653,18 +682,14 @@ export default async function Home() {
                 </div>
               ))}
             </dl>
-            <figure className="home-window home-window-small" aria-label="Deploying to a Linux server" data-reveal="">
-              <figcaption className="home-window-bar">
-                <span className="home-dots" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                <span>Terminal</span>
-              </figcaption>
-              <div className="home-code" dangerouslySetInnerHTML={{ __html: deploy }} />
-              <p className="home-window-note">Nothing else goes on the server: no runtime, no packages, no containers unless you want one.</p>
-            </figure>
+            <div data-reveal="">
+              <Terminal
+                exchanges={DEPLOY}
+                label="Deploying to a Linux server"
+                title="Terminal"
+                note="Nothing else goes on the server: no runtime, no packages, no containers unless you want one."
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -704,7 +729,7 @@ export default async function Home() {
       {/* ============================================================ lasting */}
       <section className="home-lasting" aria-labelledby="lasting-title">
         <div className="home-lasting-photo" aria-hidden="true">
-          <Image src={romanAqueduct} alt="" sizes="100vw" placeholder="blur" />
+          <Image src={stoneBridge} alt="" sizes="100vw" placeholder="blur" />
         </div>
         <div className="home-wrap home-lasting-text" data-reveal="">
           <h2 id="lasting-title" className="home-title home-title-left">
@@ -739,19 +764,8 @@ export default async function Home() {
             </p>
           </div>
           <div className="home-ai-scene" data-reveal="">
-            <Image src={handsCode} alt="Hands on a keyboard, code on the screens behind." sizes="(min-width: 1024px) 34rem, 100vw" placeholder="blur" />
-            <figure className="home-window home-window-small" aria-label="Setting up Claude Code">
-              <figcaption className="home-window-bar">
-                <span className="home-dots" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                <span>Terminal</span>
-              </figcaption>
-              <div className="home-code" dangerouslySetInnerHTML={{ __html: ai }} />
-              <p className="home-window-note">Any assistant that speaks MCP can use it.</p>
-            </figure>
+            <Image src={handsLaptop} alt="Hands typing on a laptop, in soft light." sizes="(min-width: 1024px) 34rem, 100vw" placeholder="blur" />
+            <Terminal exchanges={AI_SETUP} label="Setting up Claude Code" title="Terminal" note="Any assistant that speaks MCP can use it." />
           </div>
         </div>
       </section>

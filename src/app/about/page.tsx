@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "About", description: "Why BinX exist
 
 const PHOTOS = [
   { what: "A laptop, notebook and coffee on a desk", url: "https://unsplash.com/photos/srrvlsaB2P4", by: "Lau Clrd", by_url: "https://unsplash.com/@lau_cocovrard" },
-  { what: "A Raspberry Pi 4", url: "https://unsplash.com/photos/rZKdS0wI8Ks", by: "Vishnu Mohanan", by_url: "https://unsplash.com/@vishnumaiea" },
+  { what: "A Raspberry Pi board, up close", url: "https://unsplash.com/photos/bN5XdU-bap4", by: "Chris Ried", by_url: "https://unsplash.com/@cdr6934" },
   { what: "A lighthouse under a night sky filled with stars", url: "https://unsplash.com/photos/VsPsf4F5Pi0", by: "Nathan Jennings", by_url: "https://unsplash.com/@nathjennings_" },
-  { what: "The Pont du Gard, a Roman aqueduct", url: "https://unsplash.com/photos/0HHIket6IeU", by: "Sue Winston", by_url: "https://unsplash.com/@winniepix" },
-  { what: "Hands typing on a keyboard with computer screens", url: "https://unsplash.com/photos/8ljjFxQFwKM", by: "Jakub Żerdzicki", by_url: "https://unsplash.com/@jakubzerdzicki" },
+  { what: "The Old Sligachan Bridge, Isle of Skye", url: "https://unsplash.com/photos/8Gv9G88n4GM", by: "Johnny Briggs", by_url: "https://unsplash.com/@johnnyboylee" },
+  { what: "Hands typing on a laptop keyboard", url: "https://unsplash.com/photos/VSC7cKE9qj4", by: "Zulfugar Karimov", by_url: "https://unsplash.com/@zulfugarkarimov" },
 ];
 
 export default function AboutPage() {

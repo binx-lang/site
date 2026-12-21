@@ -1493,3 +1493,122 @@
     font-size: 0.85rem;
   }
 }
+
+/* ---------------------------------------------------------- home, part 3 */
+
+/* Terminals inside a section: a dark window with a bar, typing like the
+   hero's (components/home/terminal.tsx). */
+.home-terminal.home-terminal-window {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  width: auto;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  animation: none;
+}
+.home-ai-scene > .home-terminal.home-terminal-window {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(26rem, 88%);
+}
+.home-terminal-window .home-window-bar {
+  color: oklch(0.72 0 0);
+  border-bottom-color: oklch(1 0 0 / 10%);
+}
+.home-terminal-window .home-dots span {
+  background: oklch(1 0 0 / 18%);
+}
+.home-terminal-window .home-terminal-body {
+  padding: 1.1rem 1.4rem 0.6rem;
+  font-size: 0.78rem;
+}
+.home-terminal-window .home-window-note {
+  color: oklch(0.74 0 0);
+}
+.home-out-plain {
+  color: oklch(0.78 0 0);
+}
+
+/* Story: a teaser, and the whole story behind a button. The height opens
+   by animating the grid row from 0fr to 1fr. */
+.home-story-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.5s ease;
+}
+.home-story-more[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.home-story-more > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.home-story-more .home-story-text {
+  padding-block: 1.6em 0;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  line-height: 1.35;
+  font-weight: 500;
+  color: color-mix(in oklch, var(--foreground) 82%, var(--background));
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-story-more {
+    transition: none;
+  }
+}
+.home-story-toggle {
+  margin-top: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding-inline: 1.1rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.home-story-toggle:hover {
+  background: var(--muted);
+}
+.home-story-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.home-story-toggle svg {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.home-story-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+/* The setup terminal is taller than the old one: it hangs lower, clear of
+   the hands in the photo. */
+.home-ai-scene {
+  padding-bottom: 7rem;
+}
+/* On a phone the terminal sits under the photo, overlapping it a little. */
+@media (max-width: 767px) {
+  .home-ai-scene {
+    padding-bottom: 0;
+  }
+  .home-ai-scene > .home-terminal.home-terminal-window {
+    position: relative;
+    width: auto;
+    margin: -4rem 0 0 1.5rem;
+  }
+  .home-terminal-window .home-terminal-body,
+  .home-terminal-window .home-window-note {
+    padding-inline: 1.1rem;
+  }
+  .home-terminal-window .home-terminal-body {
+    font-size: 0.72rem;
+  }
+}
