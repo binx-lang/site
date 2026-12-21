@@ -93,7 +93,7 @@ For `binx build`, `binx run` and `binx test`:
 | `--profile <name>` | A profile for this build: `safe`, `go`, `rust`, `c` (wins over `binx.json`) | [Profiles](cli.md#profiles-another-languages-trade-offs) |
 | `--no-preempt` | No time slices: a process runs until it waits or finishes. For batch jobs, never servers | [Build](cli.md#binx-build) |
 | `--unchecked` | No overflow or index checks in your code (both). For experiments; prefer a profile or `@unchecked` | [Security](security.md#--unchecked-speed-in-exchange-for-safety) |
-| `--bare-metal` | Experimental: `--unchecked --no-preempt`, plus C's overflow rules and fixed 8 MB stacks | [Which mode to use](cli.md#which-mode-to-use) |
+| `--like-c` | Experimental: `--unchecked --no-preempt`, plus C's overflow rules and fixed 8 MB stacks (called `--bare-metal` until December 2026; the old name now stops with an error that names this one) | [Which mode to use](cli.md#which-mode-to-use) |
 | `--strict` | Every check on, ignoring `@unchecked` and the profile (audits; `binx test` uses it to compare) | [Build](cli.md#binx-build) |
 | `--with-top` / `--no-top` | Whether `binx top` can watch the program (wins over `binx.json`; `binx run` includes it unless `--no-top`) | [`binx top`](cli.md#binx-top) |
 | `--sanitize <list>` | Build the C runtime with the C compiler's sanitizers, for testing: `address`, `thread`, `undefined` (`run`, `test`, `build`; this computer only) | [Sanitizers](testing.md#sanitizers-checking-the-c-runtime) |
@@ -142,6 +142,7 @@ Other commands:
 | `binx repl` | Type BinX and see the results at once (`:show`, `:reset`, `:help`, `:quit`) |
 | `binx explain <error message>` | An error explained: a program that causes it, what binx prints, the fix (`--list`: every error) |
 | `binx report [--info] [program]` | Open a bug report with your setup filled in (`--info`: print it; a program: how it was built) |
+| `binx protoc <file.proto>... [-I <folder>] [-o <folder>]` | BinX code from Protocol Buffers files, for every file they import too; `-I` (or `--include`) where imports are found, `-o` (or `--out`) where the code goes ([Protocol Buffers](protobuf.md#binx-protoc)) |
 | `binx tags [<name>...] [--json] [--all] [--in <folder>]` | List the code marked `#[Tag(...)]`: every tag, or each place with all the names given; `--json` for tools, `--all` also reads downloaded packages, `--in` another folder ([`binx tags`](cli.md#binx-tags)) |
 | `binx top [<pid>] [--once] [--all]` | Watch a running program's processes; `--once` prints one snapshot, `--all` lists every process ([`binx top`](cli.md#binx-top)) |
 | `binx skills install [--project \| --dir <folder>]` | Where to install the skills for AI assistants ([AI assistants](ai-assistants.md)) |
@@ -236,4 +237,4 @@ Things you might expect to set, and where they stand on the [roadmap](roadmap.md
 
 - **Targeting this exact processor** (`-march=native`) and **optimizing from a real run** (PGO): planned, item 32.
 - **Cross-compiling** for another operating system or processor from this one: planned.
-- **Stack size per process**: grows by itself (fixed at 8 MB with `--bare-metal`).
+- **Stack size per process**: grows by itself (fixed at 8 MB with `--like-c`).
