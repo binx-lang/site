@@ -9,11 +9,11 @@ import { Terminal } from "@/components/home/terminal";
 import { LogoMark } from "@/components/logo";
 import { highlight } from "@/lib/markdown";
 
-import deskWindow from "../../public/images/desk-window.webp";
-import frostForest from "../../public/images/frost-forest.webp";
-import montrealStreet from "../../public/images/montreal-street.webp";
+import eveningDesk from "../../public/images/evening-desk.webp";
+import handsCode from "../../public/images/hands-code.webp";
+import lighthouse from "../../public/images/lighthouse.webp";
 import raspberryPi from "../../public/images/raspberry-pi.webp";
-import winterTrees from "../../public/images/winter-trees.webp";
+import romanAqueduct from "../../public/images/roman-aqueduct.webp";
 
 // Every BinX sample on this page is written as bx`...`: `npm run check:code`
 // (scripts/check-code.mjs) finds each one and compiles it with the real
@@ -536,8 +536,8 @@ export default async function Home() {
         <div className="home-wrap home-story-grid">
           <figure className="home-story-photo">
             <Image
-              src={montrealStreet}
-              alt="A snowy street in Montreal at sunset, low sun between the buildings."
+              src={eveningDesk}
+              alt="A laptop, a notebook and a cup of coffee on a desk, under a warm lamp at night."
               sizes="(min-width: 1024px) 40vw, 100vw"
               placeholder="blur"
             />
@@ -672,7 +672,7 @@ export default async function Home() {
       {/* ===================================================== sleep at night */}
       <section className="home-calm-section" aria-labelledby="calm-title">
         <figure className="home-bleed">
-          <Image src={winterTrees} alt="Birch trees under fresh snow in a quiet Quebec forest." sizes="100vw" placeholder="blur" />
+          <Image src={lighthouse} alt="A lighthouse keeping its light on under a sky full of stars." sizes="100vw" placeholder="blur" />
         </figure>
         <div className="home-wrap home-section-after">
           <header className="home-head" data-reveal="">
@@ -704,7 +704,7 @@ export default async function Home() {
       {/* ============================================================ lasting */}
       <section className="home-lasting" aria-labelledby="lasting-title">
         <div className="home-lasting-photo" aria-hidden="true">
-          <Image src={frostForest} alt="" sizes="100vw" placeholder="blur" />
+          <Image src={romanAqueduct} alt="" sizes="100vw" placeholder="blur" />
         </div>
         <div className="home-wrap home-lasting-text" data-reveal="">
           <h2 id="lasting-title" className="home-title home-title-left">
@@ -739,7 +739,7 @@ export default async function Home() {
             </p>
           </div>
           <div className="home-ai-scene" data-reveal="">
-            <Image src={deskWindow} alt="A laptop on a desk by a window at dusk." sizes="(min-width: 1024px) 34rem, 100vw" placeholder="blur" />
+            <Image src={handsCode} alt="Hands on a keyboard, code on the screens behind." sizes="(min-width: 1024px) 34rem, 100vw" placeholder="blur" />
             <figure className="home-window home-window-small" aria-label="Setting up Claude Code">
               <figcaption className="home-window-bar">
                 <span className="home-dots" aria-hidden="true">

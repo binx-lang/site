@@ -7,10 +7,10 @@ apart from cropping where noted.
 
 | File | Photo | Photographer |
 |---|---|---|
-| `montreal-street.webp` | [A snowy street in Montreal at sunset](https://unsplash.com/photos/VhTjg8C_4VU) | [Nathan Marko Markarian](https://unsplash.com/@nate_marko) |
+| `evening-desk.webp` | [Laptop, notebook and coffee on a desk](https://unsplash.com/photos/srrvlsaB2P4) (cropped) | [Lau Clrd](https://unsplash.com/@lau_cocovrard) |
 | `raspberry-pi.webp` | [A Raspberry Pi 4](https://unsplash.com/photos/rZKdS0wI8Ks) | [Vishnu Mohanan](https://unsplash.com/@vishnumaiea) |
-| `desk-window.webp` | [A laptop on a desk by a window](https://unsplash.com/photos/V9sv7QrDUgc) (cropped) | [Jefferson Santos](https://unsplash.com/@jefflssantos) |
-| `winter-trees.webp` | [Trees covered with snow, Quebec](https://unsplash.com/photos/bEen-vNmcyI) (cropped) | [YBag Media](https://unsplash.com/@ybagmedia) |
-| `frost-forest.webp` | [A snow-covered forest, Québec](https://unsplash.com/photos/lyHBeMuoQQA) | [Claude Laprise](https://unsplash.com/@laprise456) |
+| `lighthouse.webp` | [A lighthouse under a night sky filled with stars](https://unsplash.com/photos/VsPsf4F5Pi0) (cropped) | [Nathan Jennings](https://unsplash.com/@nathjennings_) |
+| `roman-aqueduct.webp` | [The Pont du Gard, France](https://unsplash.com/photos/0HHIket6IeU) | [Sue Winston](https://unsplash.com/@winniepix) |
+| `hands-code.webp` | [Hands typing on a keyboard with computer screens](https://unsplash.com/photos/8ljjFxQFwKM) (cropped) | [Jakub Żerdzicki](https://unsplash.com/@jakubzerdzicki) |
 
 The same credits are shown on the site's About page (`src/app/about/page.tsx`).

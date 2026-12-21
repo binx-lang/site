@@ -7,11 +7,11 @@ import { LogoMark } from "@/components/logo";
 export const metadata: Metadata = { title: "About", description: "Why BinX exists, and the cat behind the name." };
 
 const PHOTOS = [
-  { what: "A snowy street in Montreal at sunset", url: "https://unsplash.com/photos/VhTjg8C_4VU", by: "Nathan Marko Markarian", by_url: "https://unsplash.com/@nate_marko" },
+  { what: "A laptop, notebook and coffee on a desk", url: "https://unsplash.com/photos/srrvlsaB2P4", by: "Lau Clrd", by_url: "https://unsplash.com/@lau_cocovrard" },
   { what: "A Raspberry Pi 4", url: "https://unsplash.com/photos/rZKdS0wI8Ks", by: "Vishnu Mohanan", by_url: "https://unsplash.com/@vishnumaiea" },
-  { what: "A laptop on a desk by a window", url: "https://unsplash.com/photos/V9sv7QrDUgc", by: "Jefferson Santos", by_url: "https://unsplash.com/@jefflssantos" },
-  { what: "Trees covered with snow, Quebec", url: "https://unsplash.com/photos/bEen-vNmcyI", by: "YBag Media", by_url: "https://unsplash.com/@ybagmedia" },
-  { what: "A snow-covered forest, Québec", url: "https://unsplash.com/photos/lyHBeMuoQQA", by: "Claude Laprise", by_url: "https://unsplash.com/@laprise456" },
+  { what: "A lighthouse under a night sky filled with stars", url: "https://unsplash.com/photos/VsPsf4F5Pi0", by: "Nathan Jennings", by_url: "https://unsplash.com/@nathjennings_" },
+  { what: "The Pont du Gard, a Roman aqueduct", url: "https://unsplash.com/photos/0HHIket6IeU", by: "Sue Winston", by_url: "https://unsplash.com/@winniepix" },
+  { what: "Hands typing on a keyboard with computer screens", url: "https://unsplash.com/photos/8ljjFxQFwKM", by: "Jakub Żerdzicki", by_url: "https://unsplash.com/@jakubzerdzicki" },
 ];
 
 export default function AboutPage() {
