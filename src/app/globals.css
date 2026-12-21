@@ -1810,3 +1810,7 @@
     display: none;
   }
 }
+/* The story photo is cropped wider on phones: keep the balloon whole. */
+.home-story-photo img {
+  object-position: 50% 20%;
+}

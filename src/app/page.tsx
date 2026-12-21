@@ -10,7 +10,7 @@ import { Terminal } from "@/components/home/terminal";
 import { LogoMark } from "@/components/logo";
 import { highlight } from "@/lib/markdown";
 
-import eveningDesk from "../../public/images/evening-desk.webp";
+import balloonSunrise from "../../public/images/balloon-sunrise.webp";
 import boardCloseup from "../../public/images/board-closeup.webp";
 import handsLaptop from "../../public/images/hands-laptop.webp";
 import lighthouse from "../../public/images/lighthouse.webp";
@@ -550,8 +550,8 @@ export default async function Home() {
         <div className="home-wrap home-story-grid">
           <figure className="home-story-photo">
             <Image
-              src={eveningDesk}
-              alt="A laptop, a notebook and a cup of coffee on a desk, under a warm lamp at night."
+              src={balloonSunrise}
+              alt="A striped hot-air balloon rising into a clear sky at sunrise."
               sizes="(min-width: 1024px) 40vw, 100vw"
               placeholder="blur"
             />
