@@ -569,15 +569,15 @@ export default async function Home() {
               }
               rest={
                 <div className="home-story-text">
-                  <p>
+                  <p className="home-reveal">
                     Laravel taught me what a good tool feels like: code that reads like a sentence, and a framework that thinks of you before you ask.
                   </p>
-                  <p>
+                  <p className="home-reveal">
                     I wanted that same feeling in new places: on the small machine my services run on, in programs that answer thousands of people at once, and
                     in services that run for years without a restart.
                   </p>
-                  <p>So I wondered: could a language keep everything I love about my stack, and run as close to the machine as Rust and C?</p>
-                  <p>BinX is my answer. Simple to write, kind to small machines, and made to bring that joy to every program you write.</p>
+                  <p className="home-reveal">So I wondered: could a language keep everything I love about my stack, and run as close to the machine as Rust and C?</p>
+                  <p className="home-reveal">BinX is my answer. Simple to write, kind to small machines, and made to bring that joy to every program you write.</p>
                 </div>
               }
             />

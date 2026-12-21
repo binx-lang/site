@@ -1537,7 +1537,9 @@
    fallbacks hold without JavaScript. */
 .home-story-body {
   position: relative;
-  overflow: hidden;
+  /* clip, not hidden: hidden would make this box a scroll container, and
+     the sentences' view() timelines would follow it instead of the page. */
+  overflow: clip;
   max-height: var(--story-closed, 24rem);
   transition: max-height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
