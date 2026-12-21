@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { usePalette } from "@/components/command-palette";
 import { Logo } from "@/components/logo";
+import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HEADER_SECTIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,7 @@ export function SiteHeader() {
             </span>
           </button>
           <ThemeToggle />
+          <MobileMenu />
         </div>
       </div>
     </header>
