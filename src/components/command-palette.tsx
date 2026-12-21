@@ -28,7 +28,7 @@ import { SECTIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
- * The site-wide command palette (⌘K / Ctrl+K, or the search button in the header): every page, every
+ * The site-wide command palette (`/`, ⌘K / Ctrl+K, or the search button in the header; `/` is ignored while typing in a field or the playground editor): every page, every
  * docs page and section, playground examples, and actions (theme). Fuzzy matching with the typed
  * letters highlighted, accents and case ignored. Two-key shortcuts (`G` then `D`) open the main pages;
  * `?` lists them. Recently used rows come first when nothing is typed.
@@ -295,7 +295,7 @@ export function CommandPalette({
     [recent, router],
   );
 
-  // ⌘K / Ctrl+K, `?`, and two-key `G` shortcuts.
+  // ⌘K / Ctrl+K, `/`, `?`, and two-key `G` shortcuts.
   React.useEffect(() => {
     let pendingG = 0;
     const onKey = (e: KeyboardEvent) => {

@@ -41,11 +41,16 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={palette.open}
+            aria-label="Search"
+            aria-keyshortcuts="/ Meta+K Control+K"
             className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors sm:w-56"
           >
             <Search className="size-4" />
             <span className="hidden sm:inline">Search…</span>
-            <kbd className="ms-auto hidden rounded border px-1.5 font-mono text-[10px] sm:inline">⌘K</kbd>
+            <span className="ms-auto hidden items-center gap-1 sm:flex" aria-hidden="true">
+              <kbd className="rounded border px-1.5 font-mono text-[10px]">/</kbd>
+              <kbd className="rounded border px-1.5 font-mono text-[10px]">⌘K</kbd>
+            </span>
           </button>
           <ThemeToggle />
         </div>
