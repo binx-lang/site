@@ -345,6 +345,24 @@ fn main() -> ! {
 // Elsewhere, a client:
 let api = orders_pb.orders_client(grpc.connect("orders.internal:50051")?)
 let order = api.with_timeout(2_000).get(orders_pb.GetOrder(id: 12))?`);
+  const textCode = await highlight(`import text
+
+fn main() -> ! {
+  print(text.matches("Montréal", "MONTREAL"))          // true
+  print(text.fold_accents("Trois-Rivières, Lévis"))   // Trois-Rivieres, Levis
+  let best = text.match_language("fr-CA,fr;q=0.9,en;q=0.5", ["en", "fr"])
+  print(best.tag.text())                               // fr
+}`, "binx");
+  const zstdCode = await highlight(`import fs
+import zstd
+
+fn main() -> ! {
+  let data = fs.read_bytes("deliveries-montreal.csv")
+  let packed = zstd.compress_level(data, 9)
+  print("{data.len()} bytes, {packed.len()} packed")   // 380186 bytes, 115655 packed
+  let back = zstd.decompress(packed)
+  print("same: {back == data}")
+}`, "binx");
   const mailCode = await highlight(`import mail
 
 fn main() -> ! {
@@ -820,10 +838,10 @@ fn main() {
             <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs">binx add github.com/binx-packages/mail</span>
           </div>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Sending email, written in BinX: a message built once and sent by SMTP, Amazon SES, Mailgun, Postmark, Resend or SendGrid, with failover between them. Text and HTML, attachments, inline images, templates, DKIM signatures (RSA and Ed25519), and SMTP logins with PLAIN, LOGIN, CRAM-MD5 or OAuth.
+            Sending email, written in BinX: a message built once and sent by SMTP, Amazon SES, Mailgun, Postmark, Resend, SendGrid, Mailchimp Transactional, Brevo, Mailjet, SparkPost, MailerSend, Gmail or Microsoft 365, with failover between them, set up from <code className="font-mono">.env</code> with Laravel&apos;s variable names. Bodies from HTML, text or Markdown files with Blade-style placeholders, attachments, inline images, DKIM signatures (RSA and Ed25519).
           </p>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Messages can go through the queue, inside the same database transaction as your data, and a fake mailer records them in tests. Every line covered, against Mailpit and pretend servers; its DKIM signatures are checked by dkimpy.
+            Each provider&apos;s extras where it has them: its templates, sending later, open and click tracking, test mode, suppression lists, and webhooks read into one event type after checking each provider&apos;s signature. Messages can go through the queue, inside the same database transaction as your data, and a fake mailer records them in tests. Every line covered.
           </p>
           <a href="https://github.com/binx-packages/mail" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
             The mail package <ArrowRight className="size-4" />
@@ -866,6 +884,63 @@ fn main() {
         <div
           className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
           dangerouslySetInnerHTML={{ __html: grpcCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Box className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">zstd, lz4 and snappy</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/zstd</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            The compression formats of Kafka, databases and file formats, written in BinX: Zstandard with every level and dictionaries, LZ4 frames and blocks,
+            Snappy&apos;s raw, framed and xerial forms. What they write, the reference tools and Go&apos;s libraries read, and the other way round.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Checked against facebook/zstd&apos;s golden files and hostile input, with limits on how much a frame may expand. Every line covered.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <a href="https://github.com/binx-packages/zstd" className="text-brand inline-flex items-center gap-1 text-sm font-medium">
+              zstd <ArrowRight className="size-4" />
+            </a>
+            <a href="https://github.com/binx-packages/lz4" className="text-brand inline-flex items-center gap-1 text-sm font-medium">
+              lz4 <ArrowRight className="size-4" />
+            </a>
+            <a href="https://github.com/binx-packages/snappy" className="text-brand inline-flex items-center gap-1 text-sm font-medium">
+              snappy <ArrowRight className="size-4" />
+            </a>
+          </div>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: zstdCode }}
+        />
+      </section>
+
+      <section className="mt-6 grid overflow-hidden rounded-2xl border lg:grid-cols-[1fr_1.2fr]">
+        <div className="p-6">
+          <div className="flex items-center gap-2.5">
+            <Globe className="text-brand size-4" />
+            <h3 className="font-mono font-semibold">text</h3>
+            <span className="text-muted-foreground ms-auto rounded-full border px-2 py-0.5 font-mono text-xs whitespace-nowrap">binx add github.com/binx-packages/text</span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Unicode text, written in BinX, from Unicode 18 and CLDR 49: the four normalization forms, case folding with Turkish and Lithuanian rules, accents
+            removed for search so &ldquo;Montréal&rdquo; finds &ldquo;Montreal&rdquo;, and graphemes, words and sentences split as Unicode says.
+          </p>
+          <p className="text-muted-foreground mt-3 text-sm leading-6">
+            Languages too: BCP 47 tags, the best language for an Accept-Language header (fr-CA gets fr), numbers and money as each locale writes them
+            (&ldquo;1 234,56 $&rdquo; in Quebec), and plurals. Passes every one of Unicode&apos;s and CLDR&apos;s test files; every line covered.
+          </p>
+          <a href="https://github.com/binx-packages/text" className="text-brand mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            The text package <ArrowRight className="size-4" />
+          </a>
+        </div>
+        <div
+          className="bg-code overflow-x-auto border-t px-5 py-4 font-mono text-[12.5px] leading-6 lg:border-t-0 lg:border-l [&_pre]:!bg-transparent"
+          dangerouslySetInnerHTML={{ __html: textCode }}
         />
       </section>
 
