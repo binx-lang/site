@@ -2107,3 +2107,25 @@ a.home-card:hover {
 .home-page-hero + :is(.home-story, .home-section) {
   padding-top: clamp(1rem, 3vw, 2rem);
 }
+
+/* Science: a long program scrolls inside its window; its output sits in a
+   terminal of the same height. */
+.home-code-scroll {
+  max-height: 28rem;
+  overflow: auto;
+}
+.home-terminal.home-output {
+  display: flex;
+  flex-direction: column;
+}
+.home-output .home-terminal-body {
+  flex: 1;
+  margin: 0;
+  padding-bottom: 1.1rem;
+}
+.home-calm p code,
+.home-number-detail code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+  color: var(--foreground);
+}
