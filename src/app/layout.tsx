@@ -26,6 +26,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const index = await paletteIndex();
   return (
     <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${geistMono.variable}`}>
+      <head>
+        {/* For AI assistants: how to write BinX that compiles (see /llms.txt). */}
+        <link rel="alternate" type="text/plain" title="BinX for AI assistants" href="/llms.txt" />
+      </head>
       {/* Extensions (spell checkers) add attributes to <body> before React loads. */}
       <body className="flex min-h-svh flex-col font-sans" suppressHydrationWarning>
         <ThemeProvider>

@@ -8,6 +8,9 @@ export function SiteFooter() {
         <div className="flex items-center gap-3">
           <Logo className="text-foreground" />
           <span>Joyful to write. Fast on small machines.</span>
+          <a href="/llms.txt" className="hover:text-foreground underline-offset-2 hover:underline" title="How to write BinX, for AI assistants">
+            For AI assistants
+          </a>
         </div>
         <FooterLinks />
       </div>

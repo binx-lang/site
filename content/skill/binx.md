@@ -1,0 +1,406 @@
+---
+name: binx
+description: Write, fix, review and explain BinX code (.bx files), the compiled language with PHP-like syntax, Erlang-style processes and no null. Use whenever a task touches .bx files, binx.json, or the binx command (build, run, check, test, fmt), or when someone asks for a program "in BinX".
+---
+
+# Writing BinX
+
+BinX compiles to a single native executable. It reads like PHP or Go, checks types before the program runs, has no null and no exceptions, and runs millions of lightweight processes that share nothing. The compiler's messages are precise and almost always say exactly what to write instead: **read them and follow them.**
+
+## How to work
+
+1. Write the code.
+2. Check it: `binx check app.bx` (or the `binx_check` tool of the BinX MCP server, `binx mcp`). It type-checks without building. Fix every error, using the `help:` line it prints; when that isn't enough, `binx explain "<the error message>"` shows a program with the same error and its fix.
+3. Format it: `binx fmt app.bx`.
+4. Run it: `binx run app.bx`. Test it: `binx test` (files ending in `_test.bx`, functions named `test_...`).
+5. Before you claim something works, run it. To try one expression or method quickly, pipe lines into `binx repl` (it prints each expression's value). To find what's slow, `binx profile --no-open app.bx` prints the functions with the most time and memory (read the summary; the flame graph is for people); `--pprof cpu.pb` also writes it for `go tool pprof` and Pyroscope. To measure speed, write `fn bench_...() -> Int` (return a result of the work) and run `binx bench`; compare `binx bench` with `binx bench --unchecked` before recommending a speed flag. Don't start `binx run --watch` yourself: it never ends on its own; it's for people editing by hand. Don't guess at a standard-library function: check `references/stdlib.md`, or ask the compiler (an unknown method lists the ones that exist).
+
+**Write code that breathes.** GitHub shows `.bx` files without colors, so layout carries the reading:
+
+- a blank line between blocks (setup, a loop, the result), and between functions;
+- in a long file, a section heading (`# ======== the pool`) and a table of contents at the top;
+- a comment above each function that isn't obvious from its name, saying what it gives and when it fails;
+- **`//` for comments, never `#`**: `#` is kept for attributes (`#[...]`), and a comment shouldn't look like one;
+- **`/* */` for a long explanation** (a file's header, a note of several paragraphs, an example inside a comment), **`//` for a short note** (a line or a few, above a function or inside code). Editor hovers show both.
+
+`binx check --fix` removes unused variables and imports after showing the change. `binx check --failures` lists, per function, what can fail and where each failure is handled.
+
+## The rules that trip up newcomers
+
+These are the mistakes code written from habit (PHP, JavaScript, Go, Rust, Python) makes most. The compiler catches all of them, but writing them right the first time saves a round trip.
+
+| Don't write | Write |
+|---|---|
+| `$name = "Ana";` | `let name = "Ana"` (no `$`, no `;`) |
+| `let x = 1` and later `x = 2` | `var x = 1`: `let` can't change |
+| `const MAX = 50;`, `static $count` | `let MAX = 50` at the top of the file; no `var` outside functions (one owner per changing value: a process) |
+| `class User { ... }` | `type User { fields, then fn methods(self) }`; `private fn`, `var fn`; no inheritance |
+| `if (a && b \|\| !c)` | `if a and b or not c` (no parentheses needed) |
+| `null`, `nil`, `None` | an optional type `T?`, and `none`; handle it with `??` or `match` |
+| `x != none` | `x ?? default`, or `match x { some(v) -> ...  none -> ... }` |
+| `"total: " + n` | `"total: {n}"`: types never convert by themselves |
+| `class User { ... }` | `type User { name: String }` plus functions; `u.f()` calls `f(u)` |
+| `throw` / `try` / `catch (Exception $e)` | a result type `T!`: `return NotFound("...")`, and `catch` where you handle it |
+| `let j = i++` | `i++` only as a statement on its own line |
+| an unused variable or import | remove it (it's an error, as in Go), or name it `_x` / `let _ = f()` |
+| `if count { ... }` (truthy) | `if count > 0 { ... }`: conditions must be `Bool` |
+| `xs == ys` on lists, printing a list or an enum | compare or print item by item; `match` on enums |
+| `elseif` | `else if` |
+| `(x) => x * 2`, `lambda x:` | `fn(x: Int) => x * 2`. It copies the variables it uses, so it can't change them: return the new value instead |
+| comments: anything | write `//` (and `/* */` for long ones); `#` works too, but BinX's own code keeps `#` for attributes (`#[` is reserved) |
+
+More:
+
+- **The last expression of a function is its result.** `return` is for leaving early. A function with `-> T` must give a value on every path (an `if` at the end needs an `else`).
+- **Everything is a value.** Assigning or passing a list, Map or `type` value copies it (cheaply, copy-on-write). Change a field only through a `var`: `var u = user`, `u.age += 1`.
+- **Maps** read as optionals: `ages["Ana"] ?? 0`. An empty Map or list needs its type: `var counts: Map[String, Int] = {}`, `var ids: List[Int] = []`. Loop over `m.keys()` or `m.values()`.
+- **A `{` right after `if`, `while`, `for` or `match` starts the block**, so a Map literal there needs parentheses.
+- **Strings:** `"..."` interpolates `{expr}` (Int, Float, Decimal, Bool, String); `'...'` is literal, handy for JSON. Strings are immutable UTF-8; `s.len()` is bytes. Put text together with interpolation (`"{n} items"`), `+` between two strings (`a + b`, `s += t` on a `var`), or `xs.join(sep)`; `"x" + 5` is an error (no implicit conversion), and in loops collect pieces in a list and `join` once. **Text over several lines** (SQL, emails, templates) goes between `"""` lines: the text starts on the line after the opening `"""`, the closing `"""` stands on its own line, and its indentation is removed from every line; `{values}` work, `"` needs no escape. Never join SQL with `+` line by line.
+- **Chains:** a line starting with `.` continues the one before, so write one call per line: `queue.job("remind", id)` then `.delay(5000)` and `.tries(3)` below it.
+- **Numbers:** `Int` (64-bit, overflow stops the program), `Float`, `Decimal` (exact, for money: `19.99`). Both sides of an operator have the same type. `+%` `-%` `*%` wrap on purpose (hashes).
+- **`match` must cover every case**; finish Int or String matches with `_ -> ...`.
+- **The short if** needs a space before `?`: `n > 0 ? "yes" : "no"`. A `?` stuck to a value passes an error up: `read(f)?`.
+- **`?:`** gives a default for an empty String, List or Map: `name ?: "Anonymous"`. `??` is for `none`.
+- **`@` vs `#[...]`:** `@name` above a function changes how the compiler builds it (`@inline`, `@unchecked(overflow)`, `@checked`); `#[Name]` above a type or field changes what the code does with the value (`#[Sensitive]`).
+- **Tags:** `#[Tag(sql, payments, title: "...", description: "...")]` on its own line above a function, type, field, constant or any single statement labels it; it changes nothing in the program. `binx tags` lists every tag, `binx tags sql` every place tagged sql (`--json` for tools). Tag SQL queries, payment steps and other code people will want to find; names are lowercase.
+- **Secrets:** put `#[Sensitive]` on the line above a field holding a password, key or token (or above `type` for a whole secret type). `json.encode`, logs and `dump` then write `[hidden]`; the code still reads the real value. Use `json.encode_with_secrets(x)` only where the secret must be sent.
+- **Settings:** describe them as a type and fill it at start: `let config = env.settings(Config)?` (`database_url` reads `DATABASE_URL`; `env.settings(Config, "APP_")` for a prefix). Fields: String, Int, Float, Decimal, Bool, or optional. It fails listing every missing or unreadable variable at once. Prefer this to scattered `env.get(...)` calls.
+- **Modules:** `import shapes` loads `shapes.bx` beside the file; use `shapes.Rect`, `shapes.area(r)`. `import shapes.{area, Rect}` lets the file write `area(r)` and `Rect` (functions, types, constants; never methods); `import math as m` calls the module `m` (one name per module per file, never a standard module's name). A listed name can't also name a variable, function, type or constant of the file, and an unused listed name is an error. Prefer `module.f` by default; list names only for ones a file uses often. **A file's inner steps are `private fn`**: callable only by that file and the `*_test.bx` files next to it; in a package, mark every function its users shouldn't call `private`. Standard modules: `fs`, `http`, `json`, `net`, `tls`, `time`, `os`, `env`, `math`, `crypto`, `base64`, `gzip`, `process`, `sqlite`, `command`.
+- **No classes, no inheritance, no interfaces, no generics of your own, no lambdas** yet: use types, enums and functions.
+
+## Errors: results, not exceptions
+
+- `T!` is a `T` or an error; `!` alone is "nothing, or an error".
+- Inside a function that returns `T!` or `!`, **a failing call passes its error up by itself**: no `?` or `try` on every line.
+- Handle a failure where you choose: `x catch fallback`, `x catch e { ... }`, `x catch NotFound { ... }` (other kinds pass up), `x ?? fallback`, or `match x { ok(v) -> ...  err(e) -> ... }`.
+- Clean up and pass the same failure up: `x catch e { undo(); return e }`. The kind and fields stay, so a web server still answers with the right status. Use it for rollbacks and releases; never rebuild the error with `error(e.message)`, which turns every kind into `Failed`.
+- In a function that can't fail (a plain `fn main()`), the compiler makes you handle each failure. `fn main() -> !` prints `error: message` and exits with a code for the kind instead.
+- Failure kinds say what went wrong: `NotFound(msg)`, `Invalid(msg, fields)`, `Unauthorized`, `Forbidden`, `Conflict`, `Unavailable`, `Failed` (`error(msg)` is a `Failed`). A web server turns them into 404, 422, 401, 403, 409, 503, 500 through `http.answer`.
+- `panic("...")` is for bugs and impossible states: it stops only the current process.
+
+```binx
+type Order {
+  id: Int
+  city: String
+  cents: Int
+}
+
+fn find_order(id: Int) -> Order! {
+  if id <= 0 {
+    return Invalid("check the order", {"id": "must be positive"})
+  }
+  if id > 100 {
+    return NotFound("order {id} not found")
+  }
+  Order(id: id, city: "Montreal", cents: 2599)
+}
+
+fn total(ids: List[Int]) -> Int! {
+  var sum = 0
+  for id in ids {
+    sum += find_order(id).cents      // a failure passes up by itself
+  }
+  sum
+}
+
+fn main() -> ! {                                  // a failure not handled here ends the program
+  print(total([1, 2]) ?? 0)                       // 5198
+  let missing = find_order(404) catch NotFound {
+    Order(id: 0, city: "none", cents: 0)
+  }
+  print(missing.cents)                            // 0
+  match total([1, -5]) {
+    ok(sum) -> print("total {sum}")
+    err(e) -> print("could not total: {e.message}")
+  }
+}
+```
+
+## Closures
+
+```binx
+fn keep(xs: List[Int], wanted: fn(Int) -> Bool) -> List[Int] {
+  var out: List[Int] = []
+  for x in xs {
+    if wanted(x) {
+      out.push(x)
+    }
+  }
+  out
+}
+
+fn discount(percent: Int) -> fn(Int) -> Int {
+  fn(price) => price - price * percent / 100
+}
+
+fn main() {
+  let min = 10
+  let big = keep([5, 20, 40], fn(x) => x > min)
+  let summer = discount(15)
+  let label = fn(n: Int) -> String {
+    if n == 0 {
+      return "none"
+    }
+    "{n} items"
+  }
+  print("{label(big.len())}, {summer(400)}")
+}
+```
+
+- `fn(x: Int) => expr`, or a block `fn(x: Int) -> Int { ... }`. Parameter types can be left out when the closure goes to a parameter, a typed `let`, a typed list or a function's result: `keep(xs, fn(x) => x > min)`. Elsewhere write them.
+- It **copies** the variables it uses when it's made. Changing them inside (`total += x`, `xs.push(x)`) is an error: return the new value instead. Later changes outside don't reach it.
+- A `return` inside needs the result type written: `fn(n: Int) -> String { ... }`.
+- A function in a field or list is called through a variable: `let test = rule.test`, then `test(5)` (not `rule.test(5)` or `checks[0](5)`, not supported yet).
+- Closures can go to other processes (`spawn worker(fn(s) => s + suffix, out)`): the copies go with them.
+
+## Types, enums, optionals and methods
+
+```binx
+type User {
+  name: String
+  age: Int
+  email: String?
+
+  fn is_adult(self) -> Bool {
+    self.age >= 18
+  }
+}
+
+enum Payment {
+  Cash
+  Card(last4: String, cents: Int)
+
+  fn describe(self) -> String {
+    match self {
+      Cash -> "cash"
+      Card(last4, cents) -> "card ending {last4}: {cents} cents"
+    }
+  }
+}
+
+fn find(users: List[User], name: String) -> User? {
+  for u in users {
+    if u.name == name {
+      return u
+    }
+  }
+  none
+}
+
+fn main() {
+  let users = [User(name: "Ana", age: 31, email: "ana@example.com"), User("Rui", 17, none)]
+  match find(users, "Rui") {
+    some(u) -> print("{u.name} is an adult: {u.is_adult()}")
+    none -> print("nobody")
+  }
+  print(users[0].email ?? "no email")
+  print(Card("4242", 1250).describe())
+  var ages: Map[String, Int] = {}
+  for u in users {
+    ages[u.name] = u.age
+  }
+  print(ages["Ana"] ?? 0)
+}
+```
+
+Methods and constants, the rules the compiler enforces:
+- A type's fields come first, then its methods. Every method takes `self` first, with no type written. Enums take methods after their cases.
+- `x.f()` reaches only a method of `x`'s type (or a built-in one). A plain `fn f(x: T)` is called `f(x)`; a method is never called `f(x)`. Don't write helper functions to call with a dot on `Int`, `String` or `Float`: call them plainly.
+- A plain method can't change `self`: return a changed copy (`var o = self`, change `o`, return `o`). `var fn add(self, x: Int) { self.items.push(x) }` changes the value it's called on; it returns nothing, and is called on its own line, on a `var`: `order.add(3)`, never on `xs[i]`.
+- `private fn` inside a type: only that type's methods call it. Use it for inner steps.
+- A method can't share a field's name: a field `timeout` and a setter go as `timeout` and `with_timeout`.
+- Field defaults: `city: String = "Montreal"`, `lines: List[Line] = []`, `note: String? = none`. Built by name, a defaulted field can be left out: `Order(cents: 1200)`; built in order, every field is given. A default is a fixed value (literals, constants, `none`, `[]`, `{}`, enum cases, types built from them, methods on literals); never a function call like `time.now()`. Each value gets its own copy of a default list. Types can have any number of fields.
+- No `var` and no `const` outside functions. A fixed value is `let MAX = 50` at the top of the file (numbers, text, lists, maps, arithmetic on them; no function calls), used as `MAX`, or `module.MAX` from another file. No variable may reuse a constant's name.
+
+## Processes and channels
+
+`spawn f(args)` starts a lightweight process (a few hundred bytes; a million is normal). Arguments are copied: processes share nothing and talk through channels. A crash stops only its own process. A process that must answer in time calls `process.set_priority(process.High)` first (keep it short: it runs before everything else); background work can use `process.Low`.
+
+```binx
+import process
+
+fn worker(id: Int, jobs: Channel[Int], results: Channel[Int]) {
+  for n in jobs {
+    results.send(n * n)
+  }
+}
+
+fn main() {
+  let jobs: Channel[Int] = channel(100)     // at most 100 waiting: a fast sender waits
+  let results: Channel[Int] = channel()
+  for w in 0..4 {
+    spawn worker(w, jobs, results)
+  }
+  for n in 1..11 {
+    jobs.send(n)
+  }
+  jobs.close()
+  var sum = 0
+  for i in 0..10 {
+    sum += results.receive() ?? 0
+  }
+  print(sum)                                // 385
+
+  let p = spawn worker(9, jobs, results)
+  match p.wait() {
+    Finished -> print("finished")
+    Crashed(message) -> print("crashed: {message}")
+    Stopped(reason) -> print("stopped: {reason}")
+  }
+}
+```
+
+- `ch.receive()` gives `T?`: `none` once the channel is closed and empty. `for x in ch` reads until then. `ch.receive_within(ms)` waits at most that long.
+- With `import process`: `p.wait()`, `p.stop()`, `process.link(p)`, `process.supervise([spawn a(), spawn b()])` restarts what crashes, `process.limit_memory("256 MB")`, `process.share_memory("2 GB")`.
+- `channel_named("mailer")` is one channel for the whole program, so a restarted service keeps its inbox.
+- `process.put("request_id", id)` gives the running process a value every process it starts afterwards gets a copy of; read it with `process.get("request_id")` (gives `String?`). Use it for request ids and traces instead of adding a parameter to every function. `process.stats()` gives the whole program's counts (processes, started, crashed, stopped, ready, waiting, workers, memory, uptime_ms): for health checks and metrics. For Prometheus and OpenTelemetry, use the `observe` package (github.com/binx-packages/observe), not your own exporter.
+- Random numbers: `math.random()` (0.0 to 1.0) and `math.random_int(lo, hi)` (both ends included). They replay under `--seed`. Never for secrets: use `crypto.random_bytes(n)` for tokens and keys.
+- Cryptography: `crypto.sha256/sha512`, `crypto.hmac_sha256/hmac_sha512` (`hmac_md5` only for CRAM-MD5), RSA signatures (`crypto.rsa_sign(pem, data)?`, `crypto.rsa_verify(pub_pem, data, sig)`, `crypto.rsa_public_key(pem)?`), `crypto.pbkdf2_sha256`, `crypto.equal(a, b)` (compare secrets with it, never `==`), and Ed25519 signatures: `crypto.ed25519_public_key(seed)`, `crypto.ed25519_sign(seed, msg)`, `crypto.ed25519_verify(public_key, msg, sig) -> Bool` (seed = 32 bytes from `crypto.random_bytes(32)`), and encryption: `crypto.aes256_gcm_seal(key, nonce, plain, aad) -> Bytes` and `crypto.aes256_gcm_open(key, nonce, sealed, aad) -> Bytes?` (`none` when anything changed; key 32 bytes, nonce 12, a new random nonce for every message, stored with it). Never write cryptography by hand.
+- SQLite is built in (`import sqlite`, nothing to install): `let db = sqlite.open("shop.db")?` (or `sqlite.pool("shop.db", 8)?` when many processes share it; `:memory:` for tests). Settings after `?`: `mode=ro|rw|rwc`, `busy_timeout`, `timeout`, `foreign_keys`, `journal_mode`, `synchronous`. Values always as `?` with a `List[String?]` (`none` is NULL): `db.query(sql, values)` rows, `db.one` the only row (NotFound / Conflict), `db.exec` rows changed, `db.insert` the new rowid, `db.run(sql)` several statements without values (schemas). Typed values: `query_with`/`exec_with`/`insert_with` with `sqlite.text(s)`, `sqlite.integer(n)`, `sqlite.real(x)`, `sqlite.blob(b)`, `sqlite.null_value()`. Read columns by name: `row.string("city")`, `row.int`, `row.float`, `row.decimal` (money: store text or cents), `row.bool`, `row.bytes`, `row.timestamp` (all optional: none is NULL). `db.transaction(fn(tx: sqlite.Conn) -> ! { ... })?` commits or rolls back (`transaction_with("immediate", ...)` for writes); `savepoint`/`rollback_to`; `db.prepare(sql)?` then `st.apply(values)?` / `st.fetch(values)?`; `db.backup_to(path)?`; `db.with_timeout(ms)`; `db.cancel()` from another process. On a pool, `acquire()` one connection for `prepare` or `begin`; `close()` gives it back. Failures come as kinds: Conflict (unique, foreign key, locked), Invalid (not null, check, bad SQL), NotFound, Forbidden (read-only), Unavailable (timeout: `e.fields["timeout"] == "yes"`). Guide: docs/sqlite.md.
+- Other programs (`import command`), never through a shell: `command.new("git").args(["log", "-1"]).run()?` gives an Output: `out.code`, `out.output()`, `out.errors()`, `out.successful()`, `out.check()?` (Failed unless 0). Any exit code is an Output; run fails only when it can't start (NotFound, Forbidden) or passes `.within(ms)` (Unavailable, and stopped). Also `.input(text)`, `.env(name, value)`, `.clean_env()`, `.dir(path)`; `.start()?` gives a Running: `write`, `close_input`, `running`, `wait()?` (once), `stop`. To run a shell line on purpose: `command.new("sh").args(["-c", line])`. Not in a sandboxed program; packages need the `"programs"` permission.
+- `tls.connect_alpn(host, port, ["h2"], ca_file_or_empty)`, `tls.listen_alpn(port, cert, key, ["h2"])`, `c.alpn()`: ALPN for HTTP/2 and gRPC. Server preference wins.
+- mTLS / client settings: `tls.connect_using(host, port, tls.Client(ca_file, cert, key, protocols), ms)` (`""`/`[]` = defaults; `ms` covers connect + handshake); `tls.listen_clients(port, cert, key, client_ca)` requires client certificates; `tls.listen_using(port, cert, key, client_ca, protocols)` does certificates and ALPN at once (`""`/`[]` to skip either); `c.peer_subject()` is who the other side's certificate names (after the first read or write). macOS trusts the Keychain's roots; `SSL_CERT_FILE`/`SSL_CERT_DIR` override.
+- `http.bytes(data: Bytes, content_type)` for binary responses; `req.body_bytes()` for binary uploads.
+- HTTP client (docs/http-client.md): `http.get(url)`, or settings then a verb: `http.with_token(t).timeout(5_000).get(url)`; nothing is sent before the verb; `http.request()` is an empty one, for building in steps. `let api = http.base_url(u).with_token(t).timeout(5_000)`; `api.get("/x")?`, `api.post("/x", value)?` (JSON), `api.with_form(map).send("POST", "/x")?`, `with_body(text, type)`, `with_bytes`, `with_query(map)`, `with_headers(map)`, `accept_json()`, `retry(times, ms)`, `connect_timeout`, `max_size`, `without_redirecting()`, `with_cert(cert, key)` (mTLS), `with_ca`. A 4xx/5xx is a Response, not a failure: check `r.code`, or `r.or_fail()?` (404 NotFound, 401, 403, 409, 400/422 Invalid, 5xx Unavailable). `r.header_of(name)`, `r.successful()`. Several at once: `http.pool([api.call("GET", "/a"), ...]) -> List[Response!]`. Tests: `http.fake({"host/path/*": http.json(v)})`, `http.assert_sent(fn(s: http.Sent) => ...)`, `http.stop_faking()`; unmatched requests fail.
+- `import gzip`: `gzip.compress(bytes) -> Bytes`, `gzip.compress_level(bytes, 0..9)`, `gzip.decompress(bytes) -> Bytes!` (Invalid if not gzip or damaged). `.gz` files need no module: `fs.read` decompresses them.
+- `os.hostname()`, `os.pid()`, `os.system()`, `os.arch()`, `os.executable()`, `os.binx_version()`, `os.usage()` (CPU ns, memory, open files, start time; -1 when a sandbox hides one). Compiled programs only, not the playground.
+
+## A web server
+
+```binx
+import http
+
+type Hello {
+  message: String
+  version: Int
+}
+
+fn show(req: http.Request) -> http.Response! {
+  let id = req.path.replace("/orders/", "").to_int() ?? 0
+  if id <= 0 {
+    return NotFound("order not found")
+  }
+  http.json(Hello(message: "order {id}", version: 1))
+}
+
+fn route(req: http.Request) -> http.Response {
+  match req.path {
+    "/" -> http.json(Hello(message: "Hello from BinX", version: 1))
+    "/health" -> http.text("ok")
+    _ -> http.answer(show(req))          // a failure becomes its status
+  }
+}
+
+fn main() {
+  http.serve(8080, route)
+}
+```
+
+Each request runs in its own process, so one slow or crashing request never blocks the others.
+
+**Metrics, traces and logs** come from the `observe` package (`binx add github.com/binx-packages/observe`), not the standard library. When a service must be visible in Grafana, Jaeger or Datadog:
+
+```
+import http
+import observe
+
+fn main() {
+  observe.serve_metrics(9464)           // Prometheus scrapes :9464/metrics
+  observe.from_env()                    // traces, metrics, logs to OTEL_EXPORTER_OTLP_ENDPOINT
+  http.serve(8080, observe.wrap(route)) // a span and request metrics for every request
+}
+```
+
+- Your own metrics: `observe.count_with("orders_total", ["city", "montreal"], 1)`, `observe.set("queue_depth", 4.0)`, `observe.record("payment_seconds", 0.042)` (seconds, as Prometheus expects).
+- A span: `let s = observe.span("charge card").attr("city", "montreal")`, then `s.end()` (or `s.fail_with(e)` for a failure). It's the current span until it ends, in every process started meanwhile.
+- Logs: `observe.info("order shipped")`, `observe.warn(...)`, `observe.log_with("error", "card declined", [observe.text("city", "montreal")])`, `observe.log_failure(e)`. Inside a span, a record carries its trace. There's no `observe.error`: `error` is built in.
+- Before the program ends, `observe.flush()`, or the last seconds are lost.
+- The package's README lists every function and environment variable.
+
+## Dates and times
+
+`import time`. A `time.Time` is a moment seen from UTC (the default), a fixed offset, or a zone: `time.zone("America/Montreal")?` loads one (keep it), `t.in_zone(z)` converts, and the date, time of day and helpers follow the zone. JSON writes it as ISO text with its offset.
+
+```binx
+import time
+
+fn main() {
+  let starts = time.date_time(2026, 12, 17, 9, 30, 0)
+  let ends = starts.add_hours(2).add_minutes(15)
+  print(ends.format("D MMMM [at] HH:mm"))           // 17 December at 11:45
+  print(starts.between(ends).text())          // 2h15m0s
+  let t = time.parse("2026-12-17T09:30:00-05:00") catch e {
+    print(e.message)
+    return
+  }
+  print(t.iso())                                    // 2026-12-17T09:30:00-05:00
+  print(t.utc().iso())                              // 2026-12-17T14:30:00Z
+}
+```
+
+Layout tokens are `YYYY MM DD HH mm ss` (Moment/Day.js style, not Go's `2006-01-02` or PHP's `Y-m-d`); words go in `[brackets]`. Use `time.now_ms()` only to measure how long something takes.
+
+## Tests
+
+```binx
+fn with_taxes(cents: Int) -> Int {
+  cents + cents * 14975 / 100000      // Quebec: GST 5% + QST 9.975%
+}
+
+fn test_taxes_are_added() {
+  assert_eq(with_taxes(1000), 1149)
+}
+
+fn test_taxes_never_lower_a_bill() {
+  let bill = with_taxes(10000)
+  assert(bill >= 10000, "a bill of 10000 came to {bill}")
+}
+```
+
+Put tests in `name_test.bx`, usually importing the module they test. `binx test` finds and runs them.
+
+A test that calls functions that can fail is written `-> !`: the first failure fails the test with its message, so there's no `match` around each call (`fn test_saves_an_order() -> ! { db.exec(...) }`). Don't use it to test that something fails: catch that failure and check its kind (`find(42) catch NotFound { ... }`).
+
+## Projects and settings
+
+- To start a project from nothing, `binx new web|cli|lib|none <name>` (always give the kind: without one it asks, and you have no terminal to answer) (files, passing tests, a README); in an existing folder, `binx init` creates `binx.json`; `binx add github.com/owner/pkg` adds a package. `binx deps` shows the packages as a tree, `binx why <name>` why one is there, and `binx outdated` which have newer versions. `binx audit` checks the packages for known security problems (run it after adding one, and before a deploy). A project's own commands live in `binx.json` under `"tasks"` (`binx task` lists them, `binx task deploy` runs one): use them rather than guessing how the project is built or deployed, and add one when you set up a repeatable command (`binx update` takes the same-major ones; a new major version is the user's decision). To build a Linux server's program on a Mac, `binx build --target linux-x86_64 app.bx -o app` (or `linux-arm64`); its first use downloads a kit after asking, and you have no terminal to answer, so run `binx toolchain add linux-x86_64` first (that's a download the user should agree to). `"binx": ">= 0.2"` in it is the oldest binx the project builds with: when a project starts using something new in binx, raise it, and if a build says "this needs binx X or newer", the fix is `binx self-update`, not a code change.
+- When the compiler itself seems wrong (a crash, a wrong result from a correct program), suggest `binx report`: it opens a GitHub issue with the binx version, system and project filled in. `binx report --info ./app` says how a built program was built (compiler commit, flags, profile), from a note every build carries.
+- `binx.json` holds project settings too, for example `"processes": {"memory": {"each": "256 MB", "together": "2 GB"}, "channels": "sized"}`. Every build lists the settings it applied under `settings:`.
+- **Before adding a package, and after updating one, run `binx check --permissions main.bx`**: it lists what each package reaches (network, files, environment) through which import. If the project has a `"permissions"` list in binx.json, a package reaching beyond it is a build error at its import line: tell the user what it wants to reach and why before adding it to the list, never add it silently. `binx sbom -o sbom.json` writes the bill of materials (CycloneDX) when someone asks what's inside a program.
+- **Protocol Buffers:** to talk protobuf (gRPC, Google APIs, another team's `.proto` files), run `binx protoc path/file.proto -I proto -o src` and `binx add github.com/binx-packages/protobuf`; never write the wire format by hand, and never edit the generated `*_pb.bx` files (change the `.proto` and run it again). A message `Order` becomes `type Order` with `order.encode()` and `file_pb.decode_order(bytes)?`; build it by name with only the fields needed (`file_pb.Order(city: "Laval")`). Enum cases start with the enum's name (`OrderStatusPaid`) and a `...Unlisted(number)` case keeps numbers from newer programs; a oneof is an enum field (`OrderPaymentCard(value)`); proto2 defaults are read with `get_field()`. A `service Orders` gives a typed client, `orders_pb.orders_client(grpc.connect("host:port")?)` with one `snake_case` method per rpc (unary returns the answer; streams have `send`, `receive` until `none`, `close_send`, `close_and_receive`), and a typed server: `orders_pb.add_orders(grpc.server(), orders_pb.OrdersServer(get: get, ...)).serve(50051)`, where unary handlers are `fn(grpc.Context, Req) -> Ans!` and fail with `NotFound(...)` etc. for gRPC statuses (`binx add github.com/binx-packages/grpc`). Pass `[file_pb.file_descriptor()]` to the server's `reflection(...)` for grpcurl. [Protocol Buffers](https://binx-lang.org/docs/protobuf).
+- **Offline builds:** on a computer or CI job without the network, or to prove a build uses only what's committed, add `--offline` (or `BINX_OFFLINE=1`; `"offline": true` in binx.json makes the project always offline). A build then fails with "is neither in vendor/ nor in the shared store" or "binx.lock has no version that fits" instead of downloading: the fix is `binx vendor` (then commit `vendor/`) or `binx update`, run where there's a network, never editing binx.lock by hand. Builds are reproducible byte for byte.
+- **Signed packages:** `binx verify` shows who signed each package. If a build says a package "is signed by ..., but binx.lock says its earlier versions were signed by ...", or "isn't signed, but ...", stop and tell the user: someone else may have published that version. Never edit binx.lock or add a key to `"signers"` to make it pass; only the user decides that, after checking with the package's author. When releasing a package, `binx sign 1.2.0` then `git push origin v1.2.0` (the user's key and their decision to publish).
+- **Code with several processes talking to each other gets a race test:** run `binx test --seeds 200` (more in CI). A failure names its seed; replay it with `binx test --seed N` while fixing, and keep running `--seeds` after. A read-then-write through messages (read a value, then send back value + 1) is the usual race: make it one message that does the change.
+- **A service gets a sandbox:** add `"sandbox"` to `binx.json` with only what it needs, like `{"network": true, "read": ["config"], "write": ["data"]}`. The system then refuses everything else, even to an exploited bug. The build says when code needs more; prefer a narrower folder over a wider one. Details: `references/sandbox.md`.
+- **Code that talks over the network gets a fault test:** `binx test --seeds 200 --faults all` runs it on a simulated network that delays, splits reads, drops and refuses connections, by the seed. The usual bugs it finds: assuming one `net.read` is one whole message (keep reading until the message is complete), no time limit on a wait (use `read_within`/`connect_within`), and taking a successful write for a delivery. Never loosen a test to make it pass under faults: fix the code. Details: `references/network-faults.md`.
+- **The C runtime can be checked too:** `binx test --sanitize address` (then `thread`, then `undefined`) builds BinX's C runtime with the C compiler's sanitizers. Worth running in CI on Linux for code with many processes and channels, or packages with native code. A sanitizer report is a bug in BinX or in native code, not in BinX code: report it with `binx report`.
+- **Several services together get a node test:** in a seeded test, `sim.node("api", fn() { serve(8080) })` starts a node reached by its name (`net.connect("api", 8080)`); `node.wait_for(port)` before connecting (nodes boot asynchronously); `node.crash()`, `node.restart()`, `sim.partition(a, b)`, `sim.partition_one_way(from, to)`, `sim.heal_all()`, `node.skew(ms)`; `sim.test()` is the test itself, reached from a node as `"test"`. Run `binx test --seeds 300 --faults crash,partition,skew` to have the seed do it. The usual bug: a retry that repeats work whose answer was lost: fix with an idempotency key, never by retrying less. Nodes talk only over the network: don't hand them shared channels except to observe.
+- For a service that must stay up (payments, control, telecom), read `references/critical-systems.md`: limit each process's memory, give every channel a size (`"channels": "sized"`), put a time limit on every wait, give the urgent process `process.High`, supervise the rest, and run `binx check --failures --strict` in CI.
+- Every setting BinX has (binx.json keys, flags, `@` settings, run-time limits, environment variables) is listed in `references/settings.md`. Never invent one: an unknown key stops the build.
+- For speed settings (profiles, `@unchecked`, `@checked`, `--no-preempt`, `+%`, memory limits), use the `binx-tuning` skill. Coming from PHP or Laravel: the `binx-from-php` skill.
+
+## Reference
+
+The complete documentation is in `references/`, one file per topic:
+
+| File | What's in it |
+|---|---|
+| `references/language.md` | The whole language, with every rule |
+| `references/spec.md`, `references/spec-grammar.md`, `references/spec-semantics.md` | The exact definition: the grammar in EBNF, evaluation order, overflow, what's guaranteed and what's unspecified. Read it when the guide doesn't settle a question |
+| `references/stdlib.md` | Every standard module and function |
+| `references/concurrency.md` | Processes, channels, supervisors, limits |
+| `references/errors.md` | Every compiler error, with the code that causes it |
+| `references/cli.md` | Every `binx` command and flag |
+| `references/testing.md` | `binx test` |
+| `references/deploying.md` | Shipping a program: what the server needs, and building on a Mac for Linux (`--target`) |
+| `references/speed.md` | `binx bench`, `binx profile`, and when the speed settings are worth it |
+| `references/packages.md` | `binx.json` and packages |
+| `references/settings.md` | Every setting: binx.json, flags, `@` settings, environment variables |
+| `references/from-php.md` | PHP side by side with BinX |
+| `references/security.md` | What BinX checks, and what the unchecked modes give up |
+| `references/critical-systems.md` | Services that must stay up: real-time, priorities, permissions, SBOM, reproducible builds, compatibility |
+| `references/memory.md` | How memory works without a garbage collector, and what it costs |
+| `references/sandbox.md` | Limiting what a program may do through the operating system (`"sandbox"` in binx.json) |
+| `references/network-faults.md` | Testing network code under delays, split reads, dropped and refused connections (`--faults`) |
+
+Read the relevant file before using a feature you're not sure of.

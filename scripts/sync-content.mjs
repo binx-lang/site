@@ -26,6 +26,10 @@ for (const f of ["README.md", "CHANGELOG.md", "IDEAS.md", "SECURITY.md", "CONTRI
   cpSync(path.join(binx, f), path.join(out, f));
 }
 
+// The AI skill, which /llms.txt is built from.
+mkdirSync(path.join(out, "skill"), { recursive: true });
+cpSync(path.join(binx, "skills", "binx", "SKILL.md"), path.join(out, "skill", "binx.md"));
+
 // The example programs and their expected output (playground, Science page).
 const keep = (p) => statSync(p).isDirectory() || /\.(bx|out)$/.test(p);
 cpSync(path.join(binx, "examples"), path.join(out, "examples"), { recursive: true, filter: keep });
