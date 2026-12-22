@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { usePalette } from "@/components/command-palette";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { HEADER_SECTIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -55,16 +55,17 @@ export function SiteHeader() {
             onClick={palette.open}
             aria-label="Search"
             aria-keyshortcuts="/ Meta+K Control+K"
-            className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors sm:w-56"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors sm:w-56 md:w-auto lg:w-56"
           >
             <Search className="size-4" />
-            <span className="hidden sm:inline">Search…</span>
-            <span className="ms-auto hidden items-center gap-1 sm:flex" aria-hidden="true">
+            {/* Icon only from md to lg, where the nav and the theme switcher need the room. */}
+            <span className="hidden sm:inline md:hidden lg:inline">Search…</span>
+            <span className="ms-auto hidden items-center gap-1 sm:flex md:hidden lg:flex" aria-hidden="true">
               <kbd className="rounded border px-1.5 font-mono text-[10px]">/</kbd>
               <kbd className="rounded border px-1.5 font-mono text-[10px]">⌘K</kbd>
             </span>
           </button>
-          <ThemeToggle />
+          <ThemeSwitcher className="hidden md:flex" />
           <MobileMenu />
         </div>
       </div>

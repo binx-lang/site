@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { usePalette } from "@/components/command-palette";
 import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { HEADER_SECTIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -91,12 +91,12 @@ export function MobileMenu() {
                 toSearch.current = true;
                 setOpen(false);
               }}
-              className="text-muted-foreground hover:text-foreground flex h-11 flex-1 items-center gap-2 rounded-lg border px-3 text-base transition-colors"
+              className="text-muted-foreground hover:text-foreground flex h-11 items-center gap-2 rounded-lg border px-3 text-base transition-colors"
             >
               <Search className="size-4" />
               Search
             </button>
-            <ThemeToggle />
+            <ThemeSwitcher className="w-full [&>button]:h-9" />
           </div>
         </Dialog.Content>
       </Dialog.Portal>
