@@ -17,7 +17,18 @@ export function SiteHeader() {
   return (
     <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center gap-6 px-4 sm:px-6">
-        <Link href="/" aria-label="BinX home" className="flex items-center">
+        <Link
+          href="/"
+          aria-label="BinX home"
+          className="flex items-center"
+          onClick={(e) => {
+            // Already home: glide back to the top instead of doing nothing.
+            if (pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+          }}
+        >
           <Logo className="text-lg" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
