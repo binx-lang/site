@@ -130,6 +130,9 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
       `L ${L + r} ${B}`,
       `A ${r} ${r} 0 0 1 ${L} ${B - r}`,
       `L ${L} ${T + r}`,
+      // Past the corner it came in by, so it fades out while still moving instead of stopping there.
+      `A ${r} ${r} 0 0 1 ${L + r} ${T}`,
+      `L ${Math.min(L + r + 220, R - r)} ${T}`,
     ].join(" ");
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
@@ -151,15 +154,15 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     });
     document.body.appendChild(svg);
     const total = paths[0].getTotalLength();
-    const end = total + parts[0][1];
-    const timing = { duration: 720, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)", fill: "forwards" as const };
+    const end = total;
+    const timing = { duration: 420, easing: "cubic-bezier(0.35, 0, 0.6, 1)", fill: "forwards" as const };
     paths.forEach((path, i) => {
       const seg = parts[i][1];
       path.style.strokeDasharray = `${seg} ${end + seg}`;
       path.animate(
         [
           { strokeDashoffset: seg, opacity: 1 },
-          { opacity: 1, offset: 0.85 },
+          { opacity: 1, offset: 0.72 },
           { strokeDashoffset: seg - end, opacity: 0 },
         ],
         timing,
@@ -169,7 +172,7 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
       [{ filter: "none" }, { filter: "saturate(1.6) brightness(1.2)", boxShadow: "0 0 16px 3px oklch(0.72 0.15 200 / 0.6)" }, { filter: "none" }],
       { duration: 160, easing: "ease-out" },
     );
-    window.setTimeout(() => svg.remove(), 760);
+    window.setTimeout(() => svg.remove(), 460);
   }, []);
   const [status, setStatus] = useState<string | null>(null);
   const [diags, setDiags] = useState<BxDiag[]>([]);
