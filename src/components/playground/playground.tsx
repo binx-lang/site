@@ -117,25 +117,30 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     }
     from.animate(
       [{ boxShadow: "0 0 0 0 transparent", filter: "none" }, { boxShadow: "0 0 18px 4px oklch(0.72 0.15 200 / 0.7)", filter: "saturate(1.6) brightness(1.15)" }, { boxShadow: "0 0 0 0 transparent", filter: "none" }],
-      { duration: 260, easing: "ease-out" },
+      { duration: 180, easing: "ease-out" },
     );
     const a = from.getBoundingClientRect();
     const b = to.getBoundingClientRect();
-    const spark = document.createElement("span");
-    spark.className = "pg-run-spark";
-    spark.setAttribute("aria-hidden", "true");
-    document.body.appendChild(spark);
+    // A ribbon of colour pours out of the button and into the corner: it grows from Run, then its tail follows.
     const x0 = a.left + a.width / 2;
     const y0 = a.top + a.height / 2;
-    const x1 = b.left + 10;
-    const y1 = b.top + 10;
+    const x1 = b.left + 8;
+    const y1 = b.top + 8;
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    const angle = Math.atan2(y1 - y0, x1 - x0);
+    const spark = document.createElement("span");
+    spark.className = "pg-run-ribbon";
+    spark.setAttribute("aria-hidden", "true");
+    spark.style.width = `${length}px`;
+    spark.style.transform = `translate(${x0}px, ${y0}px) rotate(${angle}rad)`;
+    document.body.appendChild(spark);
     const flight = spark.animate(
       [
-        { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(0.6)`, opacity: 0 },
-        { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(1.2)`, opacity: 1, offset: 0.15 },
-        { transform: `translate(${x1}px, ${y1}px) translate(-50%, -50%) scale(0.7)`, opacity: 1 },
+        { clipPath: "inset(0 100% 0 0 round 999px)", opacity: 1 },
+        { clipPath: "inset(0 0 0 0 round 999px)", opacity: 1, offset: 0.55 },
+        { clipPath: "inset(0 0 0 100% round 999px)", opacity: 0.9 },
       ],
-      { duration: 240, easing: "cubic-bezier(0.55, 0, 0.25, 1)" },
+      { duration: 170, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
     );
     flight.onfinish = () => {
       spark.remove();
