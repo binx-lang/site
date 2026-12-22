@@ -887,8 +887,10 @@
 .home-bar-track span {
   transform-origin: left center;
 }
-.home[data-motion] [data-reveal][data-shown] .home-bar-track span,
-.home[data-motion] .home-details[open] .home-bar-track span {
+.home[data-motion] .home-bars:not([data-in]) .home-bar-track span {
+  transform: scaleX(0);
+}
+.home[data-motion] .home-bars[data-in] .home-bar-track span {
   animation: home-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(0.15s + var(--bar-i, 0) * 0.08s);
 }

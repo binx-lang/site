@@ -30,7 +30,24 @@ export function HomeMotion() {
       { rootMargin: "0px 0px -12% 0px" },
     );
     for (const b of blocks) if (!("shown" in b.dataset)) seen.observe(b);
-    return () => seen.disconnect();
+
+    // Each list of bars grows in on its own as it scrolls into view, including those in the
+    // folded "every benchmark" list, so opening it doesn't play them all at once off screen.
+    const bars = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          (e.target as HTMLElement).dataset.in = "";
+          bars.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -15% 0px" },
+    );
+    for (const list of main.querySelectorAll<HTMLElement>(".home-bars")) bars.observe(list);
+    return () => {
+      seen.disconnect();
+      bars.disconnect();
+    };
   }, []);
   return null;
 }
