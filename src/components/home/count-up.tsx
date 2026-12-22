@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * The page is served with the final text (search engines and no-JavaScript readers see it);
  * with reduced motion it never moves.
  */
-export function CountUp({ text, ms = 650 }: { text: string; ms?: number }) {
+export function CountUp({ text, ms = 650, stopwatch = false }: { text: string; ms?: number; stopwatch?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -17,7 +17,8 @@ export function CountUp({ text, ms = 650 }: { text: string; ms?: number }) {
 
     const [, before, digits, after] = m;
     const target = Number(digits.replaceAll(",", ""));
-    const decimals = digits.includes(".") ? digits.split(".")[1].length : 0;
+    // A stopwatch shows at least hundredths while it runs, at an even pace.
+    const decimals = Math.max(digits.includes(".") ? digits.split(".")[1].length : 0, stopwatch ? 2 : 0);
     const commas = digits.includes(",");
     const show = (v: number) => {
       const n = commas ? v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : v.toFixed(decimals);
@@ -29,7 +30,7 @@ export function CountUp({ text, ms = 650 }: { text: string; ms?: number }) {
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / ms);
-        const eased = 1 - Math.pow(1 - t, 3);
+        const eased = stopwatch ? t : 1 - Math.pow(1 - t, 3);
         show(t < 1 ? (decimals ? target * eased : Math.round(target * eased)) : target);
         if (t < 1) frame = requestAnimationFrame(tick);
         else el.textContent = text;
@@ -38,6 +39,29 @@ export function CountUp({ text, ms = 650 }: { text: string; ms?: number }) {
     };
 
     show(0);
+
+    // A stopwatch starts with its bar: when the list of bars gets data-in (see motion.tsx), after the same delay.
+    const list = el.closest<HTMLElement>(".home-bars");
+    if (stopwatch && list) {
+      let timer = 0;
+      const go = () => {
+        timer = window.setTimeout(run, 150);
+      };
+      if ("in" in list.dataset) go();
+      const watch = new MutationObserver(() => {
+        if (!("in" in list.dataset)) return;
+        watch.disconnect();
+        go();
+      });
+      watch.observe(list, { attributes: true, attributeFilter: ["data-in"] });
+      return () => {
+        watch.disconnect();
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        el.textContent = text;
+      };
+    }
+
     const seen = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -52,7 +76,7 @@ export function CountUp({ text, ms = 650 }: { text: string; ms?: number }) {
       cancelAnimationFrame(frame);
       el.textContent = text;
     };
-  }, [text, ms]);
+  }, [text, ms, stopwatch]);
 
   return (
     <span ref={ref} style={{ fontVariantNumeric: "tabular-nums" }}>

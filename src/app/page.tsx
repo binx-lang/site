@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { Compare, type Sample } from "@/components/home/compare";
 import { StoryRest, StoryTeaser } from "@/components/home/creator-story";
-import { CountUp } from "@/components/home/count-up";
 import { Banner, Bars, stop } from "@/components/home/kit";
 import { OTHER_LANGUAGES } from "@/components/home/languages";
 import { HomeMotion } from "@/components/home/motion";
@@ -617,9 +616,7 @@ export default async function Home() {
               return (
                 <article key={n.figure} className="home-number" data-reveal="">
                   <h3>
-                    <span className="home-figure">
-                      <CountUp text={n.figure} ms={800} />
-                    </span>
+                    <span className="home-figure">{n.figure}</span>
                     <span className="home-figure-label">{n.what}</span>
                   </h3>
                   <Bars rows={n.bars.map((b) => [b.name, b.value, b.note])} max={max} format={n.format} />

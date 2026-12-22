@@ -894,6 +894,12 @@
   animation: home-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(0.15s + var(--bar-i, 0) * 0.08s);
 }
+/* A time grows at an even pace for as long as the time itself, all bars starting together, like a race. */
+.home[data-motion] .home-bars[data-in] [data-timed] .home-bar-track span {
+  animation-duration: var(--bar-dur);
+  animation-timing-function: linear;
+  animation-delay: 0.15s;
+}
 .home-bars .is-binx .home-bar-track span {
   background: var(--brand);
 }

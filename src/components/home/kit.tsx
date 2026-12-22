@@ -113,11 +113,13 @@ export function Bars({
 }) {
   const min = Math.min(...rows.map((r) => r[1]));
   const width = (v: number) => (log ? (Math.log10((v / min) * 10) / Math.log10((max / min) * 10)) * 100 : (v / max) * 100);
+  // Times in seconds run like a stopwatch: each bar takes as long as its own time.
+  const timed = format(1).endsWith(" s");
   return (
     <ul className={small ? "home-bars home-bars-small" : "home-bars"}>
       {rows.map(([name, value, note], i) => (
         // Two rows can share a name (BinX's default and tuned builds).
-        <li key={`${i}-${name}`} className={name.startsWith("BinX") ? "is-binx" : undefined} style={{ "--bar-i": i } as React.CSSProperties}>
+        <li key={`${i}-${name}`} className={name.startsWith("BinX") ? "is-binx" : undefined} style={{ "--bar-i": i, ...(timed ? { "--bar-dur": `${value}s` } : {}) } as React.CSSProperties} data-timed={timed ? "" : undefined}>
           <span className="home-bar-name">
             {name}
             {/* On a phone the note goes under the name. Non-breaking hyphens keep --unchecked whole. */}
@@ -127,7 +129,7 @@ export function Bars({
             <span style={{ width: `${Math.max(2, width(value))}%` }} />
           </span>
           <span className="home-bar-value">
-            <CountUp text={format(value)} />
+            <CountUp text={format(value)} stopwatch={timed} ms={timed ? value * 1000 : undefined} />
           </span>
           <span className="home-bar-note">{note.replaceAll("-", "\u2011")}</span>
         </li>
