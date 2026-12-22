@@ -107,7 +107,7 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
   const [runs, setRuns] = useState(0);
   const outBox = useRef<HTMLElement>(null);
 
-  // Run's colours light up the button, fly to the output's top-left corner, then sweep around it.
+  // One ray of colour leaves Run, flies into the output's top-left corner and circles the box, as a single stroke.
   const launch = useCallback(() => {
     const from = document.getElementById("pg-run");
     const to = outBox.current;
@@ -115,38 +115,61 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
       setRuns((n) => n + 1);
       return;
     }
-    from.animate(
-      [{ boxShadow: "0 0 0 0 transparent", filter: "none" }, { boxShadow: "0 0 18px 4px oklch(0.72 0.15 200 / 0.7)", filter: "saturate(1.6) brightness(1.15)" }, { boxShadow: "0 0 0 0 transparent", filter: "none" }],
-      { duration: 180, easing: "ease-out" },
-    );
     const a = from.getBoundingClientRect();
     const b = to.getBoundingClientRect();
-    // A ribbon of colour pours out of the button and into the corner: it grows from Run, then its tail follows.
-    const x0 = a.left + a.width / 2;
-    const y0 = a.top + a.height / 2;
-    const x1 = b.left + 8;
-    const y1 = b.top + 8;
-    const length = Math.hypot(x1 - x0, y1 - y0);
-    const angle = Math.atan2(y1 - y0, x1 - x0);
-    const spark = document.createElement("span");
-    spark.className = "pg-run-ribbon";
-    spark.setAttribute("aria-hidden", "true");
-    spark.style.width = `${length}px`;
-    spark.style.transform = `translate(${x0}px, ${y0}px) rotate(${angle}rad)`;
-    document.body.appendChild(spark);
-    const flight = spark.animate(
-      [
-        { clipPath: "inset(0 100% 0 0 round 999px)", opacity: 1 },
-        { clipPath: "inset(0 0 0 0 round 999px)", opacity: 1, offset: 0.55 },
-        { clipPath: "inset(0 0 0 100% round 999px)", opacity: 0.9 },
-      ],
-      { duration: 170, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
+    const r = 16;
+    const [L, T, R, B] = [b.left + 1, b.top + 1, b.right - 1, b.bottom - 1];
+    const d = [
+      `M ${a.left + a.width / 2} ${a.top + a.height / 2}`,
+      `L ${L} ${T + r}`,
+      `A ${r} ${r} 0 0 1 ${L + r} ${T}`,
+      `L ${R - r} ${T}`,
+      `A ${r} ${r} 0 0 1 ${R} ${T + r}`,
+      `L ${R} ${B - r}`,
+      `A ${r} ${r} 0 0 1 ${R - r} ${B}`,
+      `L ${L + r} ${B}`,
+      `A ${r} ${r} 0 0 1 ${L} ${B - r}`,
+      `L ${L} ${T + r}`,
+    ].join(" ");
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "pg-run-ray");
+    svg.setAttribute("aria-hidden", "true");
+    // A tail of colours, longest first: every stroke shares the same head, so together they are one ray.
+    const parts: [string, number][] = [
+      ["var(--brand)", 170],
+      ["oklch(0.72 0.15 200)", 120],
+      ["oklch(0.68 0.2 320)", 75],
+      ["oklch(0.8 0.15 75)", 30],
+    ];
+    const paths = parts.map(([colour]) => {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("stroke", colour);
+      svg.appendChild(path);
+      return path;
+    });
+    document.body.appendChild(svg);
+    const total = paths[0].getTotalLength();
+    const end = total + parts[0][1];
+    const timing = { duration: 720, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)", fill: "forwards" as const };
+    paths.forEach((path, i) => {
+      const seg = parts[i][1];
+      path.style.strokeDasharray = `${seg} ${end + seg}`;
+      path.animate(
+        [
+          { strokeDashoffset: seg, opacity: 1 },
+          { opacity: 1, offset: 0.85 },
+          { strokeDashoffset: seg - end, opacity: 0 },
+        ],
+        timing,
+      );
+    });
+    from.animate(
+      [{ filter: "none" }, { filter: "saturate(1.6) brightness(1.2)", boxShadow: "0 0 16px 3px oklch(0.72 0.15 200 / 0.6)" }, { filter: "none" }],
+      { duration: 160, easing: "ease-out" },
     );
-    flight.onfinish = () => spark.remove();
-    // The sweep starts at the corner the instant the ribbon's head lands there, so the two read as one stroke.
-    const corner = (Math.atan2(-b.width / 2, b.height / 2) * 180) / Math.PI + 360;
-    to.style.setProperty("--pg-from", `${corner}deg`);
-    window.setTimeout(() => setRuns((n) => n + 1), 85);
+    window.setTimeout(() => svg.remove(), 760);
   }, []);
   const [status, setStatus] = useState<string | null>(null);
   const [diags, setDiags] = useState<BxDiag[]>([]);
