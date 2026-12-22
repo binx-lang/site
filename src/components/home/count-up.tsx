@@ -40,18 +40,25 @@ export function CountUp({ text, ms = 650, stopwatch = false }: { text: string; m
 
     show(0);
 
-    // A stopwatch starts with its bar: when the list of bars gets data-in (see motion.tsx), after the same delay.
+    // Inside a list of bars, a number starts with its bars: when the list gets data-in (see motion.tsx),
+    // after the same delay. Taking data-in away and back (the replay button) runs it again.
     const list = el.closest<HTMLElement>(".home-bars");
-    if (stopwatch && list) {
+    if (list) {
       let timer = 0;
       const go = () => {
-        timer = window.setTimeout(run, 150);
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        show(0);
+        timer = window.setTimeout(run, stopwatch ? 150 : 150 + Number(list.dataset.delay ?? 0));
       };
       if ("in" in list.dataset) go();
       const watch = new MutationObserver(() => {
-        if (!("in" in list.dataset)) return;
-        watch.disconnect();
-        go();
+        if ("in" in list.dataset) go();
+        else {
+          clearTimeout(timer);
+          cancelAnimationFrame(frame);
+          show(0);
+        }
       });
       watch.observe(list, { attributes: true, attributeFilter: ["data-in"] });
       return () => {

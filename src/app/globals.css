@@ -2231,3 +2231,44 @@ a.home-card:hover {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* The replay button over a list of bars: appears on hover, only where motion plays. */
+.home-bars-wrap {
+  position: relative;
+}
+.home-replay {
+  display: none;
+}
+.home[data-motion] .home-replay {
+  position: absolute;
+  top: -2.25rem;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease,
+    transform 0.3s ease;
+}
+.home[data-motion] .home-bars-wrap:hover .home-replay,
+.home[data-motion] .home-replay:focus-visible {
+  opacity: 1;
+}
+.home[data-motion] .home-replay:hover {
+  color: var(--foreground);
+  transform: rotate(-45deg);
+}
+/* Phones have no hover: the button stays faintly visible. */
+@media (hover: none) {
+  .home[data-motion] .home-replay {
+    opacity: 0.6;
+  }
+}
