@@ -2092,21 +2092,37 @@ a.home-card:hover {
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   opacity: 0;
-  animation: pg-run-sweep 0.45s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+  animation: pg-run-sweep 0.4s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
 }
+/* Starts with the band's head at the top-left corner, where the spark from Run lands. */
 @keyframes pg-run-sweep {
   0% {
-    --pg-sweep: 0deg;
-    opacity: 0;
+    --pg-sweep: 75deg;
+    opacity: 0.6;
   }
-  12%,
+  8%,
   70% {
     opacity: 1;
   }
   100% {
-    --pg-sweep: 360deg;
+    --pg-sweep: 435deg;
     opacity: 0;
   }
+}
+/* The spark that flies from Run to the output box. */
+.pg-run-spark {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: conic-gradient(var(--brand), oklch(0.72 0.15 200), oklch(0.68 0.2 320), oklch(0.8 0.15 75), var(--brand));
+  box-shadow:
+    0 0 12px 3px oklch(0.72 0.15 200 / 0.8),
+    0 0 26px 8px oklch(0.68 0.2 320 / 0.45);
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-run-glow {
