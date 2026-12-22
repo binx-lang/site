@@ -2255,15 +2255,23 @@ a.home-card:hover {
   opacity: 0;
   transition:
     opacity 0.2s ease,
-    color 0.2s ease,
-    transform 0.3s ease;
+    color 0.2s ease;
 }
+/* Anywhere over the benchmark: its title, text, unit line or bars. */
+.home[data-motion] .home-number:hover .home-replay,
+.home[data-motion] .home-tables > div:hover .home-replay,
 .home[data-motion] .home-bars-wrap:hover .home-replay,
 .home[data-motion] .home-replay:focus-visible {
   opacity: 1;
 }
 .home[data-motion] .home-replay:hover {
   color: var(--foreground);
+}
+/* Only the arrow turns, not the button. */
+.home-replay svg {
+  transition: transform 0.35s ease;
+}
+.home[data-motion] .home-replay:hover svg {
   transform: rotate(-45deg);
 }
 /* Phones have no hover: the button stays faintly visible. */

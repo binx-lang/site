@@ -86,7 +86,9 @@ export function CountUp({ text, ms = 650, stopwatch = false }: { text: string; m
   }, [text, ms, stopwatch]);
 
   return (
-    <span ref={ref} style={{ fontVariantNumeric: "tabular-nums" }}>
+    // As wide as the final text from the start (the values use a monospace font), so nothing beside it moves
+    // when the count gains a digit, from 9.99 s to 10.00 s.
+    <span ref={ref} style={{ fontVariantNumeric: "tabular-nums", display: "inline-block", minWidth: `${text.length}ch`, textAlign: "end" }}>
       {text}
     </span>
   );
