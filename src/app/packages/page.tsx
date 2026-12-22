@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   description: "The BinX standard library, and packages from the community.",
 };
 
+// The standard library samples are written as bx`...`: `npm run check:code`
+// compiles each one with the real compiler.
+const bx = String.raw;
+
 // What binx init and binx add print, copied from a real run.
 const ADDING: Exchange[] = [
   { cmd: "binx init", out: ["created binx.json for `shop`"], plain: true },
@@ -31,7 +35,7 @@ const STD = [
     name: "http",
     icon: Globe,
     text: "An HTTP/1.1 server. Every connection is its own process; malformed or oversized requests are refused.",
-    use: `import http
+    use: bx`import http
 
 fn route(req: http.Request) -> http.Response {
   http.text("Hello, {req.path}")
@@ -45,7 +49,7 @@ fn main() {
     name: "json",
     icon: Braces,
     text: "JSON encoding and decoding for your own types, with the code generated at compile time for each type.",
-    use: `import json
+    use: bx`import json
 
 type User {
   name: String
@@ -60,7 +64,7 @@ fn main() {
     name: "net",
     icon: Network,
     text: "TCP: listen, accept, read, write and close. Anything that can fail returns an optional.",
-    use: `import net
+    use: bx`import net
 
 fn handle(conn: net.Conn) {
   conn.write("hi")
@@ -85,7 +89,7 @@ fn main() {
     name: "time",
     icon: Clock,
     text: "Clocks and waiting. time.sleep pauses only the calling process; the others keep running.",
-    use: `import time
+    use: bx`import time
 
 fn main() {
   let start = time.now_ms()
@@ -97,7 +101,7 @@ fn main() {
     name: "math",
     icon: Sigma,
     text: "Trigonometry, logarithms, powers and constants for Float numbers, straight from the system's math library.",
-    use: `import math
+    use: bx`import math
 
 fn main() {
   let r = 6371.0

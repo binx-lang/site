@@ -1,9 +1,9 @@
-// Compiles every BinX sample on the home page with the real compiler, so a
-// sample that stops compiling can never ship.
+// Compiles every BinX sample on the site's pages with the real compiler, so
+// a sample that stops compiling can never ship.
 //
 //   npm run check:code             (needs `binx` on PATH, or BINX=/path/to/binx)
 //
-// Samples are written in src/app/page.tsx (and the home components) as
+// Samples are written in the pages under src/app (and src/components/home) as
 // bx`...` template literals. Each one is type-checked with `binx check`;
 // a complete program (one with `fn main`) is also built with `binx build`.
 // Exit code 1 when one fails, with the compiler's message.
@@ -24,9 +24,11 @@ import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const binx = process.env.BINX || "binx";
 
-const files = [path.join(root, "src/app/page.tsx")];
-const home = path.join(root, "src/components/home");
-for (const f of readdirSync(home)) if (/\.tsx?$/.test(f)) files.push(path.join(home, f));
+// Every page under src/app, and the shared page pieces in src/components/home.
+const files = [];
+for (const dir of ["src/app", "src/components/home"]) {
+  for (const f of readdirSync(path.join(root, dir), { recursive: true })) if (/\.tsx?$/.test(f)) files.push(path.join(root, dir, f));
+}
 
 // `= bx\`...\`` (or as an argument): a template literal holds no backtick,
 // and these samples use no ${}. A bx`` named in a comment isn't a sample.
