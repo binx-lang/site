@@ -39,10 +39,12 @@ export default async function PlaygroundPage({ searchParams }: PageProps<"/playg
           <p className="home-launch">Playground</p>
           <h1 className="home-title mt-2">{stop("Write it. Run it.")}</h1>
         </div>
-        <p className="home-body inline-flex max-w-md items-start gap-1.5">
+        <p className="home-body flex max-w-md items-start gap-2">
           <Info className="mt-1.5 size-3.5 shrink-0" />
-          Checked as you type and run in your browser, with BinX&apos;s own compiler front end. Processes and channels work; networking (
-          <code className="font-mono text-xs">net</code>, <code className="font-mono text-xs">http.serve</code>) needs the native compiler.
+          <span>
+            Checked as you type and run in your browser, with BinX&apos;s own compiler front end. Processes and channels work; networking (
+            <code className="font-mono text-xs">net</code>, <code className="font-mono text-xs">http.serve</code>) needs the native compiler.
+          </span>
         </p>
       </header>
       {/* Keyed by the example, so opening another one (from the command palette, say) starts fresh. */}
