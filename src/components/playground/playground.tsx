@@ -351,14 +351,14 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
             <button
               onClick={share}
               title="Copy a link to this code"
-              className="hover:bg-muted text-muted-foreground hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm"
+              className="hover:bg-muted text-muted-foreground hover:text-foreground inline-flex h-8 justify-center sm:min-w-[5.75rem] items-center gap-1.5 rounded-lg px-2.5 text-sm"
             >
               {copied ? <Check className="size-4" /> : <Copy className="size-4" />} <span className="hidden sm:inline">{copied ? "Copied" : "Share"}</span>
             </button>
             {running ? (
               <button
                 onClick={() => stop("Stopped.")}
-                className="bg-danger inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-white"
+                className="bg-danger inline-flex min-w-[5rem] justify-center h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-white"
               >
                 <Square className="size-3.5 fill-current" /> Stop
               </button>
@@ -367,7 +367,7 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
                 id="pg-run"
                 onClick={run}
                 title="Run (⌘↵)"
-                className="bg-primary text-primary-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium"
+                className="bg-primary text-primary-foreground inline-flex min-w-[5rem] justify-center h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium"
               >
                 <Play className="size-3.5 fill-current" /> Run
               </button>
