@@ -10,8 +10,8 @@ import { Terminal } from "@/components/home/terminal";
 import { LogoMark } from "@/components/logo";
 import { highlight } from "@/lib/markdown";
 
-import balloonSunrise from "../../public/images/balloon-sunrise.webp";
 import boardCloseup from "../../public/images/board-closeup.webp";
+import creator from "../../public/images/creator.webp";
 import handsLaptop from "../../public/images/hands-laptop.webp";
 import lighthouse from "../../public/images/lighthouse.webp";
 import stoneBridge from "../../public/images/stone-bridge.webp";
@@ -548,13 +548,8 @@ export default async function Home() {
       {/* =============================================================== story */}
       <section className="home-story" aria-labelledby="story-title">
         <div className="home-wrap home-story-grid">
-          <figure className="home-story-photo">
-            <Image
-              src={balloonSunrise}
-              alt="A striped hot-air balloon rising into a clear sky at sunrise."
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              placeholder="blur"
-            />
+          <figure className="home-story-photo home-story-creator">
+            <Image src={creator} alt="The creator of BinX" placeholder="blur" unoptimized />
           </figure>
           <div>
             <h2 id="story-title" className="sr-only">

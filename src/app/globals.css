@@ -1814,3 +1814,10 @@
 .home-story-photo img {
   object-position: 50% 20%;
 }
+
+/* Story: the creator's photo in the story frame (served as is: at 460 px,
+   another compression pass would only soften it). The source is square:
+   keep the face in the 3:4 crop (and in the wider one on phones). */
+.home-story-photo.home-story-creator img {
+  object-position: 38% 30%;
+}

@@ -7,7 +7,6 @@ import { LogoMark } from "@/components/logo";
 export const metadata: Metadata = { title: "About", description: "Why BinX exists, and the cat behind the name." };
 
 const PHOTOS = [
-  { what: "A hot-air balloon at sunrise, Cappadocia", url: "https://unsplash.com/photos/r7bPZD7wRzg", by: "Dana Andreea Gheorghe", by_url: "https://unsplash.com/@dana_andreea" },
   { what: "A Raspberry Pi board, up close", url: "https://unsplash.com/photos/bN5XdU-bap4", by: "Chris Ried", by_url: "https://unsplash.com/@cdr6934" },
   { what: "A lighthouse under a night sky filled with stars", url: "https://unsplash.com/photos/VsPsf4F5Pi0", by: "Nathan Jennings", by_url: "https://unsplash.com/@nathjennings_" },
   { what: "The Old Sligachan Bridge, Isle of Skye", url: "https://unsplash.com/photos/8Gv9G88n4GM", by: "Johnny Briggs", by_url: "https://unsplash.com/@johnnyboylee" },
