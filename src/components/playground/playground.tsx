@@ -92,6 +92,17 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
   const [exampleId, setExampleId] = useState(initial);
   const [lines, setLines] = useState<Line[]>([]);
   const [running, setRunning] = useState(false);
+
+  // ⌘↵ / Ctrl+↵ runs from anywhere on the page, not only inside the editor (which handles it itself).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || e.defaultPrevented) return;
+      e.preventDefault();
+      document.getElementById("pg-run")?.click();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   // Counts runs: each one remounts the output's border sweep, so it plays on every click.
   const [runs, setRuns] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
