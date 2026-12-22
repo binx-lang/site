@@ -92,6 +92,8 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
   const [exampleId, setExampleId] = useState(initial);
   const [lines, setLines] = useState<Line[]>([]);
   const [running, setRunning] = useState(false);
+  // Counts runs: each one remounts the output's border sweep, so it plays on every click.
+  const [runs, setRuns] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
   const [diags, setDiags] = useState<BxDiag[]>([]);
   const [copied, setCopied] = useState(false);
@@ -209,6 +211,7 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     setLines([]);
     setStatus(null);
     setRunning(true);
+    setRuns((n) => n + 1);
     const w = new Worker("/playground/worker.js");
     runner.current = w;
     let total = 0;
@@ -391,7 +394,8 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
         </div>
       </section>
 
-      <section className="flex min-h-[18rem] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border">
+      <section className="relative flex min-h-[18rem] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border">
+        {runs > 0 && <span key={runs} className="pg-run-glow" aria-hidden="true" />}
         <div className="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-medium">
           Output
           {running && <Loader2 className="text-muted-foreground size-3.5 animate-spin" />}

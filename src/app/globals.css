@@ -2054,6 +2054,68 @@ a.home-card:hover {
   padding-block: clamp(1.5rem, 3vw, 2.25rem) 1.25rem;
 }
 
+/* The playground's output on every Run: a light in the site's colours
+   sweeps once around the border (about 0.8 s), so a run feels alive even
+   when its answer is instant. Remounted per run (components/playground). */
+@property --pg-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.pg-run-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--pg-sweep),
+    transparent 0deg,
+    var(--brand) 70deg,
+    oklch(0.72 0.15 200) 130deg,
+    oklch(0.68 0.2 320) 190deg,
+    oklch(0.8 0.15 75) 240deg,
+    transparent 300deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  animation: pg-run-sweep 0.8s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+}
+@keyframes pg-run-sweep {
+  0% {
+    --pg-sweep: 0deg;
+    opacity: 0;
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    --pg-sweep: 360deg;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-run-glow {
+    background: var(--brand);
+    animation: pg-run-still 0.4s ease-out forwards;
+    /* A plain fade, not motion: kept past the global reduced-motion cut. */
+    animation-duration: 0.4s !important;
+  }
+}
+@keyframes pg-run-still {
+  0% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* About: the whole story, teaser and rest in one flow. */
 .home-story-whole > .home-story-text + .home-story-text {
   margin-top: 0.9em;
