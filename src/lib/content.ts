@@ -91,6 +91,27 @@ export interface MarkdownDoc {
   words: number;
 }
 
+/**
+ * The changelog's heading ids carry their release, so a heading repeated under
+ * every release ("Website and tooling") never repeats an id and the URL names
+ * the release: "## 0.1.0 ..." is #0.1.0, its "### Tools" #0.1.0-tools. Ids
+ * start over per release; a heading twice in one release gets -1 as usual.
+ */
+export function versionedIds(headings: { depth: number; text: string }[]): string[] {
+  let version = "";
+  let slugger = new GithubSlugger();
+  return headings.map((h) => {
+    const release = h.depth === 2 ? /^v?(\d+\.\d+\.\d+)/.exec(h.text) : null;
+    if (release) {
+      version = release[1];
+      slugger = new GithubSlugger();
+      return version;
+    }
+    const slug = slugger.slug(h.text);
+    return version ? `${version}-${slug}` : slug;
+  });
+}
+
 /** Markdown without code fences (for headings, search text and word counts). */
 function prose(md: string): string[] {
   const out: string[] = [];
@@ -138,6 +159,12 @@ export const readMarkdown = cache(async (file: string): Promise<MarkdownDoc> => 
     } else {
       sections[sections.length - 1].text += ` ${line}`;
     }
+  }
+  if (file === "CHANGELOG.md") {
+    versionedIds(headings).forEach((id, i) => {
+      headings[i].id = id;
+      sections[i + 1].anchor = id;
+    });
   }
   for (const s of sections) s.text = plain(s.text);
   const firstPara = prose(body)

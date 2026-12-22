@@ -14,7 +14,7 @@ import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
 import binxGrammar from "../../content/grammar/binx.tmLanguage.json";
-import { siteHref } from "@/lib/content";
+import { siteHref, versionedIds } from "@/lib/content";
 
 export const binxLanguage = { ...binxGrammar, name: "binx", aliases: ["bx"] } as unknown as LanguageRegistration;
 
@@ -64,6 +64,22 @@ function rehypeSiteLinks(file: string) {
   };
 }
 
+/** The changelog's headings get ids that carry their release (see `versionedIds`). */
+function rehypeChangelogIds() {
+  return (tree: HastRoot) => {
+    const found: { el: Element; depth: number; text: string }[] = [];
+    visit(tree, "element", (el: Element) => {
+      const m = /^h([234])$/.exec(el.tagName);
+      if (m) found.push({ el, depth: Number(m[1]), text: textOf(el) });
+    });
+    versionedIds(found).forEach((id, i) => (found[i].el.properties.id = id));
+  };
+}
+
+function textOf(node: HastRoot | Element): string {
+  return node.children.map((c) => (c.type === "text" ? c.value : c.type === "element" ? textOf(c) : "")).join("");
+}
+
 /** Renders a repository markdown file to HTML, with BinX code highlighted in both themes. */
 export async function renderMarkdown(body: string, file: string): Promise<string> {
   const out = await unified()
@@ -72,6 +88,7 @@ export async function renderMarkdown(body: string, file: string): Promise<string
     .use(remarkCodeLanguages)
     .use(remarkRehype)
     .use(rehypeSlug)
+    .use(file === "CHANGELOG.md" ? rehypeChangelogIds : () => undefined)
     .use(rehypeSiteLinks(file))
     .use(rehypeShiki, {
       themes: { light: "github-light", dark: "github-dark-dimmed" },

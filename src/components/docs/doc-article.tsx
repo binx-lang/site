@@ -78,7 +78,7 @@ export function DocArticle({
         )}
       </article>
       {toc.length >= 3 && (
-        <aside className="hidden w-60 shrink-0 xl:block print:hidden">
+        <aside className="hidden w-60 shrink-0 self-stretch xl:block print:hidden">
           <OnThisPage headings={toc} />
         </aside>
       )}
