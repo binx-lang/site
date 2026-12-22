@@ -4,6 +4,7 @@ import path from "node:path";
 import { Info } from "lucide-react";
 import type { Metadata } from "next";
 
+import { stop } from "@/components/home/kit";
 import { Playground, type PlaygroundExample } from "@/components/playground/playground";
 import { REPO } from "@/lib/content";
 import { EXAMPLES } from "@/lib/examples";
@@ -32,18 +33,18 @@ export default async function PlaygroundPage({ searchParams }: PageProps<"/playg
   const all = await examples();
   const initial = typeof example === "string" && (all.some((e) => e.id === example) || example === "shared") ? example : "hello";
   return (
-    <main id="main" className="mx-auto flex w-full max-w-[96rem] flex-1 flex-col px-4 py-6 sm:px-6 lg:h-[calc(100svh-3.5rem)]">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <main id="main" className="home mx-auto flex w-full max-w-(--page-max) flex-1 flex-col px-(--page-pad) pb-6 lg:h-[calc(100svh-3.5rem)]">
+      <header className="home-playground-head">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Playground</h1>
-          <p className="text-muted-foreground text-sm">Checked as you type and run in your browser, with BinX&apos;s own compiler front end (WebAssembly).</p>
+          <p className="home-launch">Playground</p>
+          <h1 className="home-title mt-2">{stop("Write it. Run it.")}</h1>
         </div>
-        <p className="text-muted-foreground inline-flex max-w-xl items-start gap-1.5 text-xs leading-5">
-          <Info className="mt-0.5 size-3.5 shrink-0" />
-          Programs run in an interpreter with the same results as native code, processes and channels included. Networking (`net`, `http.serve`) needs
-          the native compiler.
+        <p className="text-muted-foreground inline-flex max-w-md items-start gap-1.5 text-sm leading-6">
+          <Info className="mt-1 size-3.5 shrink-0" />
+          Checked as you type and run in your browser, with BinX&apos;s own compiler front end. Processes and channels work; networking (
+          <code className="font-mono text-xs">net</code>, <code className="font-mono text-xs">http.serve</code>) needs the native compiler.
         </p>
-      </div>
+      </header>
       {/* Keyed by the example, so opening another one (from the command palette, say) starts fresh. */}
       <Playground key={initial} examples={all} initial={initial} />
     </main>

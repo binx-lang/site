@@ -6,8 +6,9 @@ import { DocArticle } from "@/components/docs/doc-article";
 import { DOCS, docBySlug, docs } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 
+// Getting started has a page of its own (docs/getting-started/page.tsx).
 export function generateStaticParams() {
-  return DOCS.map((d) => ({ slug: d.slug }));
+  return DOCS.filter((d) => d.slug !== "getting-started").map((d) => ({ slug: d.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/docs/[slug]">): Promise<Metadata> {

@@ -57,7 +57,7 @@ export function MobileMenu() {
           }}
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
-          <div className="mx-auto flex h-14 w-full items-center px-4 sm:px-6">
+          <div className="mx-auto flex h-14 w-full items-center px-(--page-pad)">
             <Link href="/" aria-label="BinX home" className="flex items-center" onClick={() => setOpen(false)}>
               <Logo className="text-lg" />
             </Link>

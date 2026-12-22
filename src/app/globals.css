@@ -2141,3 +2141,22 @@ a.home-card:hover {
 .home-page-hero .home-bleed {
   margin-top: clamp(3.5rem, 8vw, 5.5rem);
 }
+
+/* Getting started: the seedling, with the first commands typing over it. */
+.home-start-scene {
+  margin-top: clamp(3.5rem, 8vw, 5.5rem);
+  text-align: start;
+}
+.home-ai-scene.home-start-scene > img {
+  width: 80%;
+  aspect-ratio: 16 / 9;
+}
+.home-ai-scene.home-start-scene > .home-terminal.home-terminal-window {
+  width: min(30rem, 88%);
+}
+@media (max-width: 767px) {
+  .home-ai-scene.home-start-scene > img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+}

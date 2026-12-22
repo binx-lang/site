@@ -28,16 +28,76 @@ const TODAY = [
 
 // Every photo on the site (public/images/CREDITS.md lists the same, with their files).
 const PHOTOS = [
-  { what: "A Raspberry Pi board, up close", where: "Home", url: "https://unsplash.com/photos/bN5XdU-bap4", by: "Chris Ried", byUrl: "https://unsplash.com/@cdr6934" },
-  { what: "A lighthouse under a night sky filled with stars", where: "Home", url: "https://unsplash.com/photos/VsPsf4F5Pi0", by: "Nathan Jennings", byUrl: "https://unsplash.com/@nathjennings_" },
-  { what: "The Old Sligachan Bridge, Isle of Skye", where: "Home", url: "https://unsplash.com/photos/8Gv9G88n4GM", by: "Johnny Briggs", byUrl: "https://unsplash.com/@johnnyboylee" },
-  { what: "Hands typing on a laptop keyboard", where: "Home", url: "https://unsplash.com/photos/VSC7cKE9qj4", by: "Zulfugar Karimov", byUrl: "https://unsplash.com/@zulfugarkarimov" },
-  { what: "A black cat with bright green eyes", where: "About", url: "https://unsplash.com/photos/0FQneB1VjaM", by: "Hannah Troupe", byUrl: "https://unsplash.com/@htroupe" },
-  { what: "Hand tools on a wooden workshop wall", where: "Packages", url: "https://unsplash.com/photos/t5YUoHW6zRo", by: "Barn Images", byUrl: "https://unsplash.com/@barnimages" },
-  { what: "Red blood cells under a microscope", where: "Science", url: "https://unsplash.com/photos/p_v9fjRxUR8", by: "ThisisEngineering", byUrl: "https://unsplash.com/@thisisengineering" },
-  { what: "A winding road through an autumn forest", where: "Roadmap", url: "https://unsplash.com/photos/wxDoZRigMxE", by: "Jacob Kiesow", byUrl: "https://unsplash.com/@narrowedge" },
-  { what: "A library of white shelves and stairs", where: "Docs", url: "https://unsplash.com/photos/UhHgBUiUIHc", by: "Leif Christoph Gottwald", byUrl: "https://unsplash.com/@project2204" },
-  { what: "A young seedling growing from dark soil", where: "Getting started", url: "https://unsplash.com/photos/4KnaYSLHnAI", by: "Pranav Gavali", byUrl: "https://unsplash.com/@lensart28" },
+  {
+    what: "A Raspberry Pi board, up close",
+    where: "Home",
+    url: "https://unsplash.com/photos/bN5XdU-bap4",
+    by: "Chris Ried",
+    byUrl: "https://unsplash.com/@cdr6934",
+  },
+  {
+    what: "A lighthouse under a night sky filled with stars",
+    where: "Home",
+    url: "https://unsplash.com/photos/VsPsf4F5Pi0",
+    by: "Nathan Jennings",
+    byUrl: "https://unsplash.com/@nathjennings_",
+  },
+  {
+    what: "The Old Sligachan Bridge, Isle of Skye",
+    where: "Home",
+    url: "https://unsplash.com/photos/8Gv9G88n4GM",
+    by: "Johnny Briggs",
+    byUrl: "https://unsplash.com/@johnnyboylee",
+  },
+  {
+    what: "Hands typing on a laptop keyboard",
+    where: "Home",
+    url: "https://unsplash.com/photos/VSC7cKE9qj4",
+    by: "Zulfugar Karimov",
+    byUrl: "https://unsplash.com/@zulfugarkarimov",
+  },
+  {
+    what: "A black cat with bright green eyes",
+    where: "About",
+    url: "https://unsplash.com/photos/0FQneB1VjaM",
+    by: "Hannah Troupe",
+    byUrl: "https://unsplash.com/@htroupe",
+  },
+  {
+    what: "Hand tools on a wooden workshop wall",
+    where: "Packages",
+    url: "https://unsplash.com/photos/t5YUoHW6zRo",
+    by: "Barn Images",
+    byUrl: "https://unsplash.com/@barnimages",
+  },
+  {
+    what: "Red blood cells under a microscope",
+    where: "Science",
+    url: "https://unsplash.com/photos/p_v9fjRxUR8",
+    by: "ThisisEngineering",
+    byUrl: "https://unsplash.com/@thisisengineering",
+  },
+  {
+    what: "A winding road through an autumn forest",
+    where: "Roadmap",
+    url: "https://unsplash.com/photos/wxDoZRigMxE",
+    by: "Jacob Kiesow",
+    byUrl: "https://unsplash.com/@narrowedge",
+  },
+  {
+    what: "A library of white shelves and stairs",
+    where: "Docs",
+    url: "https://unsplash.com/photos/UhHgBUiUIHc",
+    by: "Leif Christoph Gottwald",
+    byUrl: "https://unsplash.com/@project2204",
+  },
+  {
+    what: "A young seedling growing from dark soil",
+    where: "Getting started",
+    url: "https://unsplash.com/photos/4KnaYSLHnAI",
+    by: "Pranav Gavali",
+    byUrl: "https://unsplash.com/@lensart28",
+  },
 ];
 
 export default function AboutPage() {

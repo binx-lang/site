@@ -20,7 +20,13 @@ export default function RoadmapPage() {
           lede="What's done, what's being built, and what comes after. BinX launches in January 2027; the road goes on from there."
         >
           <figure className="home-bleed">
-            <Image src={autumnRoad} alt="A road winding through a forest in autumn, red and orange maples on both sides." sizes="100vw" placeholder="blur" priority />
+            <Image
+              src={autumnRoad}
+              alt="A road winding through a forest in autumn, red and orange maples on both sides."
+              sizes="100vw"
+              placeholder="blur"
+              priority
+            />
           </figure>
         </PageHero>
       }

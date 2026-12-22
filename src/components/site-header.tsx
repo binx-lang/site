@@ -16,7 +16,7 @@ export function SiteHeader() {
   const palette = usePalette();
   return (
     <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center gap-6 px-(--page-pad)">
         <Link
           href="/"
           aria-label="BinX home"
