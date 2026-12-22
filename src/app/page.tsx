@@ -560,20 +560,20 @@ export default async function Home() {
                 <div className="home-story-text">
                   <p className="home-reveal">I&apos;ve been a PHP developer for basically my whole life, and I love it. Laravel made coding feel good.</p>
                   <p className="home-reveal">
-                    Then one day, looking at the small, not-so-powerful machine my services run on, I asked myself a question I couldn&apos;t let go of:{" "}
-                    <strong>could a language feel like Laravel, and still fly on a machine like this?</strong>
+                    Over the years I also built services in other languages, to run on a small, not-so-powerful machine. They worked, but I always missed that
+                    feeling. So I started wondering: <strong>why can&apos;t I have both?</strong>
                   </p>
                 </div>
               }
               rest={
                 <div className="home-story-text">
                   <p className="home-reveal">
-                    Over the years I&apos;ve built projects in several different languages. They all worked. But I kept missing Laravel: code you can read like a
-                    sentence, and a framework that seems to know what you need.
+                    Code you can read like a sentence. A tool that seems to know what you need. And a program light enough to fly on that little machine. I
+                    didn&apos;t want to choose.
                   </p>
                   <p className="home-reveal">
-                    So I started playing with the idea. Then I couldn&apos;t stop. I tuned things down to a level I never imagined I&apos;d care about, measured
-                    everything, and threw away a lot of what I tried.
+                    So I started playing with the idea of a language of my own. Then I couldn&apos;t stop. I tuned things down to a level I never imagined I&apos;d
+                    care about, measured everything, and threw away a lot of what I tried.
                   </p>
                   <p className="home-reveal">
                     And here we are. BinX is what came out of it: a language that tries to be as pleasant as the stack I love, and light enough to run happily on
