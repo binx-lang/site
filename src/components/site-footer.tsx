@@ -1,7 +1,5 @@
-import Link from "next/link";
-
+import { FooterLinks } from "@/components/footer-links";
 import { Logo } from "@/components/logo";
-import { SECTIONS } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -11,13 +9,7 @@ export function SiteFooter() {
           <Logo className="text-foreground" />
           <span>Joyful to write. Fast on small machines.</span>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-          {SECTIONS.map((s) => (
-            <Link key={s.href} href={s.href} className="hover:text-foreground">
-              {s.title}
-            </Link>
-          ))}
-        </nav>
+        <FooterLinks />
       </div>
     </footer>
   );
