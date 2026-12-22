@@ -558,21 +558,31 @@ export default async function Home() {
             <Story
               teaser={
                 <div className="home-story-text">
-                  <p className="home-reveal">PHP has been my home for most of my life, and Laravel made every day of it a joy.</p>
-                  <p className="home-reveal">I wanted to take that joy further.</p>
+                  <p className="home-reveal">I&apos;ve been a PHP developer for basically my whole life, and I love it. Laravel made coding feel good.</p>
+                  <p className="home-reveal">
+                    Then one day, looking at the small, not-so-powerful machine my services run on, I asked myself a question I couldn&apos;t let go of:{" "}
+                    <strong>could a language feel like Laravel, and still fly on a machine like this?</strong>
+                  </p>
                 </div>
               }
               rest={
                 <div className="home-story-text">
                   <p className="home-reveal">
-                    Laravel taught me what a good tool feels like: code that reads like a sentence, and a framework that thinks of you before you ask.
+                    Over the years I&apos;ve built projects in several different languages. They all worked. But I kept missing Laravel: code you can read like a
+                    sentence, and a framework that seems to know what you need.
                   </p>
                   <p className="home-reveal">
-                    I wanted that same feeling in new places: on the small machine my services run on, in programs that answer thousands of people at once, and
-                    in services that run for years without a restart.
+                    So I started playing with the idea. Then I couldn&apos;t stop. I tuned things down to a level I never imagined I&apos;d care about, measured
+                    everything, and threw away a lot of what I tried.
                   </p>
-                  <p className="home-reveal">So I wondered: could a language keep everything I love about my stack, and run as close to the machine as Rust and C?</p>
-                  <p className="home-reveal">BinX is my answer. Simple to write, kind to small machines, and made to bring that joy to every program you write.</p>
+                  <p className="home-reveal">
+                    And here we are. BinX is what came out of it: a language that tries to be as pleasant as the stack I love, and light enough to run happily on
+                    a tiny machine.
+                  </p>
+                  <p className="home-reveal">
+                    It&apos;s not finished, and it&apos;s not perfect. But if you love your language the way I love PHP, I think you&apos;ll feel at home here. Come
+                    try it.
+                  </p>
                 </div>
               }
             />
