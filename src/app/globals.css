@@ -2071,6 +2071,13 @@ a.home-card:hover {
   inherits: false;
   initial-value: 0deg;
 }
+@property --pg-len {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+/* The light that runs around the output box: its head starts at the top-left corner
+   (--pg-from, set when Run is clicked), where the ribbon from Run lands, and its tail grows out behind it. */
 .pg-run-glow {
   position: absolute;
   inset: 0;
@@ -2080,49 +2087,33 @@ a.home-card:hover {
   pointer-events: none;
   background: conic-gradient(
     from var(--pg-sweep),
-    transparent 0deg,
-    var(--brand) 70deg,
-    oklch(0.72 0.15 200) 130deg,
-    oklch(0.68 0.2 320) 190deg,
-    oklch(0.8 0.15 75) 240deg,
-    transparent 300deg
+    transparent calc(359deg - var(--pg-len)),
+    var(--brand) calc(360deg - var(--pg-len)),
+    oklch(0.72 0.15 200) calc(360deg - var(--pg-len) * 0.66),
+    oklch(0.68 0.2 320) calc(360deg - var(--pg-len) * 0.33),
+    oklch(0.8 0.15 75) 360deg
   );
   mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: 0;
-  animation: pg-run-sweep 0.4s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+  animation: pg-run-sweep 0.42s cubic-bezier(0.35, 0.5, 0.3, 1) forwards;
 }
-/* Starts with the band's head at the top-left corner, where the spark from Run lands. */
 @keyframes pg-run-sweep {
   0% {
-    --pg-sweep: 75deg;
-    opacity: 0.6;
+    --pg-sweep: var(--pg-from, 315deg);
+    --pg-len: 4deg;
+    opacity: 1;
   }
-  8%,
-  70% {
+  45% {
+    --pg-len: 170deg;
     opacity: 1;
   }
   100% {
-    --pg-sweep: 435deg;
+    --pg-sweep: calc(var(--pg-from, 315deg) + 360deg);
+    --pg-len: 40deg;
     opacity: 0;
   }
-}
-/* The ribbon of colour that pours from Run into the output box. */
-.pg-run-ribbon {
-  position: fixed;
-  left: 0;
-  top: -2px;
-  z-index: 60;
-  height: 4px;
-  border-radius: 999px;
-  transform-origin: 0 50%;
-  pointer-events: none;
-  background: linear-gradient(90deg, var(--brand), oklch(0.72 0.15 200), oklch(0.68 0.2 320), oklch(0.8 0.15 75));
-  box-shadow:
-    0 0 10px 2px oklch(0.72 0.15 200 / 0.7),
-    0 0 22px 6px oklch(0.68 0.2 320 / 0.35);
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-run-glow {
@@ -2246,4 +2237,20 @@ a.home-card:hover {
     width: 100%;
     aspect-ratio: 4 / 3;
   }
+}
+
+/* The ribbon of colour that pours from Run into the output box. */
+.pg-run-ribbon {
+  position: fixed;
+  left: 0;
+  top: -2px;
+  z-index: 60;
+  height: 4px;
+  border-radius: 999px;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--brand), oklch(0.72 0.15 200), oklch(0.68 0.2 320), oklch(0.8 0.15 75));
+  box-shadow:
+    0 0 10px 2px oklch(0.72 0.15 200 / 0.7),
+    0 0 22px 6px oklch(0.68 0.2 320 / 0.35);
 }

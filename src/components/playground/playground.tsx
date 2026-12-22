@@ -142,10 +142,11 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
       ],
       { duration: 170, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
     );
-    flight.onfinish = () => {
-      spark.remove();
-      setRuns((n) => n + 1);
-    };
+    flight.onfinish = () => spark.remove();
+    // The sweep starts at the corner the instant the ribbon's head lands there, so the two read as one stroke.
+    const corner = (Math.atan2(-b.width / 2, b.height / 2) * 180) / Math.PI + 360;
+    to.style.setProperty("--pg-from", `${corner}deg`);
+    window.setTimeout(() => setRuns((n) => n + 1), 85);
   }, []);
   const [status, setStatus] = useState<string | null>(null);
   const [diags, setDiags] = useState<BxDiag[]>([]);
