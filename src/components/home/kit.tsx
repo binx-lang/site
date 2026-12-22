@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CountUp } from "@/components/home/count-up";
 import { LogoMark } from "@/components/logo";
 
 /*
@@ -116,7 +117,7 @@ export function Bars({
     <ul className={small ? "home-bars home-bars-small" : "home-bars"}>
       {rows.map(([name, value, note], i) => (
         // Two rows can share a name (BinX's default and tuned builds).
-        <li key={`${i}-${name}`} className={name.startsWith("BinX") ? "is-binx" : undefined}>
+        <li key={`${i}-${name}`} className={name.startsWith("BinX") ? "is-binx" : undefined} style={{ "--bar-i": i } as React.CSSProperties}>
           <span className="home-bar-name">
             {name}
             {/* On a phone the note goes under the name. Non-breaking hyphens keep --unchecked whole. */}
@@ -125,7 +126,9 @@ export function Bars({
           <span className="home-bar-track" aria-hidden="true">
             <span style={{ width: `${Math.max(2, width(value))}%` }} />
           </span>
-          <span className="home-bar-value">{format(value)}</span>
+          <span className="home-bar-value">
+            <CountUp text={format(value)} />
+          </span>
           <span className="home-bar-note">{note.replaceAll("-", "\u2011")}</span>
         </li>
       ))}

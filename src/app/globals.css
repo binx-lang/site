@@ -878,6 +878,20 @@
   color: var(--foreground);
   font-weight: 600;
 }
+/* Bars grow in, one after another, when their block appears or the full list opens. */
+@keyframes home-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.home-bar-track span {
+  transform-origin: left center;
+}
+.home[data-motion] [data-reveal][data-shown] .home-bar-track span,
+.home[data-motion] .home-details[open] .home-bar-track span {
+  animation: home-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.15s + var(--bar-i, 0) * 0.08s);
+}
 .home-bars .is-binx .home-bar-track span {
   background: var(--brand);
 }
