@@ -12,6 +12,6 @@ apart from cropping where noted.
 | `stone-bridge.webp` | [The Old Sligachan Bridge, Isle of Skye](https://unsplash.com/photos/8Gv9G88n4GM) | [Johnny Briggs](https://unsplash.com/@johnnyboylee) |
 | `hands-laptop.webp` | [Hands typing on a laptop keyboard](https://unsplash.com/photos/VSC7cKE9qj4) (cropped) | [Zulfugar Karimov](https://unsplash.com/@zulfugarkarimov) |
 
-`creator.webp` is the creator's own photo, used with permission, and needs no credit.
+`creator.webp` is a photo of the creator at work, provided by them.
 
 The same credits are shown on the site's About page (`src/app/about/page.tsx`).

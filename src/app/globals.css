@@ -1819,5 +1819,5 @@
    another compression pass would only soften it). The source is square:
    keep the face in the 3:4 crop (and in the wider one on phones). */
 .home-story-photo.home-story-creator img {
-  object-position: 38% 30%;
+  object-position: 30% 40%;
 }
