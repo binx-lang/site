@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Box, Database, Clock, Cloud, Inbox, ListChecks, Dna, Globe, Landmark, Network, Braces, Sigma, Zap } from "lucide-react";
+import { Activity, ArrowRight, Box, FileArchive, FileCode, Lock, Regex, Database, Clock, Cloud, Inbox, ListChecks, Dna, Globe, Landmark, Network, Braces, Sigma, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -95,6 +95,18 @@ fn main() {
   let start = time.now_ms()
   time.sleep(100)
   print("waited {time.now_ms() - start} ms")
+}`,
+  },
+  {
+    name: "crypto",
+    icon: Lock,
+    text: "Passwords with Argon2id (the same text as PHP's password_hash), SHA-2 and HMAC, AES-GCM, Ed25519 and P-256 signatures, and random bytes from the system.",
+    use: bx`import crypto
+
+fn main() -> ! {
+  let hash = crypto.password_hash("Montréal-2026")
+  print(crypto.password_verify("Montréal-2026", hash, crypto.Argon2()))
+  print(crypto.sha256("Quebec".to_bytes()).hex())
 }`,
   },
   {
@@ -377,6 +389,49 @@ fn main() -> ! {
   print(text.fold_accents("Trois-Rivières, Lévis"))   // Trois-Rivieres, Levis
   let best = text.match_language("fr-CA,fr;q=0.9,en;q=0.5", ["en", "fr"])
   print(best.tag.text())                               // fr
+}`,
+    "binx",
+  );
+  const zipCode = await highlight(
+    `import zip
+
+fn main() -> ! {
+  let archive = zip.open("feeds.zip")?
+  for e in archive.entries {
+    print("{e.name}  {e.size} bytes")          // route-117.csv  20010 bytes
+  }
+  let csv = archive.read_text("route-117.csv")?
+  print(csv.split("\\n")[1])                     // 12,closed
+  let done = archive.extract("feeds")?
+  print("{done.files.len()} files")             // 5 files
+  archive.close()?
+}`,
+    "binx",
+  );
+  const xmlCode = await highlight(
+    `import xml
+
+fn main() -> ! {
+  let doc = xml.parse_file("cap-route117.xml")?
+  print(doc.value("alert/info[language='en-CA']/headline") ?? "")
+  // Route 117 closed between Labelle and Mont-Tremblant
+  for area in doc.values("alert/info[1]/area/areaDesc") {
+    print(area)                                  // Mont-Tremblant, Labelle
+  }
+}`,
+    "binx",
+  );
+  const regexCode = await highlight(
+    `import regex
+
+fn main() -> ! {
+  let postal = regex.compile('(?P<fsa>[A-Z]\\d[A-Z]) ?(?P<ldu>\\d[A-Z]\\d)')
+  let text = "Montreal H2X 1Y4, Quebec G1R4P5"
+  for m in postal.find_all(text, -1) {
+    print(m.text)                                // H2X 1Y4, G1R4P5
+  }
+  print(postal.replace_all(text, "$fsa-$ldu"))
+  // Montreal H2X-1Y4, Quebec G1R-4P5
 }`,
     "binx",
   );
@@ -979,6 +1034,66 @@ fn main() -> ! {
                 </a>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: textCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileArchive className="text-brand size-5" />
+                  <h3 className="me-auto">zip</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/zip</span>
+                </div>
+                <p className="home-body mt-3">
+                  ZIP archives, written in BinX: read, list, extract and write the format of feed downloads, office files and every &ldquo;download all&rdquo; button. ZIP64 for archives over 4 GB, deflate, UTF-8 names, times, Unix modes and traditional encryption, read and written the way Python&apos;s zipfile and Info-ZIP expect.
+                </p>
+                <p className="home-body mt-3">
+                  Safe by default: no zip slip, no zip bombs, every CRC and offset checked before use, and big entries extracted to disk as they&apos;re decompressed. Tested on thousands of damaged archives; every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/zip" className="home-link mt-5 inline-flex items-center gap-1">
+                  The zip package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: zipCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileCode className="text-brand size-5" />
+                  <h3 className="me-auto">xml</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/xml</span>
+                </div>
+                <p className="home-body mt-3">
+                  XML, written in BinX: a pull reader for documents of any size, one record at a time, and a tree with simple paths (<code>alert/info[language=&apos;fr-CA&apos;]/headline</code>) for those that fit in memory. Namespaces, entities, UTF-16 and Latin encodings, and a writer that refuses anything that wouldn&apos;t read back.
+                </p>
+                <p className="home-body mt-3">
+                  Safe by default: no external entities (no XXE), no billion laughs, limits on depth and size, and errors that give the line and column. Passes 1,143 of the W3C suite&apos;s 1,149 tests; every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/xml" className="home-link mt-5 inline-flex items-center gap-1">
+                  The xml package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: xmlCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Regex className="text-brand size-5" />
+                  <h3 className="me-auto">regex</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/regex</span>
+                </div>
+                <p className="home-body mt-3">
+                  Regular expressions, written in BinX: RE2&apos;s full syntax, Unicode included, named groups, replacing and splitting, on text or bytes. The search time grows only with the text, never exponentially, so patterns and text from users are safe to run.
+                </p>
+                <p className="home-body mt-3">
+                  Gives Go&apos;s answers: more than 120,000 cases are compared, match by match and group by group, with Go&apos;s regexp. A bad pattern fails with a message saying what&apos;s wrong and where; every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/regex" className="home-link mt-5 inline-flex items-center gap-1">
+                  The regex package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: regexCode }} />
             </article>
           </div>
         </div>
