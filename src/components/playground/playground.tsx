@@ -6,7 +6,7 @@ import { bracketMatching, indentOnInput, indentUnit, syntaxTree } from "@codemir
 import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { EditorState } from "@codemirror/state";
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
-import { AlignLeft, Check, Copy, Loader2, Play, Square, TriangleAlert } from "lucide-react";
+import { AlignLeft, Check, ChevronDown, Copy, Loader2, Play, Square, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -315,25 +315,29 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
       <section className="bg-code flex min-h-[26rem] min-w-0 flex-[1.25] flex-col overflow-hidden rounded-2xl border">
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-          <select
-            aria-label="Example"
-            value={examples.some((e) => e.id === exampleId) ? exampleId : ""}
-            onChange={(e) => loadExample(e.target.value)}
-            className="bg-background h-8 max-w-56 rounded-lg border px-2 text-sm"
-          >
-            {!examples.some((e) => e.id === exampleId) && <option value="">Your code</option>}
-            {[...new Set(examples.map((e) => e.group))].map((g) => (
-              <optgroup key={g} label={g}>
-                {examples
-                  .filter((e) => e.group === g)
-                  .map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.title}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
+          {/* The browser's own arrow sits against the edge: a chevron of ours, 12px in. */}
+          <span className="relative inline-flex">
+            <select
+              aria-label="Example"
+              value={examples.some((e) => e.id === exampleId) ? exampleId : ""}
+              onChange={(e) => loadExample(e.target.value)}
+              className="bg-background h-8 max-w-56 appearance-none truncate rounded-lg border ps-2.5 pe-9 text-sm"
+            >
+              {!examples.some((e) => e.id === exampleId) && <option value="">Your code</option>}
+              {[...new Set(examples.map((e) => e.group))].map((g) => (
+                <optgroup key={g} label={g}>
+                  {examples
+                    .filter((e) => e.group === g)
+                    .map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.title}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+            <ChevronDown className="text-muted-foreground pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2" aria-hidden="true" />
+          </span>
           <span className="text-muted-foreground ms-1 hidden font-mono text-xs sm:inline">main.bx</span>
           <span className="ms-auto flex items-center gap-1.5">
             <button
