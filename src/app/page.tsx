@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Compare, type Sample } from "@/components/home/compare";
+import { StoryRest, StoryTeaser } from "@/components/home/creator-story";
+import { Banner, Bars, stop } from "@/components/home/kit";
 import { OTHER_LANGUAGES } from "@/components/home/languages";
 import { HomeMotion } from "@/components/home/motion";
 import { PackagePicker, type PackageSample } from "@/components/home/package-picker";
@@ -555,37 +557,7 @@ export default async function Home() {
             <h2 id="story-title" className="sr-only">
               Why BinX exists
             </h2>
-            <Story
-              teaser={
-                <div className="home-story-text">
-                  <p className="home-reveal">I&apos;ve been a PHP developer for basically my whole life, and I love it. Laravel made coding feel good.</p>
-                  <p className="home-reveal">
-                    Over the years I also built services in other languages, to run on a small, not-so-powerful machine. They worked, but I always missed that
-                    feeling. So I started wondering: <strong>why can&apos;t I have both?</strong>
-                  </p>
-                </div>
-              }
-              rest={
-                <div className="home-story-text">
-                  <p className="home-reveal">
-                    Code you can read like a sentence. A tool that seems to know what you need. And a program light enough to fly on that little machine. I
-                    didn&apos;t want to choose.
-                  </p>
-                  <p className="home-reveal">
-                    So I started playing with the idea of a language of my own. Then I couldn&apos;t stop. I tuned things down to a level I never imagined I&apos;d
-                    care about, measured everything, and threw away a lot of what I tried.
-                  </p>
-                  <p className="home-reveal">
-                    And here we are. BinX is what came out of it: a language that tries to be as pleasant as the stack I love, and light enough to run happily on
-                    a tiny machine.
-                  </p>
-                  <p className="home-reveal">
-                    It&apos;s not finished, and it&apos;s not perfect. But if you love your language the way I love PHP, I think you&apos;ll feel at home here. Come
-                    try it.
-                  </p>
-                </div>
-              }
-            />
+            <Story teaser={<StoryTeaser />} rest={<StoryRest />} />
             <p className="home-signature">
               <LogoMark className="size-6" playful={false} />
               Why BinX exists, in its creator&apos;s words.{" "}
@@ -841,60 +813,6 @@ export default async function Home() {
         </div>
       </section>
     </main>
-  );
-}
-
-// A guide worth more than a link: a wide card at the end of a section.
-function Banner({ title, text, href, action }: { title: string; text: string; href: string; action: string }) {
-  return (
-    <aside className="home-banner" data-reveal="">
-      <LogoMark className="home-banner-mark" playful={false} />
-      <div>
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </div>
-      <Link href={href} className="home-button home-button-primary">
-        {action}
-      </Link>
-    </aside>
-  );
-}
-
-// Benchmark rows: name, bar, value, note. Values sit in their own column,
-// right-aligned in tabular figures, so digits and decimal points line up.
-function Bars({ rows, max, format, small }: { rows: [string, number, string][]; max: number; format: (v: number) => string; small?: boolean }) {
-  return (
-    <ul className={small ? "home-bars home-bars-small" : "home-bars"}>
-      {rows.map(([name, value, note], i) => (
-        // Two rows can share a name (BinX's default and tuned builds).
-        <li key={`${i}-${name}`} className={name === "BinX" ? "is-binx" : undefined}>
-          <span className="home-bar-name">
-            {name}
-            {/* On a phone the note goes under the name. Non-breaking hyphens keep --unchecked whole. */}
-            <span className="home-bar-note-under">{note.replaceAll("-", "\u2011")}</span>
-          </span>
-          <span className="home-bar-track" aria-hidden="true">
-            <span style={{ width: `${Math.max(2, (value / max) * 100)}%` }} />
-          </span>
-          <span className="home-bar-value">{format(value)}</span>
-          <span className="home-bar-note">{note.replaceAll("-", "\u2011")}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-// Plus Jakarta's bold full stop and comma sit far from the letter before
-// them at display sizes: pull each in a little.
-function stop(text: string) {
-  return text.split(/([.,])/).map((part, i) =>
-    part === "." || part === "," ? (
-      <span key={i} className="home-stop">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
   );
 }
 

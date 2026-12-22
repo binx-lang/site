@@ -29,6 +29,25 @@
 
 /* Neutral palette (white / soft gray / near-black), as in the shipmentinsight web app. One brand
    accent, used sparingly: links in prose, the logo mark, focus. */
+/* The page system: every page (home, about, packages, docs...) takes its
+   width, side padding, body text and heading sizes from these, so no page
+   drifts from another. Measured from the home page. */
+:root {
+  --page-max: 72rem;
+  --page-pad: 1.25rem;
+  --page-body: 1rem;
+  --page-leading: 1.6;
+  --page-h1: clamp(2.6rem, 8.2vw, 6rem);
+  --page-h2: clamp(2.1rem, 5.6vw, 4rem);
+  --page-h3: 1.5rem;
+  --page-sub: clamp(1.05rem, 1.8vw, 1.25rem);
+}
+@media (min-width: 640px) {
+  :root {
+    --page-pad: 2rem;
+  }
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.17 0 0);
@@ -109,8 +128,8 @@
 
 /* Rendered markdown (docs, roadmap, changelog, ideas, security). */
 .prose-binx {
-  line-height: 1.75;
-  font-size: 0.975rem;
+  font-size: var(--page-body);
+  line-height: var(--page-leading);
 }
 .prose-binx > * + * {
   margin-top: 1.1em;
@@ -346,27 +365,15 @@
 .home-wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 72rem;
-  padding-inline: 1.25rem;
-}
-.home-wrap-narrow {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 50rem;
-  padding-inline: 1.25rem;
-}
-@media (min-width: 640px) {
-  .home-wrap,
-  .home-wrap-narrow {
-    padding-inline: 2rem;
-  }
+  max-width: var(--page-max);
+  padding-inline: var(--page-pad);
 }
 
 /* ---------------------------------------------------------------- type */
 
 .home-display {
   margin-top: 1.25rem;
-  font-size: clamp(2.6rem, 8.2vw, 6rem);
+  font-size: var(--page-h1);
   line-height: 1.02;
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -402,7 +409,7 @@
   text-align: center;
 }
 .home-title {
-  font-size: clamp(2.1rem, 5.6vw, 4rem);
+  font-size: var(--page-h2);
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -0.04em;
@@ -412,7 +419,7 @@
   margin-top: 1.25rem;
   margin-inline: auto;
   max-width: 38rem;
-  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-size: var(--page-sub);
   line-height: 1.55;
   color: var(--muted-foreground);
   text-wrap: pretty;
@@ -993,8 +1000,8 @@
 }
 .home-specs dd {
   margin-top: 0.4rem;
-  font-size: 0.95rem;
-  line-height: 1.55;
+  font-size: var(--page-body);
+  line-height: var(--page-leading);
   color: var(--muted-foreground);
 }
 .home-window-small .home-code {
@@ -1020,15 +1027,15 @@
   }
 }
 .home-calm h3 {
-  font-size: 1.5rem;
+  font-size: var(--page-h3);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 .home-calm p {
   margin-top: 0.75rem;
   margin-bottom: 1rem;
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: var(--page-body);
+  line-height: var(--page-leading);
   color: var(--muted-foreground);
 }
 
@@ -1396,7 +1403,8 @@
 .home-banner p {
   margin-top: 0.4rem;
   max-width: 40rem;
-  line-height: 1.55;
+  font-size: var(--page-body);
+  line-height: var(--page-leading);
   color: var(--muted-foreground);
 }
 .home-banner .home-button {
@@ -1820,4 +1828,282 @@
    keep the face in the 3:4 crop (and in the wider one on phones). */
 .home-story-photo.home-story-creator img {
   object-position: 30% 40%;
+}
+
+/* ------------------------------------------------- the other pages */
+
+/* Every page's <main> carries .home: the same sizes, the same reveal on
+   scroll (components/home/motion.tsx), the same buttons. What follows are
+   the few shapes the home page didn't need. */
+
+/* The top of a page (components/home/kit.tsx, PageHero). */
+.home-page-hero {
+  padding-top: clamp(4.5rem, 11vw, 8rem);
+  padding-bottom: clamp(3.5rem, 7vw, 5rem);
+}
+.home-page-hero .home-photo-zoom {
+  margin-top: clamp(3.5rem, 8vw, 5.5rem);
+}
+
+/* Body text outside prose: the same size and leading everywhere. */
+.home-body {
+  font-size: var(--page-body);
+  line-height: var(--page-leading);
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.home-body + .home-body {
+  margin-top: 0.9rem;
+}
+.home-body code,
+.home-card code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+  color: var(--foreground);
+}
+.home-body strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.home-h3 {
+  font-size: var(--page-h3);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Cards: a grid of rounded panels, each a link or a block. */
+.home-cards {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .home-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .home-cards-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.home-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.75rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: clamp(1.5rem, 3vw, 2rem);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.dark .home-card {
+  background: var(--card);
+}
+a.home-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklch, var(--brand) 35%, var(--border));
+  box-shadow: var(--home-shadow);
+}
+.home-card h3 {
+  font-size: var(--page-h3);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.home-card p {
+  margin-top: 0.6rem;
+  font-size: var(--page-body);
+  line-height: var(--page-leading);
+  color: var(--muted-foreground);
+}
+.home-card-more {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: var(--brand);
+  font-weight: 500;
+}
+.home-card-code {
+  margin: 1.5rem calc(-1 * clamp(1.5rem, 3vw, 2rem)) calc(-1 * clamp(1.5rem, 3vw, 2rem));
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 1.75rem 1.75rem;
+  background: var(--code);
+  padding: 1.25rem clamp(1.5rem, 3vw, 2rem);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+.home-card-code pre,
+.home-pkg-code pre {
+  background: transparent !important;
+}
+
+/* A small label (a module's name, a field, a command): squared, never a pill. */
+.home-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.55rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.home-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+/* A package: its words beside its code, in one rounded card. */
+.home-pkg {
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.dark .home-pkg {
+  background: var(--card);
+}
+.home-pkg + .home-pkg {
+  margin-top: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .home-pkg {
+    grid-template-columns: 1fr 1.15fr;
+  }
+}
+.home-pkg-text {
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+.home-pkg-text h3 {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--page-h3);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.home-pkg-code {
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  background: var(--code);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+@media (min-width: 1024px) {
+  .home-pkg-code {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* A square photo beside words (science: through the microscope). */
+.home-square {
+  overflow: hidden;
+  border-radius: 1.75rem;
+  aspect-ratio: 1;
+  background: var(--muted);
+}
+.home-square img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Reading pages (roadmap, changelog, FAQ, ideas, security, a guide's
+   body): the text in a comfortable column, "on this page" beside it. */
+.home-reading {
+  padding-block: clamp(3rem, 7vw, 5rem) var(--home-gap);
+}
+.home-reading-head {
+  max-width: 74ch;
+}
+.home-reading-head h1 {
+  margin-top: 0.75rem;
+}
+.home-reading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.home-reading-meta a:hover {
+  color: var(--foreground);
+}
+
+/* The playground: its title above the editor, kept short so the editor
+   keeps the screen. */
+.home-playground-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem) 1.25rem;
+}
+
+/* About: the whole story, teaser and rest in one flow. */
+.home-story-whole > .home-story-text + .home-story-text {
+  margin-top: 0.9em;
+}
+@media (min-width: 1024px) {
+  .home-story-whole > .home-story-text:first-child {
+    padding-bottom: 0;
+  }
+  .home-story-whole > .home-story-text + .home-story-text {
+    margin-top: 0;
+    padding-top: 1.6em;
+  }
+}
+
+/* Four short ideas side by side (About: what BinX aims for). */
+@media (min-width: 640px) {
+  .home-calm-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .home-calm-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Photo credits: small print at the end of About. */
+.home-credits {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.5rem 2.5rem;
+  font-size: 0.9rem;
+  line-height: var(--page-leading);
+  color: var(--muted-foreground);
+}
+@media (min-width: 768px) {
+  .home-credits {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.home-credits a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.home-credits a:hover {
+  text-decoration-color: var(--foreground);
+}
+/* Right after a page's hero, a section needs no space of its own above. */
+.home-page-hero + :is(.home-story, .home-section) {
+  padding-top: clamp(1rem, 3vw, 2rem);
 }
