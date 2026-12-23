@@ -97,6 +97,9 @@ try {
       writeFileSync(path.join(here, name), protos[0] + "\n");
       steps.push(["protoc", name, "-o", "."]);
     }
+    // What the packages may reach (the network, files...): `binx add` asks,
+    // and writes it in binx.json; here everything they use is allowed.
+    if (Object.keys(dependencies).length) steps.push(["allow"]);
     steps.push(["check", file]);
     if (/^fn main\(/m.test(s.code)) steps.push(["build", file, "-o", path.join(here, "program")]);
     for (const args of steps) {
