@@ -14,11 +14,12 @@ BinX is a simple, safe and fast programming language. It compiles to native mach
 | [SQLite](sqlite.md) | A database in a file, built in: queries, transactions, prepared statements, backups, time limits and pools |
 | [Calling other servers: the HTTP client](http-client.md) | `http.get(url)`: tokens, JSON, forms, time limits, retries, redirects, kept connections, several requests at once, mutual TLS, proxies, tracing, and fakes for tests, like Laravel's client |
 | [Concurrency](concurrency.md) | Processes, channels and how the scheduler works |
+| [Security made easy](security-guide.md) | The practical guide: forms, SQL, secrets, packages, and locking a program down |
 | [Safety and security](security.md) | What BinX guarantees, which checks run, and what `--unchecked` gives up |
 | [For systems that can't fail](critical-systems.md) | What BinX guarantees for payment, control, telecom or medical software: memory, real-time, the boundary with C, supply chain, compatibility, and the gaps |
 | [How memory works](memory.md) | No garbage collector: reference counting, copy-on-write, what it costs, and how it compares with Rust, Swift, Go and Erlang |
 | [Testing](testing.md) | `binx test`, `assert`, `assert_eq` and `panic` |
-| [The sandbox](sandbox.md) | `"sandbox"` in `binx.json`: the operating system stops the program from doing more than it declared (other files, the network, starting other programs) |
+| [The sandbox](sandbox.md) | `"sandbox"` in `binx.json`: the operating system stops the program from doing more than it declared (other files, the network, starting other programs). `"strict_network"`: the only servers it may connect to |
 | [Network failures you can replay](network-faults.md) | `binx test --seeds --faults`: a simulated network that delays, splits, drops and refuses, by a seed, so network bugs are found and replayed exactly |
 | [Measuring speed](speed.md) | `binx bench` (how fast is it), `binx profile` (where the time and memory go, as a flame graph) and the speed settings |
 | [Error messages](errors.md) | Every error BinX reports, with a program that causes it and how to fix it |
@@ -49,8 +50,8 @@ fn route(req: http.Request) -> http.Response {
   }
 }
 
-fn main() {
-  http.serve(8080, route)
+fn main() -> ! {
+  http.serve(8080, route)?
 }
 ```
 

@@ -41,7 +41,7 @@ fn route(req: http.Request) -> http.Response {
   http.text("Hello, {req.path}")
 }
 
-fn main() {
+fn main() -> ! {
   http.serve(8080, route)
 }`,
   },
@@ -195,7 +195,7 @@ fn report(url: String) -> ! {
   const observeCode = await highlight(`import http
 import observe
 
-fn main() {
+fn main() -> ! {
   // Prometheus scrapes :9464/metrics.
   observe.serve_metrics(9464)
 

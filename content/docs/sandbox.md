@@ -16,7 +16,7 @@ The sandbox limits the damage. With `"sandbox"` in `binx.json`, the program asks
 }
 ```
 
-This program may use the network, read two folders, and read and write two others. It can't read anything else (not `~/.ssh`, not `/etc/passwd`), can't write anywhere else, and can never start another program.
+This program may use the network, read two folders, and read and write two others. It can't read anything else (not `~/.ssh`, not `/etc/passwd`), can't write anywhere else, and can never start another program or touch one that's running.
 
 ## The settings
 
@@ -27,11 +27,12 @@ This program may use the network, read two folders, and read and write two other
 | `"write"` | Reading **and** writing in these folders | none |
 | `"unsupported"` | What happens on a system that can't enforce the sandbox: `"refuse"` doesn't run the program, `"warn"` runs it unprotected with a warning | `"refuse"` |
 
+- **Permissions, owners and dates of files** can't be changed, not even in the `"write"` folders: Linux has no way to allow it only there.
 - **`"sandbox": true`** is the strictest: no network, no files.
 - **`"sandbox": false`**, or leaving it out, means no sandbox.
 - **Relative folders** are taken from where the program runs (its working directory), so `"data"` is `./data`. A folder that doesn't exist yet can't be allowed: create it before the program starts.
 - **Up to 48 folders.** For more, list their parent folder instead.
-- **Never allowed:** starting other programs or a copy of this one (`fork`, `exec`), and attaching to other processes (`ptrace`). A program started from a sandboxed one wouldn't be sandboxed, so the build refuses [`import command`](stdlib.md#command-run-other-programs) in a sandboxed program, and anything else that tried would be an exploited bug.
+- **Never allowed:** starting other programs or a copy of this one (`fork`, `exec`), and attaching to other processes (`ptrace`). It also can't signal other programs, read their memory, or connect to their local (Unix) sockets, such as Docker's, which would let it start anything. A program started from a sandboxed one wouldn't be sandboxed, so the build refuses [`import command`](stdlib.md#command-run-other-programs) in a sandboxed program, and anything else that tried would be an exploited bug.
 
 ## What the program can still reach
 
@@ -46,9 +47,50 @@ They're only readable, never writable.
 
 It also reaches, when they apply:
 
-- **A `.env` file** in the folder where the program runs, for [`env`](stdlib.md#env).
+- **A `.env` file** in the folder where the program runs, for [`env`](stdlib.md#env-environment-variables-and-env-files).
 - **`binx top`'s socket**, in `/tmp/binx-<user>`, when the program was built with it ([`binx top`](cli.md#binx-top)).
 - **The coverage and profile files** of `binx test --coverage` and `binx profile`.
+
+## Strict network mode
+
+Most stolen data leaves over the network, to a server the program had no reason to talk to. With `"strict_network"`, the program connects only to the servers you list:
+
+```json
+"strict_network": [
+  "https://api.stripe.com",
+  "https://api.example.com/v1/*",
+  "*.amazonaws.com:443",
+  "db.example.com:5432"
+]
+```
+
+Everything else fails with `Forbidden`, before the server's name is even looked up:
+
+```
+https://evil.example/upload isn't allowed: binx.json's "strict_network" doesn't list it
+```
+
+It works with or without `"sandbox"`, and covers your code and every package: `http`, `tls`, `net`, database drivers, redirects to another server.
+
+| Entry | Allows |
+|---|---|
+| `https://api.stripe.com` | Every page of that server, on port 443 |
+| `https://api.example.com/v1/*` | Only addresses that start with `/v1/` |
+| `*.example.com` | Every subdomain (`a.example.com`, `a.b.example.com`), on any port, but not `example.com` itself: list it too |
+| `api-*.example.com` | `api-1.example.com`, `api-montreal.example.com`: a `*` inside a name stays in that part of it |
+| `db.example.com:5432` | That server on that port, whatever the protocol |
+| `https://example.com:*` | Any port |
+| `*` | Any server |
+
+- **An empty list, or `true`, means no server at all.** Without the key, the mode is off.
+- **Your tests too:** a test that starts a server and calls it needs `"localhost"` in the list. Requests answered by [`http.fake`](http-client.md#tests-faking-requests) never leave, so they need nothing.
+- **In a web server,** `http.answer` turns this failure into a 403, as for any `Forbidden`, with the message in the body. Handle it with `catch` if visitors shouldn't see which address was refused.
+- **An address is compared as it's written.** `127.0.0.1` isn't `localhost`, and a server's IP address isn't its name.
+- **Paths:** what follows `?` isn't compared. An address with `..` in its path never matches an entry with a path. Paths are checked by `http`; code that opens the connection itself (`net`, `tls`) is checked by server and port only.
+- **A proxy** (`HTTP_PROXY`) is a server as well: list it, along with those reached through it.
+- **Programs started with [`command`](stdlib.md#command-run-other-programs) aren't limited** (`curl` could reach anything): with `"sandbox"`, no program can be started.
+
+`binx build` prints the list with the other settings.
 
 ## The build checks it first
 
@@ -90,10 +132,14 @@ sandbox: on
   network:                allowed
   reading /etc/passwd:    blocked
   writing a file in /tmp: blocked
+  changing permissions:   blocked
   starting a process:     blocked
+  other programs:         blocked
 ```
 
-The program really tries each one, inside its sandbox, reports what the system answered, and exits without running `main`. Without a sandbox, every line says `allowed`.
+The program really tries each one, inside its sandbox, reports what the system answered, and exits without running `main`. For the last line it starts a small program of its own first, which ends with it. Without a sandbox, every line says `allowed`.
+
+**BinX attacks its own sandbox on every change.** About 50 attacks, written in C as code that was taken over would try them, run on macOS and Linux before any change to BinX is accepted: reading a file through a link, emptying one by opening it, reaching the network through `io_uring`, connecting to another program's local socket, writing in its memory, stopping it, starting a program, typing into the terminal, undoing the sandbox. Each runs twice: without the sandbox, where it must work, and inside it, where it must fail. They are in [`tests/sandbox/attacks.c`](https://github.com/binx-lang/compiler/blob/main/tests/sandbox/attacks.c); adding one takes a function and a line.
 
 ## How it works, and where
 
@@ -115,7 +161,7 @@ A sandbox that silently does nothing would be worse than none, so this is the de
 
 ## What it doesn't do
 
-- **It doesn't limit which hosts the program connects to.** The network is on or off. To allow only some hosts, use a firewall (or a Kubernetes network policy) as well.
+- **It doesn't limit which servers the program connects to.** To the system, the network is on or off. [Strict network mode](#strict-network-mode) limits the servers, in BinX's own library. Against exploited C code, add a firewall (or a Kubernetes network policy) as well.
 - **It isn't a separate process.** A bug in C code can still crash the program, or read memory inside it (its own secrets, such as a database password it was given). The sandbox makes sure it can't reach anything *outside* the program. For an outside view of the program's own data, keep secrets only in the services that need them.
 - **It doesn't apply to `binx interp`, the playground or `binx repl`**, which run code inside the `binx` tool itself. `binx run`, `binx test` and built programs use it.
 

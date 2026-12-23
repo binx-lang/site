@@ -81,7 +81,7 @@ fn route(req: http.Request) -> http.Response {
   http.text("not found").status(404)
 }
 
-fn main() {
+fn main() -> ! {
   let book = find(1) catch e {
     print(e.message)
     return

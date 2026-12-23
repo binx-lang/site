@@ -348,7 +348,7 @@ fn app(req: http.Request) -> http.Response {
   http.text("Bonjour from {req.path}")
 }
 
-fn main() {
+fn main() -> ! {
   observe.serve_metrics(9464)
   observe.from_env()
   http.serve(8080, observe.wrap(app))
