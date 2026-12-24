@@ -476,7 +476,8 @@ let site = webauthn.Site(id: "shop.example", name: "Montreal Shop",
   origins: ["https://shop.example"])
 
 // Registering: two requests from the page.
-let begin = site.register(webauthn.User(id: user_id, name: "marie@shop.example"), [])
+let marie = webauthn.User(id: user_id, name: "marie@shop.example")
+let begin = site.register(marie, [])
 let passkey = site.finish_registration(session, answer)
 
 // Signing in: two more.
@@ -505,7 +506,8 @@ fn main() -> ! {
   let name = tzgeo.zone(45.5019, -73.5674) ?? "UTC"
 
   let now = time.now().in_zone(time.zone(name))
-  print("{name}: {now.format("HH:mm")}")          // America/Toronto: 14:05
+  print("{name}: {now.format("HH:mm")}")
+  // America/Toronto: 14:05
 }`,
     "binx",
   );
@@ -513,9 +515,10 @@ fn main() -> ! {
     `import template
 
 fn main() -> ! {
-  let t = template.compile('Bonjour {{ $name }}, {{ $count }} {{ plural($count, "article") }} pour {{ $city | upper }}.')?
-  print(template.render(t, {"name": "Léa", "count": "3", "city": "Laval"})?)
-  // Bonjour Léa, 3 articles pour LAVAL.
+  let t = template.compile('Bonjour {{ $name }}, à {{ $city | upper }}!')?
+
+  print(template.render(t, {"name": "Léa", "city": "Laval"})?)
+  // Bonjour Léa, à LAVAL!
 }`,
     "binx",
   );
@@ -523,10 +526,14 @@ fn main() -> ! {
     `import jsonvalue
 
 fn main() -> ! {
-  let order = jsonvalue.parse('{"id": 1042, "city": "Montréal", "lines": [{"item": "latte", "cents": 525}]}')
+  let order = jsonvalue.parse('{"city": "Montréal", "lines": [{"cents": 525}]}')
 
-  print((order.path("lines[0].cents") ?? jsonvalue.Null).as_int() ?? 0)   // 525
-  print(order.with("city", jsonvalue.string("Laval")).encode())
+  let cents = order.path("lines[0].cents") ?? jsonvalue.Null
+  print(cents.as_int() ?? 0)                     // 525
+
+  let moved = order.with("city", jsonvalue.string("Laval"))
+  print(moved.encode())
+  // {"city":"Laval","lines":[{"cents":525}]}
 }`,
     "binx",
   );
