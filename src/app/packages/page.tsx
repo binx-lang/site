@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Box, FileArchive, FileCode, Lock, Regex, Database, Clock, Cloud, Inbox, ListChecks, Dna, Globe, Landmark, Network, Braces, Sigma, Zap } from "lucide-react";
+import { Activity, ArrowRight, Box, FileArchive, FileCode, Lock, Regex, Database, Clock, Cloud, Inbox, ListChecks, Dna, Globe, Landmark, Network, Braces, Sigma, Zap, Waypoints, Archive, Fingerprint, ImageIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -156,7 +156,7 @@ fn count(path: String) -> Int! {
       none -> break
     }
   }
-  fs.close(f)?
+  f.close()
   n
 }`);
   const cobolCode = await highlight(`import cobol
@@ -432,6 +432,101 @@ fn main() -> ! {
   }
   print(postal.replace_all(text, "$fsa-$ldu"))
   // Montreal H2X-1Y4, Quebec G1R-4P5
+}`,
+    "binx",
+  );
+  const kafkaCode = await highlight(
+    `import kafka
+
+fn main() -> ! {
+  let client = kafka.connect(kafka.brokers(["127.0.0.1:9092"]))?
+
+  let parcel = kafka.record("deliveries", "montreal-1", "to Quebec")
+  let done = client.produce(parcel)?
+  print("written to {done.topic}/{done.partition} at {done.offset}")
+
+  let dispatch = kafka.join_group(client, "dispatch", ["deliveries"])?
+  for r in dispatch.poll()? {
+    print("{r.key_text()}: {r.text()}")          // montreal-1: to Quebec
+  }
+  dispatch.close()
+  client.close()
+}`,
+    "binx",
+  );
+  const s3Code = await highlight(
+    `import s3
+
+fn main() -> ! {
+  let bills = s3.client()?.bucket("cafe-factures")
+
+  bills.put("2026/117.txt", "Latte: 14.37 $".to_bytes())?
+  let bill = bills.get("2026/117.txt")?
+  print("{bill.info.size} bytes")
+
+  // A link that works for 15 minutes.
+  print(bills.presign_get("2026/117.txt", 900)?)
+}`,
+    "binx",
+  );
+  const webauthnCode = await highlight(
+    `import webauthn
+
+let site = webauthn.Site(id: "shop.example", name: "Montreal Shop",
+  origins: ["https://shop.example"])
+
+// Registering: two requests from the page.
+let begin = site.register(webauthn.User(id: user_id, name: "marie@shop.example"), [])
+let passkey = site.finish_registration(session, answer)
+
+// Signing in: two more.
+let start = site.sign_in(her_passkeys)
+let done = site.finish_sign_in(session, answer, her_passkeys)`,
+    "binx",
+  );
+  const imageCode = await highlight(
+    `import fs
+import image
+
+fn main() -> ! {
+  let photo = image.decode(fs.read_bytes("photo.webp"))
+
+  let small = photo.fit(800, 600)
+  fs.write_bytes("small.jpg", image.encode_jpeg(small, 85))
+}`,
+    "binx",
+  );
+  const tzgeoCode = await highlight(
+    `import time
+import tzgeo
+
+fn main() -> ! {
+  // The port of Montreal.
+  let name = tzgeo.zone(45.5019, -73.5674) ?? "UTC"
+
+  let now = time.now().in_zone(time.zone(name))
+  print("{name}: {now.format("HH:mm")}")          // America/Toronto: 14:05
+}`,
+    "binx",
+  );
+  const templateCode = await highlight(
+    `import template
+
+fn main() -> ! {
+  let t = template.compile('Bonjour {{ $name }}, {{ $count }} {{ plural($count, "article") }} pour {{ $city | upper }}.')?
+  print(template.render(t, {"name": "Léa", "count": "3", "city": "Laval"})?)
+  // Bonjour Léa, 3 articles pour LAVAL.
+}`,
+    "binx",
+  );
+  const jsonCode = await highlight(
+    `import jsonvalue
+
+fn main() -> ! {
+  let order = jsonvalue.parse('{"id": 1042, "city": "Montréal", "lines": [{"item": "latte", "cents": 525}]}')
+
+  print((order.path("lines[0].cents") ?? jsonvalue.Null).as_int() ?? 0)   // 525
+  print(order.with("city", jsonvalue.string("Laval")).encode())
 }`,
     "binx",
   );
@@ -908,6 +1003,28 @@ fn main() -> ! {
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Waypoints className="text-brand size-5" />
+                  <h3 className="me-auto">kafka</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/kafka</span>
+                </div>
+                <p className="home-body mt-3">
+                  A Kafka client written in BinX: a producer that never writes twice when it retries, consumer groups that share the work and take it over when one stops, topics and offsets to manage, and gzip, snappy, lz4 or zstd.
+                </p>
+                <p className="home-body mt-3">
+                  TLS, client certificates, SCRAM and OAuth. Tested against Redpanda and Apache Kafka; every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/kafka" className="home-link inline-flex items-center gap-1">
+                    kafka <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: kafkaCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <Network className="text-brand size-5" />
                   <h3 className="me-auto">nats</h3>
                   <span className="home-tag">binx add github.com/binx-packages/nats</span>
@@ -968,6 +1085,10 @@ fn main() -> ! {
                   Unary and streaming calls, TLS and mutual TLS, deadlines, metadata, compression, interceptors, retries, load balancing, keepalive, graceful
                   stop, and the health and reflection services grpcurl and Postman use. gRPC&apos;s official interop tests pass both ways against Google&apos;s
                   Go implementation, and every line is covered.
+                </p>
+                <p className="home-body mt-3">
+                  The same service also speaks Connect and gRPC-Web, with JSON or binary messages, so a browser calls it directly. It passes all 13,355 of
+                  Connect&apos;s own conformance tests.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-4">
                   <a href="https://github.com/binx-packages/grpc" className="home-link inline-flex items-center gap-1">
@@ -1094,6 +1215,147 @@ fn main() -> ! {
                 </a>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: regexCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Archive className="text-brand size-5" />
+                  <h3 className="me-auto">s3</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/s3</span>
+                </div>
+                <p className="home-body mt-3">
+                  File storage on Amazon S3, MinIO, RustFS and whatever speaks the same language: upload, download, list, copy, delete, and links that expire. Files of any size go in parts, and a download cut half way goes on where it stopped.
+                </p>
+                <p className="home-body mt-3">
+                  Credentials and regions as Amazon&apos;s own tools find them. Tested against MinIO and RustFS, and on a network that breaks 200 different ways; every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/s3" className="home-link inline-flex items-center gap-1">
+                    s3 <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: s3Code }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Fingerprint className="text-brand size-5" />
+                  <h3 className="me-auto">webauthn, x509 and cbor</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/webauthn</span>
+                </div>
+                <p className="home-body mt-3">
+                  Passkeys: your users sign up and sign in with their fingerprint, their face or a security key, with no password to steal. Every check of the specification, with ES256, RS256 and EdDSA keys.
+                </p>
+                <p className="home-body mt-3">
+                  It stands on two packages you can use alone: x509 reads, checks and makes certificates, and cbor reads and writes CBOR. Tested with the specification&apos;s examples and a real browser; every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/webauthn" className="home-link inline-flex items-center gap-1">
+                    webauthn <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/x509" className="home-link inline-flex items-center gap-1">
+                    x509 <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/cbor" className="home-link inline-flex items-center gap-1">
+                    cbor <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: webauthnCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ImageIcon className="text-brand size-5" />
+                  <h3 className="me-auto">image</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/image</span>
+                </div>
+                <p className="home-body mt-3">
+                  Reads PNG, JPEG, GIF and WebP, animations included; resizes, crops, rotates and draws; writes PNG and JPEG. Photos come out turned the way the camera was held.
+                </p>
+                <p className="home-body mt-3">
+                  Damaged and hostile files give an error, never a crash, and a tiny file that claims to be a huge picture is refused before it&apos;s unpacked. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/image" className="home-link inline-flex items-center gap-1">
+                    image <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: imageCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Globe className="text-brand size-5" />
+                  <h3 className="me-auto">tzgeo</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/tzgeo</span>
+                </div>
+                <p className="home-body mt-3">
+                  The time zone of any place on Earth, from its latitude and longitude, seas included. No network and no file to ship: the borders are part of your program.
+                </p>
+                <p className="home-body mt-3">
+                  Of 1.8 million random places at least 50 metres from a border, none was wrong. The borders come from OpenStreetMap: © OpenStreetMap contributors, under the ODbL.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/tzgeo" className="home-link inline-flex items-center gap-1">
+                    tzgeo <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tzgeoCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileCode className="text-brand size-5" />
+                  <h3 className="me-auto">template</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/template</span>
+                </div>
+                <p className="home-body mt-3">
+                  Blade templates, as Laravel writes them: layouts, components, loops, conditions and escaping, for pages, emails and SMS. A template can&apos;t run code or read files.
+                </p>
+                <p className="home-body mt-3">
+                  Money and dates the Quebec way by default, 80 functions and your own, and errors that name the line and the column. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/template" className="home-link inline-flex items-center gap-1">
+                    template <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: templateCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Braces className="text-brand size-5" />
+                  <h3 className="me-auto">jsonvalue and jsonschema</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/jsonvalue</span>
+                </div>
+                <p className="home-body mt-3">
+                  JSON whose shape you don&apos;t know beforehand: read it into a tree, walk it with simple paths, change it and write it back, with every number kept as it was written.
+                </p>
+                <p className="home-body mt-3">
+                  jsonschema checks documents against a JSON Schema (drafts 2020-12, 2019-09 and 7) and passes the official test suite of all three. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jsonvalue" className="home-link inline-flex items-center gap-1">
+                    jsonvalue <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/jsonschema" className="home-link inline-flex items-center gap-1">
+                    jsonschema <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonCode }} />
             </article>
           </div>
         </div>

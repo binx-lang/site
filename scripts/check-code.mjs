@@ -6,6 +6,7 @@
 // Samples are written in the pages under src/app (and src/components/home) as
 // bx`...` template literals. Each one is type-checked with `binx check`;
 // a complete program (one with `fn main`) is also built with `binx build`.
+// The complete programs of the package cards, highlight(`...`), are too.
 // Exit code 1 when one fails, with the compiler's message.
 //
 // Packages: a sample that imports a module outside the standard library
@@ -46,6 +47,17 @@ for (const file of files) {
     const line = text.slice(0, m.index + m[0].indexOf("bx`")).split("\n").length;
     samples.push({ where: `${path.relative(root, file)}:${line}`, code: m[1] });
   }
+  // The package cards: highlight(`...`), where only a whole program can be
+  // checked (others show a part, or another language).
+  for (const m of text.matchAll(/highlight\(\s*`((?:\\[^]|[^`\\])*)`/g)) {
+    if (m[1].includes("${") && !m[1].includes("\\${")) continue;
+    const code = new Function(`return \`${m[1]}\`;`)();
+    if (!/^import \w+|^fn /m.test(code) || !/^fn main\(/m.test(code)) continue;
+    // A part shown beside a program: its types or messages are elsewhere.
+    if (/^\/\/ Elsewhere|^fn charge\(order: Order\)/m.test(code)) continue;
+    if (code.includes(", send_receipt)") && !code.includes("fn send_receipt")) continue;
+    samples.push({ where: `${path.relative(root, file)}:${text.slice(0, m.index).split("\n").length}`, code });
+  }
   for (const m of text.matchAll(/[=(,:]\s*proto`([^`]*)`/g)) protos.push(m[1]);
 }
 
@@ -64,7 +76,7 @@ function project(code) {
   }
   const local = process.env.BINX_PACKAGES;
   const dependencies = Object.fromEntries(
-    Object.keys(deps).map((n) => [n, local ? path.resolve(local, n) : `github.com/binx-packages/${n}@main`]),
+    Object.keys(deps).map((n) => [n, local ? path.resolve(local, n.replaceAll("_", "-")) : `github.com/binx-packages/${n.replaceAll("_", "-")}@main`]),
   );
   return { dependencies, pb };
 }
