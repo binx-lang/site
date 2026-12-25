@@ -228,7 +228,7 @@ Differences between your own modules and package modules:
 
 - Unused variables, unused imports and unreachable code are errors only in your own modules.
 - An `@unchecked` setting in a package is ignored (and the build says so) unless the project's `binx.json` lists that package in `"build": {"allow_unchecked": [...]}`.
-- A package may import the standard modules that reach outside the program (`net`, `tls`, `http`, `fs`, `sqlite`, `env`, `command`) only if the project's `"permissions"` allows it; a forbidden import is a build error.
+- A package may import the standard modules that reach outside the program (`net`, `tls`, `http`, `websocket`, `fs`, `sqlite`, `env`, `command`) only if the project's `"permissions"` allows it; a forbidden import is a build error.
 
 The package format, resolution and signing are specified in the packages part.
 
@@ -286,17 +286,17 @@ fn main() {
 | `Float` | IEEE 754 binary64 | yes | yes | yes | no | yes |
 | `Decimal` | exact decimals, at most 38 digits | yes | yes | yes | no | yes |
 | `Bool` | `true`, `false` | yes | no | yes | no | yes |
-| `String` | immutable valid UTF-8 text | yes | no | yes | yes | yes |
-| `Bytes` | immutable byte sequences | yes | no | no | no | no |
-| `List[T]` | ordered sequences | no | no | no | no | if `T` is |
-| `Map[K, V]` | insertion-ordered maps | no | no | no | no | if `V` is |
+| `String` | immutable valid UTF-8 text | yes | yes | yes | yes | yes |
+| `Bytes` | immutable byte sequences | yes | yes | no | no | no |
+| `List[T]` | ordered sequences | if `T` is | no | no | no | if `T` is |
+| `Map[K, V]` | insertion-ordered maps | if `V` is | no | no | no | if `V` is |
 | `T?` | a `T`, or `none` | no | no | no | no | if `T` is |
 | `T!`, `!` | a `T` (nothing for `!`), or an `Error` | no | no | no | no | no |
 | `Channel[T]` | a shared channel | no | no | no | no | no |
 | `Process` | a shared process handle | no | no | no | no | no |
 | `fn(A, B) -> R` | functions and closures | no | no | no | no | no |
-| record `type` | records with named fields | no | no | no | no | if every field is |
-| `enum` | one of several cases | no | no | no | no | no |
+| record `type` | records with named fields | if every field is | no | no | no | if every field is |
+| `enum` | one of several cases | if every field is | no | no | no | no |
 | `Error`, `Failure` | built-in record and enum (2.11) | no | no | no | no | no |
 | `Json` | only as a parameter type (2.13) | | | | | |
 
@@ -531,7 +531,7 @@ A `String` is an immutable sequence of bytes that is always valid UTF-8. Every o
 - `s.slice(a, b)` is bytes `a` up to (not including) `b`. It panics with `string slice out of range` when not `0 <= a <= b <= len()`, and with `string slice would cut a character in half` when `a` or `b` is not at a character boundary. These checks are never turned off.
 - `s.find(t)` gives `Int?`, a byte position.
 - Strings cannot be indexed with `[]`.
-- `==` and `!=` compare bytes. `<`, `>`, `<=`, `>=` are not defined on strings.
+- `==` and `!=` compare bytes. `<`, `>`, `<=`, `>=` compare byte by byte, as unsigned numbers; a string that begins another comes before it.
 - `+` joins two strings. A string never joins with a non-string: `"total: " + 5` is an error; use interpolation.
 - `"...{e}..."` (interpolation) puts the text of `e` into the string. `e` must be `Int`, `Float`, `Decimal`, `Bool` or `String`. Numbers are written as `print` writes them. Other types are an error (`cannot put List[Int] into a string`).
 - `lower()` and `upper()` change ASCII letters only.
@@ -573,7 +573,12 @@ A list is an ordered sequence of values of one type `T`. Indexes start at 0.
 - `xs.len()`, `xs.push(x)` (appends; needs a `var`, 3.3), `xs.join(sep)` (only for `List[String]`), and `List.filled(n, v)` (a new list of `n` copies of `v`; panics if `n < 0`).
 - `xs[i] = v` and compound assignments on items need the list's root variable to be a `var`.
 - `[]` alone has no item type: it needs a type from context (`var xs: List[Int] = []`).
-- Lists have no `==`.
+- `xs == ys` is true if they have the same length and `xs[i] == ys[i]` for every `i`. It needs a `T` that can be compared (4.4), or an optional of one.
+- **Reading**: `contains(v)` gives `Bool`, `find(v)` the first index of an item equal to `v` (`Int?`); both need a `T` that can be compared. `first()` and `last()` give `T?`, `none` for an empty list. `slice(a, b)` gives a new list of the items `a .. b-1`; it panics unless `0 <= a <= b <= len()`.
+- **Changing** (each needs a `var`, 3.3): `pop()` removes the last item and gives it (`T?`); `insert(i, v)` panics unless `0 <= i <= len()`; `remove_at(i)` removes and gives an item, and panics unless `0 <= i < len()`; `truncate(n)` keeps the first `n` items and panics if `n < 0`; `reverse()`.
+- `first`, `last` and `pop` are errors when `T` is an optional.
+- **`List[Byte]`** keeps each item in one byte. `Byte` is only an item type, never the type of a value. Reading an item (`xs[i]`, `for`, `first`, `pop`, the functions given to `sort_by` and `sort_with`) gives an `Int` from 0 to 255. Storing one (`xs[i] = v`, `push`, `insert`, a literal, `List.filled`) takes an `Int`; outside 0 to 255 it's an error when compiling if `v` is a number written there, and otherwise panics with `N doesn't fit in a byte (0 to 255)`, in every build mode. `contains` and `find` take any `Int`. `xs.append(b)` adds the bytes of `b: Bytes` at the end, `xs.to_bytes()` gives `Bytes`, and `b.to_list()` on `Bytes` gives a `List[Byte]`. It's a type of its own: a `List[Int]` isn't one.
+- **Sorting** is stable. `sort()` orders `Int`, `Float`, `Decimal`, `String` and `Bytes`, smallest first; for `Float`, `-0.0` comes before `0.0` and every `NaN` last. `sort_by(key)` takes a function from `T` to one of those types and orders by what it gives (`-0.0` and `0.0` are then equal). `sort_with(before)` takes a `fn(T, T) -> Bool` that says if its first argument goes before its second. How many times these functions are called, and on which items, is not defined. If `before` contradicts itself, the result is the same items in an undefined order.
 
 ```binx
 fn main() {
@@ -618,7 +623,7 @@ A map associates keys with values.
 - Keys are hashed with a seed chosen at random when the program starts. The seed never affects the iteration order or any other observable result, only speed.
 - A `for` loop cannot iterate over a map directly; iterate `m.keys()` or `m.values()`.
 - `m["a"]["b"] = 1` is an error: `m["a"]` is an optional. Read the inner map, change it, store it back.
-- `{}` alone needs a type from context. Maps have no `==`.
+- `{}` alone needs a type from context. Two maps are equal if they have the same keys, each with an equal value; the order of the keys doesn't count.
 
 ```binx
 fn main() {
@@ -896,7 +901,7 @@ fn main() {
 
 ### 2.13 Records (`type`), enums and `Json`
 
-**Records.** `type Name { field: Type ... }` declares a record with named fields, any number of them. A value is made with all fields given, either all positionally, in declaration order (`City("Laval", 438366)`), or all by name in any order (`City(people: 438366, name: "Laval")`). Mixing is an error. `r.field` reads a field. `r.field = v` and compound assignments need the root variable to be a `var`. A record type must not contain itself through non-optional record fields (`type `Node` contains itself, so it could never be created`); `next: Node?` and `children: List[Node]` are allowed.
+**Records.** `type Name { field: Type ... }` declares a record with named fields, any number of them. A value is made with its fields given, either all positionally, in declaration order (`City("Laval", 438366)`), or all by name in any order (`City(people: 438366, name: "Laval")`). Mixing is an error. A field may have a default (`city: String = "Montreal"`), a fixed value: by name, any field with a default may be left out; positionally, the last fields may be, when every field left out has a default. Leaving a field out is the same as giving its default. `r.field` reads a field. `r.field = v` and compound assignments need the root variable to be a `var`. A record type must not contain itself through non-optional record fields (`type `Node` contains itself, so it could never be created`); `next: Node?` and `children: List[Node]` are allowed.
 
 **Enums.** `enum Name { Case ... Case(field: Type, ...) }` declares a type whose values are one of its cases. A case with fields is made like a record (`Card("4242", 1250)`, or with names). A case without fields is written as a bare name (`Cash`, or `module.Cash`). Case names share the module's namespace with types and functions. An enum may refer to itself in a case's fields, as long as at least one of its cases can be made without a value of the enum (directly or through records): otherwise no value could ever be created, and it is an error (`` every case of `Chain` needs a `Chain` value, so none could ever be created``).
 
@@ -910,7 +915,7 @@ fn main() {
 }
 ```
 
-Enums have no `==` and cannot be interpolated or encoded to JSON; use `match`.
+Two values of an enum are equal if they are the same case with equal fields. Enums cannot be interpolated or encoded to JSON; use `match`.
 
 **`Json`.** `Json` may only be the type of a function parameter. Such a parameter accepts any value of an encodable type (`Int`, `Float`, `Decimal`, `Bool`, `String`, lists, maps and optionals of those, and records made only of those); the caller converts the argument to JSON text, and inside the function the parameter is a `String`. `json.decode(text)` reads the type expected where its value goes, which must be an optional (`let u: User? = json.decode(text)`); it gives `none` for text that does not fit.
 
@@ -1042,7 +1047,7 @@ fn main() {
 
 A case pattern with names must name every field, in order (`_` skips one), or none. There are no patterns for `Float`, `Decimal`, records or lists, and no nested patterns.
 
-**Exhaustiveness.** A `match` must handle every possible value: an optional needs `some(...)` and `none`; a `Bool` needs `true` and `false`; an enum needs every case; any other type needs `_`. A `_` arm makes any match exhaustive. Otherwise the error is `this `match` does not handle every possible value`, listing missing enum cases. An arm whose pattern repeats an earlier one is allowed and is never reached, because arms are tried in order (4.5). A `match` on `none` itself is an error (`this value is always none`).
+**Exhaustiveness.** A `match` must handle every possible value: an optional needs `some(...)` and `none`; a `Bool` needs `true` and `false`; an enum needs every case; any other type needs `_`. A `_` arm makes any match exhaustive. Otherwise the error is `this `match` does not handle every possible value`, listing missing enum cases. Arms are tried in order (4.5), so an arm after `_`, or one that repeats an earlier arm's pattern, is an error (`this arm never runs`). A name inside a pattern is a new variable: naming it after a failure kind (`err(NotFound)`) or after a case of the enum it would hold is an error too, because it would take every value. A `match` on `none` itself is an error (`this value is always none`).
 
 ```binx-error
 // error: this `match` does not handle every possible value
@@ -1050,6 +1055,18 @@ fn main() {
   let n = 3
   match n {
     1 -> print("one")
+  }
+}
+```
+
+```binx-error
+// error: this arm never runs
+fn main() {
+  let n = 3
+  match n {
+    1 -> print("one")
+    1 -> print("one again")
+    _ -> print("many")
   }
 }
 ```
@@ -1074,6 +1091,8 @@ fn main() {
 
 Comparisons do not chain (`1 < 2 < 3` is an error: `comparisons cannot be chained`). Mixing operand types is always an error (`` `*` cannot be used with Float and Int``), except for the literal conversions of 2.1.
 
+A call that is a statement, or the last line of a `-> !` function, must not give a value: `` `f(x)` gives Int, and nothing uses it``. The exceptions are a call whose type is a result (3.7: its failure passes up), `m.remove(k)`, `ch.receive()`, and a function marked `@ignorable` (3.8). `let _ = f(x)` drops a value on purpose.
+
 ### 3.8 Function settings
 
 A function may be preceded by settings, one per line:
@@ -1081,6 +1100,9 @@ A function may be preceded by settings, one per line:
 | Setting | Effect on meaning |
 |---|---|
 | `@inline`, `@noinline`, `@cold` | none (speed hints only) |
+| `@ignorable` | none: a call of the function may be a statement although it gives a value |
+| `@sql(p, ...)`, `@html(p, ...)`, `@code(p, ...)` | none: an argument for the String parameter `p` must hold only the program's own text of that kind. Own text is a literal, a constant, a value whose type holds no text, the answer of a function marked `@trusted` (or `@trusted` with that kind), and what is built only from own text; inside the function, `p` is own text. Such a function can't be used as a value |
+| `@trusted`, `@trusted(sql, html, code)` | none: the function's answer is own text, of every kind or of those named |
 | `@unchecked(overflow)` | `+ - *` on `Int` wrap instead of panicking in this function (2.3) |
 | `@unchecked(bounds)` | list index and byte position checks are removed in this function; a bad index is undefined behaviour |
 | `@unchecked` | both |
@@ -1248,7 +1270,11 @@ As defined in 2.3 to 2.5. Summary of run-time failures:
 
 ### 4.4 Comparisons
 
-`==` on `Int`, `Bool` compares values; on `String` and `Bytes`, the bytes; on `Float`, IEEE equality; on `Decimal`, numeric value. `<`, `<=`, `>`, `>=` compare numbers of one type. There is no ordering of strings and no comparison of structured values.
+`==` on `Int`, `Bool` compares values; on `String` and `Bytes`, the bytes; on `Float`, IEEE equality; on `Decimal`, numeric value. `<`, `<=`, `>`, `>=` compare two numbers of one type, two `String`s or two `Bytes` (byte by byte, 2.6).
+
+Structured values of one type are compared part by part: records field by field, enums by case and then its fields, lists by length and items, maps by keys and values. Inside them, two optionals are equal if both are `none`, or both hold equal values. As parts are compared with `==`, a value holding a `NaN` is not equal to itself. The order in which parts are compared is not defined, and can't be observed: comparing never panics.
+
+`==` is a compile error for an optional itself (`x == none`; use `match` or `??`), a result, a function, a channel, a process, `Received[T]`, and any type with one of these last five inside.
 
 ### 4.5 Control flow
 
@@ -1276,8 +1302,7 @@ fn main() {
   print(xs.len(), " ", count, " ", n)
   match 1 {
     1 -> print("first arm")
-    1 -> print("second arm")
-    _ -> print("other")
+    _ -> print("any other")
   }
 }
 
@@ -1341,7 +1366,7 @@ fn main() {
 ### 4.11 `assert` and `assert_eq`
 
 - `assert(c)` panics with `assertion failed` when `c` is `false`. `assert(c, message)` panics with `message`.
-- `assert_eq(actual, expected)` evaluates each argument once, compares them with `==` (so they must be of a type `==` accepts), and panics with `assert_eq failed: got A, expected E` when they differ.
+- `assert_eq(actual, expected)` evaluates each argument once, compares them with `==` (so they must be of a type `==` accepts), and panics with `assert_eq failed: got A, expected E` when they differ. A number, a `Bool` or a `String` is written as inside a string; anything else as `dump` writes it.
 - A user function named `assert` or `assert_eq` is accepted but never called: these names always mean the built-ins.
 
 ```binx
@@ -1554,7 +1579,7 @@ If a crashed process was expected to send something, its receivers may wait fore
 | `process.link(p)` | links the caller and `p`: if either crashes or is stopped, the other is stopped with `a linked process crashed: ...`; a normal finish stops nobody |
 | `process.supervise(children)` | restarts children that crashed or were stopped by a memory limit (5.7), with their original arguments; a child stopped on purpose (`stop`, a link) isn't restarted; gives up after 5 restarts within 10 seconds (or the limits of `supervise_with`), stops the other children and gives `Crashed` |
 | `process.register(p, name)`, `named(name)`, `unregister(name)` | process names, removed when the process ends |
-| `process.set_priority(level)` | `High`, `Normal` (default) or `Low` for the calling process |
+| `level.set_priority()` | `High`, `Normal` (default) or `Low` for the calling process |
 | `process.limit_memory(size)`, `share_memory(size)` | memory limits (5.7) |
 
 **When a stop takes effect.** A process asked to stop:

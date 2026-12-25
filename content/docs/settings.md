@@ -10,7 +10,7 @@ Everything in BinX you can change, in one place: what it does, how to set it, an
 
 Three rules hold for all of them:
 
-- **A setting that weakens a check is always shown.** `binx build`, `run`, `test` and `check` list them under `settings:`, with where each is written, and that list can't be turned off.
+- **A setting that weakens a check is always shown.** `binx build`, `run`, `test` and `check` list the ones in `binx.json` and in the code under `settings:`, with where each is written, and that list can't be turned off. For a flag such as `--unchecked`, `binx build` prints a note.
 - **A setting BinX doesn't know stops the build** and says what it expects, instead of being ignored. A typo never silently does nothing.
 - **The narrowest one wins.** A function's `@checked` wins over the project's profile; a command-line `--profile` wins over `binx.json`; `--strict` turns every check back on over everything.
 
@@ -58,6 +58,8 @@ Three rules hold for all of them:
 | `binx` | The oldest binx the project builds with: an older one stops with "this needs binx 0.2 or newer" before anything else | `">= 0.2"`, `">= 0.2.1"` | none (`binx init` writes the version it is) | [Packages](packages.md#binxjson) |
 | `offline` | `true`: every command builds from what's here (`vendor/`, the shared store, `binx.lock`) and never reaches the network | `true`, `false` | `false` | [Building offline](packages.md#building-offline---offline) |
 | `dependencies` | Packages: the name you `import` → where it comes from | `"github.com/acme/money@1.2.0"`, a URL, a branch, `"../folder"` | none | [Packages](packages.md#binxjson) |
+| `replace` | Takes a package from somewhere else, for your project and every package that asks for it. A package's own `replace` is ignored | `{"github.com/acme/money": "../money"}`, or a repository with its version | none | [Your own copy of a package](packages.md#your-own-copy-of-a-package-replace) |
+| `packages.wait_days` | How many days a new version waits before `binx add` and `binx update` take it. One you ask for by number, or that fixes a known security problem, doesn't wait | a whole number from `0` (no wait) to `365` | `7` | [New versions wait](packages.md#new-versions-wait) |
 | `build.profile` | Which checks to turn off in your code, as another language's fast build does | `"safe"`, `"go"`, `"rust"`, `"c"` | `"safe"` | [Profiles](cli.md#profiles-another-languages-trade-offs) |
 | `build.top` | Whether [`binx top`](cli.md#binx-top) can watch the built program | `true`, `false` | `false` for `binx build`, `true` for `binx run` | [`binx top`](cli.md#binx-top) |
 | `build.allow_unchecked` | Packages whose own `@unchecked` settings apply (others' are ignored) | package names | none | [Safety](packages.md#safety) |
@@ -67,8 +69,10 @@ Three rules hold for all of them:
 | `processes.channels` | `"sized"`: every `channel()` in your code must have a size, so no queue can grow without end; one without is a build error at its line | `"sized"`, `"any"` | `"any"` | [Channels with a size](concurrency.md#channels-with-a-size-a-slow-reader-slows-the-writer) |
 | `signatures` | How strict package signatures are | `"checked"`: a signer, once seen, can't change; `"required"`: every package signed; `"pinned"`: signed by a key listed in `signers` | `"checked"` | [Signed packages](packages.md#signed-packages) |
 | `signers` | The keys allowed to sign each package, by fingerprint | `{"github.com/acme/money": ["SHA256:..."]}` | none: the first signer seen is recorded in binx.lock | [Signed packages](packages.md#signed-packages) |
-| `sandbox` | What the operating system lets the program do, from its first line: the network or not, which folders it reads and writes, never starting other programs. Code that needs more is a build error at its `import` | `true` (nothing), `{"network": true, "read": [...], "write": [...], "unsupported": "warn"}` | none | [The sandbox](sandbox.md) |
+| `sandbox` | What the operating system lets the program do, from its first line: the network or not, which folders it reads and writes, never starting other programs. Code that needs more is a build error at its `import` | `true` (nothing), `{"network": true, "read": [...], "write": [...], "temp": true, "unsupported": "warn"}` | none | [The sandbox](sandbox.md) |
 | `strict_network` | Strict network mode: the only servers the program may connect to. Anything else fails with `Forbidden`, whichever package asks | a list like `["https://api.stripe.com", "*.example.com", "https://api.example.com/v1/*", "db.example.com:5432"]`; `[]` or `true`: none | off: any server | [Strict network mode](sandbox.md#strict-network-mode) |
+| `traps` | Fake variables and files that no honest code touches: one that is touched warns. `then`: `"warn"` or `"stop"` (the program); `every`: the seconds between two warnings about the same trap | `{"env": ["OLD_ADMIN_KEY"], "files": ["config/passwords.txt"], "then": "warn", "every": 60}`; up to 64 | none (`then`: `"warn"`, `every`: `60`) | [Traps](security-guide.md#8-set-traps) |
+| `behaviour` | What happens when the program does something `binx.behaviour` doesn't list (a file next to `binx.json`, written by `binx test --record`) | `"warn"`, `"refuse"` (it fails), `"off"` | `"warn"`; without the file, nothing | [The behaviour list](security-guide.md#9-hold-it-to-what-it-does) |
 | `permissions` | What each package may reach: the network, files, environment variables, other programs, C code. A package reaching more, or one the list doesn't name, is a build error at its `import` line | `{"postgres": ["network"], "money": []}`; kinds `"network"`, `"files"`, `"environment"`, `"programs"`, `"c"` | none: packages may reach nothing (`binx add` and `binx allow` write the list, `binx check --permissions` shows what each uses) | [Permissions](packages.md#permissions-what-a-package-can-reach) |
 
 Sizes are written as text: `"512 KB"`, `"256 MB"`, `"2 GB"` (also `B`, `K`, `M`, `G`, with or without a space, in any case).
@@ -96,7 +100,7 @@ For `binx build`, `binx run` and `binx test`:
 |---|---|---|
 | `--profile <name>` | A profile for this build: `safe`, `go`, `rust`, `c` (wins over `binx.json`) | [Profiles](cli.md#profiles-another-languages-trade-offs) |
 | `--no-preempt` | No time slices: a process runs until it waits or finishes. For batch jobs, never servers | [Build](cli.md#binx-build) |
-| `--unchecked` | No overflow or index checks in your code (both). For experiments; prefer a profile or `@unchecked` | [Security](security.md#--unchecked-speed-in-exchange-for-safety) |
+| `--unchecked` | No overflow or index checks in your code and packages (both). For experiments; prefer a profile or `@unchecked` | [Security](security.md#--unchecked-speed-in-exchange-for-safety) |
 | `--like-c` | Experimental: `--unchecked --no-preempt`, plus C's overflow rules and fixed 8 MB stacks (called `--bare-metal` until December 2026; the old name now stops with an error that names this one) | [Which mode to use](cli.md#which-mode-to-use) |
 | `--strict` | Every check on, ignoring `@unchecked` and the profile (audits; `binx test` uses it to compare) | [Build](cli.md#binx-build) |
 | `--with-top` / `--no-top` | Whether `binx top` can watch the program (wins over `binx.json`; `binx run` includes it unless `--no-top`) | [`binx top`](cli.md#binx-top) |
@@ -151,7 +155,7 @@ Other commands:
 | `binx tags [<name>...] [--json] [--all] [--in <folder>]` | List the code marked `#[Tag(...)]`: every tag, or each place with all the names given; `--json` for tools, `--all` also reads downloaded packages, `--in` another folder ([`binx tags`](cli.md#binx-tags)) |
 | `binx top [<pid>] [--once] [--all]` | Watch a running program's processes; `--once` prints one snapshot, `--all` lists every process ([`binx top`](cli.md#binx-top)) |
 | `binx skills install [--project \| --dir <folder>]` | Where to install the skills for AI assistants ([AI assistants](ai-assistants.md)) |
-| `binx add <repo>[@version] [--as <name>]` | Add a package, under another name with `--as` |
+| `binx add [--exact] <repo>[@version] [--as <name>]` | Add a package, under another name with `--as`; `--exact` adds one whose name [looks like a known package's](packages.md#names-that-look-alike) |
 
 ## Settings on a function: one function
 
@@ -178,6 +182,9 @@ fn checksum(data: Bytes) -> Int {
 | `@checked` | Every check on here, whatever the profile turns off elsewhere |
 | `@inline` | Copy the function into each place that calls it |
 | `@noinline` | Never do that |
+| `@ignorable` | A call may leave its answer unused |
+| `@sql(name)`, `@html(name)`, `@code(name)` | The parameter `name` takes only text the program wrote itself ([Text that is code](attributes.md#text-that-is-code)) |
+| `@trusted`, `@trusted(sql)`, `@trusted(html)`, `@trusted(code)` | The function's answer counts as such text |
 | `@cold` | The function rarely runs (an error path) |
 
 And one operation at a time: `a +% b`, `a -% b`, `a *% b` wrap around on purpose, for hashes and checksums.
@@ -209,7 +216,9 @@ For a compiled program, where it runs:
 | `BINX_SYSTEM_MALLOC=1` | Use the system's `malloc` (slower; for memory tools like `leaks`) |
 | `BINX_PROFILE=path` | Sample where the program spends its time and memory, written to `path` at exit (what `binx profile` sets; use `binx profile` rather than this) |
 | `BINX_DUMP_DEPTH=N` | How many values inside one another `dump` and `dd` show before `...` (1 to 1000; default 100) ([details](language.md#debugging-with-dump-and-dd)) |
+| `BINX_TLS_GROUPS=list` | The key exchanges TLS offers and accepts, in your order: `X25519MLKEM768`, `X25519`, `P-256` and `P-384`, with commas between them (default: all of them, in this order) ([details](stdlib.md#quantum-computers)) |
 | `SSL_CERT_FILE`, `SSL_CERT_DIR` | Which certificate authorities HTTPS trusts, instead of the system's ([TLS](stdlib.md)) |
+| `TMPDIR` | The folder for temporary files, `$TMP` in [`binx.behaviour`](security-guide.md#9-hold-it-to-what-it-does) (default `/tmp`) |
 | `TZ=America/Montreal` | The zone `time.zone("Local")` gives (default: the computer's, from `/etc/localtime`) |
 | `ZONEINFO=path` | A folder of time zone files, looked in first (for a container without `/usr/share/zoneinfo`) |
 
@@ -227,6 +236,7 @@ For the compiler:
 | `BINX_KITS_URL=url-or-folder` | Where kits are downloaded from: a mirror, or a folder of kit files (offline computers) |
 | `BINX_KITS_SUMS=path` | A `SHA256SUMS` file to check kits against instead of the checksums inside BinX, for kits you build yourself with `kits/build.sh` |
 | `BINX_ADVISORIES_URL=url-or-file` | Where `binx audit` reads the advisories list: a mirror's address, or a file. Default: `advisories.json` in binx-packages/packages |
+| `BINX_SEEN_URL=url-or-file` | Where `binx add`, `binx update` and `binx outdated` read when each package version was first seen (see [New versions wait](packages.md#new-versions-wait)): a mirror's address, or a file. Default: `seen.json` in binx-packages/packages |
 | `PATH` | `binx task` runs commands with binx's own folder first on it, so `binx` in a task is the binx running it. Tasks also get `BINX_TASK`, the running task's name |
 | `BINX_LLD=path` | A linker of your own (`ld.lld`) for `--target`, instead of the kit's |
 | `BINX_LLVM=0` | Compile everything with BinX's own back end, without LLVM |

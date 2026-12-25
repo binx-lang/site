@@ -77,7 +77,31 @@ fn test_an_order_is_saved() -> ! {
 
 The message is the failure's own, without a source line: the failure was made where it happened, not in the test. Rust tests do the same with `-> Result`.
 
-`assert_eq` compares with `==`, so it works with `Int`, `Float`, `Decimal`, `Bool` and `String` values, and it evaluates each side once. Write the value you got first and the value you expected second, so the message reads the right way round.
+`assert_eq` compares with `==`, so it works with numbers, text, lists, Maps, enums and your own types, and it evaluates each side once. Write the value you got first and the value you expected second, so the message reads the right way round.
+
+**Compare whole values.** One `assert_eq` on a list or a type checks every item and every field, and its message shows both sides whole:
+
+```
+import order.{Line, parse}
+
+fn test_the_lines_of_an_order() {
+  let order = parse("latte 5.25, croissant 7.25")
+  assert_eq(order.lines, [Line("latte", 5.25), Line("croissant", 7.50)])
+}
+```
+
+```
+  ✗ the lines of an order
+      panic: assert_eq failed: got [
+        order.Line { item: "latte", price: 5.25 },
+        order.Line { item: "croissant", price: 7.25 },
+      ], expected [
+        order.Line { item: "latte", price: 5.25 },
+        order.Line { item: "croissant", price: 7.50 },
+      ] (at order_test.bx:5)
+```
+
+A value longer than 80 columns gets one line per item, and a [`#[Sensitive]`](attributes.md) field shows as `[hidden]`. `assert_eq(names, [])` checks for an empty list. An optional needs a default first: `assert_eq(names.first() ?? "", "Ana")`.
 
 `assert`, `assert_eq` and `panic` aren't only for tests. They work in any BinX program, and a failure stops only the process it happens in, like any other panic. An `assert` with a plain message inside a fast number-crunching function costs one comparison: the function keeps its full speed.
 
@@ -102,7 +126,7 @@ binx test money_test.bx        # one file
 binx test src/billing          # one folder
 binx test --filter taxes       # tests (or files) whose name contains "taxes"
 binx test --timeout 30         # allow 30 s per test instead of 10
-binx test --unchecked          # run the tests the way --unchecked builds run
+binx test --unchecked          # run the tests with and without the checks, and compare
 binx test --coverage           # also show which lines of your code the tests ran
 binx test --min 80             # fail if the tests run less than 80% of your code
 binx test --seeds 1000         # try 1,000 orders of your processes, to find a race
@@ -120,6 +144,22 @@ A seed is a number that decides every choice the scheduler makes: which waiting 
 Here's a classic one. A counter lives in one process; clients read it, then write it back plus one:
 
 ```binx
+// new is -1 to read, or the value to write.
+type Ask {
+  new: Int
+  reply: Channel[Int]
+}
+
+fn counter(inbox: Channel[Ask]) {
+  var n = 0
+  for ask in inbox {
+    if ask.new >= 0 {
+      n = ask.new
+    }
+    ask.reply.send(n)
+  }
+}
+
 fn client(inbox: Channel[Ask], done: Channel[Int]) {
   let reply: Channel[Int] = channel()
   inbox.send(Ask(-1, reply))            // read the value
@@ -129,18 +169,24 @@ fn client(inbox: Channel[Ask], done: Channel[Int]) {
 }
 
 fn test_two_clients_count_two() {
-  // ... starts the counter and two clients, then:
+  let inbox: Channel[Ask] = channel()
+  let done: Channel[Int] = channel()
+  spawn counter(inbox)
+  spawn client(inbox, done)
+  spawn client(inbox, done)
+  let a = done.receive() ?? 0
+  let b = done.receive() ?? 0
   assert_eq(if a > b { a } else { b }, 2)
 }
 ```
 
-Two clients can both read 0 and both write 1. A plain `binx test` usually passes, and fails only now and then. With seeds:
+Two clients can both read 0 and both write 1. A plain `binx test` passes on some runs and fails on others, and tells you nothing you can repeat. With seeds:
 
 ```
 $ binx test --seeds 200
 counter_test.bx
   ✗ two clients count two
-      panic: assert_eq failed: got 1, expected 2 (at counter_test.bx:35)
+      panic: assert_eq failed: got 1, expected 2 (at counter_test.bx:33)
       failed with --seed 3: replay it exactly with `binx test --seed 3`
 ```
 
@@ -175,7 +221,7 @@ binx test --sanitize undefined    # C's undefined behavior (overflow in C code, 
 
 A problem stops the program with the C compiler's report: what went wrong, where, and the stacks of the threads involved. `run` and `build` take the same flag. The build says it's on, under `settings:`, and the program carries it (`binx report ./app`), because a sanitized program is slower and bigger: it's for testing, never for shipping.
 
-**When it's worth it:** in CI, for code that pushes the runtime hard: many processes, channels between them, native code in packages (item 57 on the roadmap), and the bare-metal mode where BinX's own checks are off. BinX runs its own tests under all three on Linux, which is how the scheduler's last data races were found and fixed.
+**When it's worth it:** in CI, for code that pushes the runtime hard: many processes, channels between them, and the bare-metal mode where BinX's own checks are off. BinX runs its own tests under all three on Linux, which is how the scheduler's last data races were found and fixed.
 
 **Where they run:**
 
@@ -207,6 +253,10 @@ Coverage
 - **`--min 80`** fails the run (exit status 1) when the total is below 80%, even if every test passed. Put it in CI to keep coverage from slipping. It turns `--coverage` on by itself.
 - **Speed:** a coverage build marks each statement as it runs and takes every function through BinX's own back end, so tests run a little slower than usual. Normal builds don't change at all.
 
+## Recording what the program does: `--record`
+
+`binx test --record` writes down which servers your tests connect to, which files they read and write, which variables they ask for and which programs they start, for your code and for each package, in `binx.behaviour`. A program you build then tells you when it does anything else: [how, step by step](security-guide.md#9-hold-it-to-what-it-does).
+
 ## Benchmarks: `binx bench`
 
 A benchmark answers "how fast is this?". Write a function named `bench_...` next to your tests (in a `*_test.bx` file), or in its own `*_bench.bx` file, and run `binx bench`. It's BinX's `go test -bench` or `cargo bench`.
@@ -215,13 +265,16 @@ A benchmark answers "how fast is this?". Write a function named `bench_...` next
 // money_test.bx
 import money
 
-fn bench_split_bill() -> Int {
-  let parts = money.split(1000.00, 3)
-  parts.len()
+fn bench_split_bill() -> Decimal {
+  money.split(1000.00, 3)
 }
 
-fn bench_sum_to_1000() -> Int {
-  money.sum_to(1000)
+fn bench_adding_to_1000() -> Int {
+  var sum = 0
+  for i in 0..1000 {
+    sum += i
+  }
+  sum
 }
 ```
 

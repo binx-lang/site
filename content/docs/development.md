@@ -13,13 +13,13 @@ app.bx ──► lexer ──► parser ──► type checker ─┬─► code
                                                    compute-only functions
 ```
 
-The compiler is written in Rust and has no dependencies beyond the standard library. It produces AArch64 assembly for macOS (Mach-O). Functions that only compute also go out as LLVM IR. The system `cc` (Apple clang) optimizes the IR, assembles everything and links it with the runtime, which is embedded in the `binx` binary and written to a temporary folder at link time. Linking uses `-dead_strip`, so anything nothing calls is left out of the executable.
+The compiler is written in Rust and has no dependencies beyond the standard library. It produces ARM64 assembly for macOS and Linux, translated to x86-64 for Linux on Intel and AMD. Functions that only compute also go out as LLVM IR. The system's C compiler (clang) optimizes the IR, assembles everything and links it with the runtime, which is embedded in the `binx` binary, compiled once and kept in `~/.binx/cache`. The linker removes what's unused, so anything nothing calls is left out of the executable.
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| `src/main.rs` | Command line, module loading (`import`), linking. `STD` lists the standard modules and `RUNTIME` the runtime files. |
+| `src/main.rs` | Command line, module loading (`import`), linking. `RUNTIME` lists the runtime files. |
 | `src/lexer.rs` | Text to tokens. Handles newlines-as-statement-ends, string interpolation and single-quoted strings. Keywords are in `lex_range`. |
 | `src/parser.rs` | Recursive-descent parser producing the AST. Precedence runs from `expr` (`??`) down through `or`, `and`, `not`, comparison, `\|`, `^`, `&`, `<< >>`, `+ -`, `* / %` and unary to postfix. |
 | `src/ast.rs` | The syntax tree. Every expression has an `id` that indexes the checker's tables. |
@@ -33,7 +33,9 @@ The compiler is written in Rust and has no dependencies beyond the standard libr
 | `src/peephole.rs` | Small rewrites of the machine code clang produces from that IR, for what LLVM can't be told: comparisons are written in the order Apple's CPUs run fastest. Each rewrite only happens when it provably can't change what the program does; its tests cover both cases. |
 | `src/frontend.rs` | Loads a single-file program from memory (no file system), for the playground and `binx interp`. |
 | `src/interp.rs` | The interpreter the playground runs programs with: the checked AST compiled to a stack bytecode, run by a VM with explicit frames, so processes can stop at any instruction. Same results as native code; `binx interp file.bx` runs a program with it. |
-| `src/stdlib.rs` | The standard library's source, built into the compiler. |
+| `src/stdlib.rs` | The standard library's source, built into the compiler: `STD` lists its modules. |
+| `src/pkg.rs`, `src/trust.rs`, `src/signing.rs` | Packages: `binx.json`, `binx.lock` and downloads; lookalike names, waiting versions and what an update changed; signed releases. |
+| `src/permissions.rs`, `src/behaviour.rs`, `src/owntext.rs` | Safety: what each package may use; what the program was seen to do (`binx.behaviour`); SQL and HTML made only from text the program wrote. |
 | `wasm/` | The playground's WebAssembly module: the files above compiled for `wasm32-unknown-unknown` through `#[path]` modules. `wasm/build.sh` builds it and copies it to `site/public/playground/binx.wasm`. |
 | `src/diag.rs` | Error messages with source snippets (`Diag`, `SourceMap`). |
 | `src/fmt.rs` | `binx fmt`: a token-based formatter (indentation and spacing rules are listed at its top). It re-lexes its output and refuses to change anything if the tokens differ. Unit tests at the bottom. |
@@ -42,6 +44,9 @@ The compiler is written in Rust and has no dependencies beyond the standard libr
 | `runtime/bx.h` | Shared runtime definitions: heap layouts, `BxWorker`, `BxProc`. |
 | `runtime/runtime.c` | Reference counting, copy-on-write, strings, lists, printing, networking primitives and panics. |
 | `runtime/sched.c` | The process scheduler, channels, stack growth, kqueue/epoll I/O, timers, preemption, deadlock detection and crash isolation. Also `main()`. |
+| `runtime/sandbox.c`, `runtime/hosts.c` | The sandbox (Seatbelt on macOS, Landlock and seccomp on Linux), and strict network mode. |
+| `runtime/acts.c`, `runtime/traps.c` | Who does what while the program runs (permissions, `binx.behaviour`), and traps. |
+| `runtime/simnet.c` | The simulated network of `binx test --seeds`. |
 | `runtime/switch.s` | Assembly for switching between processes. |
 | `runtime/deflate.c` | The compressor behind `gzip.compress` (the comment at its top says how it works). Decompressing is in `runtime/fs.c`. |
 | `runtime/http.c`, `runtime/json.c` | Fast C helpers for the `http` and `json` modules. |
@@ -113,7 +118,7 @@ The comments at the top of `src/codegen.rs` and `runtime/bx.h` are the detailed 
 - **Stack checks and preemption.** Each function prologue and each loop back-edge compares `sp` with the worker's limit (`ldr x9, [x28]; cmp sp, x9; b.lo ...`). On failure it calls `bx_morestack`, which either grows the stack (by moving it to a block twice the size) or yields if the monitor asked for preemption.
 - **C calls.** Calls into C switch to the worker's own system stack first (`ccall`), so C code never runs on a tiny process stack.
 - **Traps.** Overflow, bounds and division checks branch to a per-function trap label that calls `bx_panic` with the message and source location. `Gen::checks` is false for user code under `--unchecked`.
-- **LLVM compute functions.** A function qualifies when it only uses `Int`, `Bool`, `List[Int]` and `List[Bool]`, and only calls other such functions (see `src/llvm.rs`). Its BinX-side symbol stays an ordinary function that owns the arguments and calls the LLVM code through `_bx_compute_call` (`runtime/switch.s`), which switches to the process's compute stack. LLVM code reserves `x27`/`x28`, checks the time slice through `_bx_compute_slow`, and panics through `bx_compute_panic`. Lists it creates are registered with the process (`bx_cref_*` in `sched.c`) until the function returns, so crash cleanup releases them. In checked builds, recursive functions without loops stay on the own back end, which is faster for them. Strings can be parameters, read with `len()` and `byte(i)` only.
+- **LLVM compute functions.** A function qualifies when it only uses `Int`, `Bool`, `List[Int]`, `List[Bool]` and `List[Byte]`, and only calls other such functions (see `src/llvm.rs`). Its BinX-side symbol stays an ordinary function that owns the arguments and calls the LLVM code through `_bx_compute_call` (`runtime/switch.s`), which switches to the process's compute stack. LLVM code reserves `x27`/`x28`, checks the time slice through `_bx_compute_slow`, and panics through `bx_compute_panic`. Lists it creates are registered with the process (`bx_cref_*` in `sched.c`) until the function returns, so crash cleanup releases them. In checked builds, recursive functions without loops stay on the own back end, which is faster for them. Strings can be parameters, read with `len()` and `byte(i)` only.
 - **Loop outlining.** In a function that stays on the own back end (it prints, reads files, builds strings), a loop that only computes is compiled by LLVM anyway (`src/outline.rs`). The loop becomes a function `NAME$loopN` whose parameters are the variables it uses from around it. LLVM receives them through one pointer to an "environment": 16-byte cells on the process stack, which `outline_call` in `codegen.rs` fills. After the call, it loads back the scalars the loop changed. Lists the loop writes into are made unshared before the call (`make_unique_at`), so LLVM writes in place; the loop can't push, so they can't move. Loops with `return` or `spawn`, or that push, stay where they are.
 - **Checks tested once before a loop.** In LLVM code, `range_loop` looks for checks it can do once, before a `for i in a..b`. If they all pass, a copy of the loop without those checks runs; if not, the normal loop runs and stops at the same pass and line it always would. It covers indexes that move with `i` (`xs[i + 1]`, `s.byte(2 * i)`: in bounds on the first and last pass means always), indexes with a known largest value (`xs[s.byte(i)]`, or `xs[k]` where the loop only sets `k = ... & mask`), and counters that change by a step of known range at most once per pass (`n++`, `t += s.byte(i) - 33`: the first value plus the passes times the step must fit). `examples/guard_*.bx` test that the checked copy takes over when the test fails.
 - **Loops over fixed-size records.** `record_loop` in `llvm.rs` finds `while at + size <= b.len() { ... at += size }` over a Bytes or String `b`: `at += size` is the last statement and `at`'s only change, `b` isn't changed in the loop, and `size` is a number or an unchanged variable. While `0 <= at` and `at + size <= b.len()`, a read at `at + c` of `w` bytes (`b.byte`, `b.int32_be`, ...) with `c + w <= size` is inside the record, and no `at + c` with `c <= size` overflows. `while_stmt` tests that once before the loop (`size` covers every read and is at most 2^32, `0 <= at <= b.len()`); if it holds, a copy runs without those bounds checks and with plain adds, and tells LLVM the facts (`llvm.assume`: `0 <= at < 2^62`, `at + size <= len`) so the checks inside functions inlined there, like `cobol.packed(b, at + 10, 8)`, fold away too. If not, the normal loop runs. It's what Rust's `chunks_exact` gives. Tested by `examples/records.bx` (every mode prints the same) and two cases in `tests/errors.rs` (a read past its record stays checked; a negative start runs the checked loop).
@@ -145,7 +150,7 @@ The checker and code generator handle calls through `STR_METHODS` generically.
 
 1. Write `std/<name>.bx`. Use `extern fn` for anything that needs C, and wrap it in safe BinX functions: return optionals for anything that can fail. `extern fn`s are private to the module automatically.
 2. Implement the C side in the runtime (a new `runtime/<name>.c` must also be added to `RUNTIME` in `src/main.rs`).
-3. Add `("<name>", include_str!("../std/<name>.bx"))` to `STD` in `src/main.rs`.
+3. Add `("<name>", include_str!("../std/<name>.bx"))` to `STD` in `src/stdlib.rs`.
 4. Add an example and document it in `docs/stdlib.md`.
 
 Functions that can block must park the calling process (see `std/net.bx`, `std/time.bx` and `bx_park`), never block the worker thread.

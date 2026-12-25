@@ -28,8 +28,9 @@ A BinX file ends in `.bx` and is UTF-8 text. At the top level a file holds only:
 - `import name` lines
 - `type` and `enum` declarations
 - `fn` declarations, each optionally preceded by settings like `@unchecked`
+- [constants](#constants-let-outside-functions): `let MAX_LINES = 50`
 
-A program starts at `fn main()`, which takes no parameters and returns nothing. Functions and types can be used before they're declared.
+A program starts at `fn main()`, which takes no parameters and returns nothing, or at `fn main() -> !` if it can fail. Functions and types can be used before they're declared.
 
 ## Keywords
 
@@ -53,9 +54,9 @@ A program starts at `fn main()`, which takes no parameters and returns nothing. 
 | `spawn` | Runs a function call as a new lightweight process. |
 | `extern` | Declares a function implemented in C. Allowed only in the standard library. |
 
-Not keywords, but special names: `some` in `match` patterns, and `ok` and `err`, the two cases of every result; `_` (the wildcard pattern); the built-in functions `print`, `channel`, `channel_named`, `panic`, `error`, `assert`, `assert_eq`, `dump` and `dd`; and the built-in types `Int`, `Bool`, `String`, `List`, `Channel`, `Json` and `Error`.
+Not keywords, but special names: `self`, the value a method is called on; `private`, before a `fn` only its file may call; `catch`, which handles a failure; `some` in `match` patterns, and `ok` and `err`, the two cases of every result; `_` (the wildcard pattern); the built-in functions `print`, `channel`, `channel_named`, `panic`, `error`, `assert`, `assert_eq`, `dump` and `dd`; and the built-in types `Int`, `Float`, `Decimal`, `Bool`, `String`, `Bytes`, `List`, `Map`, `Channel`, `Process`, `Json`, `Error` and `Failure` (and `Byte`, only as `List[Byte]`).
 
-Words BinX deliberately doesn't have: `null` and `nil` (the compiler explains `none` instead), `class`, `this`/`self`, `async`/`await`, `try`/`catch` (see [Errors](#errors-t-catch-and-failure-kinds)), and the symbols `$`, `;`, `&&` and `||`. `!` appears only in types (`User!`): negation is `not`.
+Words BinX deliberately doesn't have: `null` and `nil` (the compiler explains `none` instead), `class`, `this` (a method uses `self`), `async`/`await`, `try` and `throw` (a failure is a result, handled with `catch`: see [Errors](#errors-t-catch-and-failure-kinds)), and the symbols `$`, `;`, `&&` and `||`. `!` appears only in types (`User!`): negation is `not`.
 
 ### Reserved words
 
@@ -84,6 +85,7 @@ They stay allowed where they can't be mistaken for a keyword: as field names (`s
 An edition is the set of rules your code is written in. It's not the compiler's version:
 
 - **New compiler versions** (0.2, 0.3, later 1.1, 1.2) bring new functions, new syntax, better messages and faster code, and never break your code.
+- **[The promise](stability.md):** a change that would break code only enters an edition if `binx upgrade --fix` can make it for you.
 - **A new edition** comes only with a change that would break existing code, such as a word becoming a keyword or an operator changing what it does. Such changes are collected and released together, every few years, as Rust does (2015, 2018, 2021, 2024).
 
 BinX starts with one edition, **2027**, the year of its first release. One compiler will know every edition and read each module in its own, so a project on a future edition can use a package still on 2027, in one program, and 2027 code keeps compiling unchanged with every newer compiler. Where a rule differs between editions, code in the older edition is translated to the newest form as the compiler reads it, so everything after that knows only the newest language: older editions never slow down the compiler's work or your program, and each difference is tested in both editions.
@@ -237,6 +239,7 @@ var found: User? = none
 - Assigning to a `let` variable is a compile error. Assigning to a field (`user.age = 3`) or list item (`xs[0] = 3`) needs the root variable to be a `var`.
 - Compound assignment: `+=`, `-=`, `*=`, `/=`, `%=`. They work on variables, fields and list items: `xs[0] *= 2`, `user.age += 1`.
 - `i++` and `i--` add or subtract 1. They're statements of their own, on their own line, never part of an expression: `let j = i++` is an error, which avoids the classic "was it incremented before or after?" confusion.
+- **A call's answer nobody uses is an error** too: see [An answer nobody uses](#an-answer-nobody-uses).
 - **Unused variables are errors**, as in Go: a `let` or `var` whose value is never used stops the build. A plain assignment (`y = 3`) doesn't count as using it. Remove the variable, or start its name with `_` (`let _reply = conn.read()`) when ignoring a value is intended, or write `let _ = conn.read()` (a block can have any number of those). `binx check --fix` removes them for you after showing the change (see [cli.md](cli.md#binx-check)). Function parameters and `for` loop variables are exempt.
 - A name can't be declared twice in the same block. An inner block (inside `if`, `for` and so on) may declare a new variable with the same name; it hides the outer one until that block ends.
 - Function parameters are immutable.
@@ -248,7 +251,7 @@ A `let` at the top of a file, outside every function, is a constant: a value fix
 ```
 let MAX_LINES = 50
 let GREETING = "Bonjour"
-let TAX_RATE = 14.975                       // a Decimal
+let TAX_RATE: Decimal = 14.975              // without the type, 14.975 is a Float
 let PROVINCES: List[String] = ["QC", "ON"]  // write the type when it can't be read from the value
 let SECONDS_PER_DAY = 24 * 60 * 60          // arithmetic on constants is fine
 
@@ -317,13 +320,16 @@ fn checksum(data: Bytes) -> Int {
 |---|---|---|
 | `@inline` | Asks to copy the function into every place that calls it (no call cost; checks often fold away there) | none lost |
 | `@noinline` | Asks never to do that (keeps a rarely used function out of a hot loop) | none lost |
+| `@ignorable` | A call may leave its answer unused (see [below](#an-answer-nobody-uses)) | none lost |
+| `@sql(name)`, `@html(name)`, `@code(name)` | That parameter takes only text the program wrote itself, never a visitor's (see [Text that is code](attributes.md#text-that-is-code)) | none lost |
+| `@trusted` | The function's answer counts as such text | that check, for its answer |
 | `@cold` | Says the function rarely runs (an error path), so the code around its calls is laid out for the usual case | none lost |
 | `@unchecked(overflow)` | Integer `+ - *`, negation and `/` aren't checked in this function: an overflow wraps around instead of stopping the program, and a shift count is taken modulo 64. Division by zero still stops. As in Rust's release builds and C | a wrong number instead of a stop |
 | `@unchecked(bounds)` | List indexes and byte positions aren't checked in this function. As in C | a bad index reads or writes outside the list |
 | `@unchecked` | Both | both |
 | `@checked` | Every check on in this function, whatever the [profile](cli.md#profiles-another-languages-trade-offs) turns off elsewhere (for code handling money or outside input) | none lost: it adds safety |
 
-- **Every setting is printed** by `binx build`, `run`, `test` and `check`, with where it's written, and that can't be turned off:
+- **Every setting that changes how code is built is printed** by `binx build`, `run`, `test` and `check`, with where it's written, and that can't be turned off:
   ```
   settings:
     @unchecked(overflow) on `checksum` (src/hash.bx:12)
@@ -351,7 +357,8 @@ print(a.name)
 ```
 
 - **Fields go one per line**, as above. Commas between them work too, for a short type on one line: `type Point { x: Float, y: Float }`. `binx fmt` puts them back one per line.
-- Give every field a value, either all named (in any order) or all positional. Fields with a default (below) can be left out when the others are named.
+- Give every field a value, either all named (in any order) or all positional. Fields with a default (below) can be left out: the last ones, or any of them when the others are named.
+- A field or a method can have any word as its name, even one of the language's own: `type: String` for JSON's `"type"`, then `event.type` and `Event(type: "left")`. (Variables, parameters and functions can't: `let type = 1` is an error.)
 - Read fields with `.`. Change them with `.` on a `var`: `user.age += 1`.
 - A type can't contain itself directly (it could never be created), but `next: Node?` and `children: List[Node]` are fine.
 - As many fields as you need.
@@ -359,7 +366,7 @@ print(a.name)
 
 ### Default values
 
-A field can have a default, written after its type. A value built **by name** can then leave that field out:
+A field can have a default, written after its type. A value can then leave that field out:
 
 ```
 let FREE_SHIPPING = 0
@@ -374,10 +381,11 @@ type Order {
 
 let a = Order(cents: 1200)                 // city "Montreal", shipping 0, no lines, no note
 let b = Order(cents: 500, city: "Laval")   // a default is replaced by giving the field
-let c = Order("Quebec", 900, 0, [], none)  // in order: every field, as always
+let c = Order("Quebec", 900)               // in order: the last ones left out
 ```
 
-- **Only by name.** Built in order, every field is still given, so adding a field with a default never shifts values into the wrong field.
+- **By name, any of them; in order, the last ones.** `Order("Quebec", 900)` leaves out `shipping`, `lines` and `note`. To leave out `city` and give `cents`, name them.
+- **A type can grow without breaking anyone.** A new field **at the end, with a default,** changes nothing for the code that already builds the type. In the middle, it would move the values of code that builds it in order.
 - **A field without a default must be given.** `Order(city: "Laval")` stops with "`Order` needs a value for `cents`".
 - **A default is a fixed value**, the same every time: a literal, a constant, `none`, `[]`, `{}`, lists and maps of them, an enum case, a type built from them (`Line(sku: "none")`), arithmetic and text with `{CONSTANT}` in it, and methods on such values (`"".to_bytes()`). Never a call of your own function (`created: Time = time.now()` is an error): building a value runs no hidden code. For a value worked out each time, write a function that builds the type.
 - **Each value gets its own copy.** Two orders built with the default `lines` don't share a list: adding a line to one leaves the other alone.
@@ -414,7 +422,8 @@ fn describe(p: Payment) -> String {
 - **`match` must handle every case** (or end with `_ -> ...`). Add a case to an enum later, and the compiler lists every `match` that doesn't handle it yet, with the cases it's missing.
 - **An enum can contain itself**, like an expression tree: `Add(left: Expr, right: Expr)`. One of its cases must not, or no value could ever be created.
 - **An enum can have methods**, written after its cases, exactly as in a type: see [Methods](#methods).
-- **Not yet:** `==` between enums (use `match`), putting an enum in a string with `{...}`, and converting enums to or from JSON.
+- **Compare them with `==`:** `status == Waiting`, or `payment == Card("4242", 1250)` (see [Comparing](#comparing-with-)).
+- **Not yet:** putting an enum in a string with `{...}`, and converting enums to or from JSON.
 
 Enums cost little: a value is one pointer, the case is told apart by the value's own type descriptor (no extra tag field), and `match` checks the case with a single comparison. A full example is `examples/enums.bx`.
 
@@ -436,7 +445,82 @@ for i in 0..xs.len() {
 
 - `xs[i]` outside `0 .. xs.len() - 1` stops the program with `list index out of bounds`. That doesn't apply under `--unchecked`; see [security](security.md).
 - An empty list needs its type from somewhere: `var xs: List[Int] = []`.
-- `==` doesn't compare lists yet.
+- `==` compares two lists item by item: `[1, 2] == [1, 2]` is `true`.
+
+### The list tools
+
+Everything a List can do, besides `len`, `push` and `join`:
+
+| Tool | What it does |
+|---|---|
+| `xs.contains(v)` | Is `v` in the list? |
+| `xs.find(v)` | Where `v` is first (`Int?`): `none` if it isn't there |
+| `xs.first()`, `xs.last()` | The first or the last item (`T?`): `none` if the list is empty |
+| `xs.slice(a, b)` | A new list with the items from `a` up to, but not including, `b` |
+| `xs.sort()` | Sorts numbers and text, smallest first |
+| `xs.sort_by(key)` | Sorts anything by a number or a text that `key` gives for each item |
+| `xs.sort_with(before)` | Sorts by your own rule: does the first item go before the second? |
+| `xs.reverse()` | The same items, back to front |
+| `xs.pop()` | Takes the last item out and gives it (`T?`): `none` if the list is empty |
+| `xs.insert(i, v)` | Puts `v` at position `i`, and moves the rest along; `i` can be `xs.len()` |
+| `xs.remove_at(i)` | Takes the item at `i` out and gives it |
+| `xs.truncate(n)` | Keeps the first `n` items; a shorter list stays as it is |
+
+`sort` to `truncate` change the list itself, so it must be in a `var`. Copies made before keep what they had, as always. (In PHP: `in_array`, `array_search`, `array_slice`, `sort`, `usort`, `array_reverse`, `array_pop`, `array_splice`.)
+
+```binx
+fn main() {
+  var cities = ["Montreal", "Laval", "Quebec"]
+  cities.sort()
+  print(cities.join(", "))                  // Laval, Montreal, Quebec
+  print(cities.contains("Laval"))           // true
+  print(cities.find("Quebec") ?? -1)        // 2
+
+  cities.insert(0, "Gatineau")
+  print(cities.pop() ?? "nobody")           // Quebec
+  print(cities.remove_at(1))                // Laval
+  print(cities.join(", "))                  // Gatineau, Montreal
+  print(cities.slice(0, 1).join(", "))      // Gatineau
+  print(cities.first() ?? "empty")          // Gatineau
+}
+```
+
+A position that isn't in the list stops the program for `slice`, `insert` and `remove_at`, as `xs[i]` does.
+
+**Sorting your own types.** Say what to sort by, or which of two goes first:
+
+```binx
+type Truck {
+  name: String
+  stops: Int
+}
+
+fn main() {
+  var trucks = [Truck("Luc", 3), Truck("Ana", 7), Truck("Bob", 3)]
+
+  trucks.sort_by(fn(t) => t.stops)
+  print(trucks[0].name)                     // Luc
+
+  // The most stops first; with as many stops, by name.
+  trucks.sort_with(fn(a, b) {
+    if a.stops != b.stops {
+      return a.stops > b.stops
+    }
+    a.name < b.name
+  })
+  for t in trucks {
+    print("{t.name} {t.stops}")             // Ana 7, Bob 3, Luc 3
+  }
+}
+```
+
+- Every sort is **stable**: equal items keep the order they had.
+- Text is sorted byte by byte: capitals before small letters, and `é` after `z`. To mix capitals and small letters, sort by `t.name.lower()`.
+- A `Float` that is `NaN` goes last.
+- `key` and `before` can be called any number of times, in any order: they should only look at the items. When both sides of `before` read the same thing (`a.stops > b.stops`), BinX works it out once per item and sorts by that, so `sort_with` is then as fast as `sort_by`.
+- `pop`, `first` and `last` don't exist for a list of optionals (`List[Int?]`), where `none` could be an item: use `len()` and `xs[i]`.
+
+**How fast?** On an Apple M1, sorting a million numbers takes 6.6 ms, against 13.4 ms for the faster of Rust's two sorts; a million texts take 24 to 27 ms, against 178 to 213 for Rust's `sort`. Short lists are ahead too, from 2 numbers up: 16 numbers take 36 ns against 130, and 100 take 0.5 µs against 0.57.
 
 **A list of many copies of one value**, made in one step:
 
@@ -446,6 +530,30 @@ var grid = List.filled(9, ".")               // [".", ".", ".", ...]
 ```
 
 `List.filled(count, value)` allocates the whole list at once and fills it, like Rust's `vec![value; count]`, instead of growing it one `push` at a time. For a big list that's noticeably faster: the BinX sieve over 20 million marks takes 0.64 s built this way, against 0.67 s growing the list with `push`, and with `--unchecked` it takes 0.57 s, the same as the hand-written assembly version, which fills its marks with `malloc` and `memset` (`bench/compute/sieve_tuned.bx`). A count below 0 stops the program with an error.
+
+### Many bytes: `List[Byte]`
+
+An `Int` takes 8 bytes. For pixels, sound, or data to send, `List[Byte]` keeps each item in one byte, and unlike [`Bytes`](#bytes) you can change it:
+
+```binx
+fn main() {
+  var row: List[Byte] = List.filled(6, 0)      // 6 bytes, all 0
+  row[0] = 255
+  row[1] += 40
+  row.push(7)
+  row.append("Hi".to_bytes())                  // many at once
+  print(row.len(), " ", row[1])                // 9 40
+  print(row.to_bytes().hex())                  // ff2800000000074869
+}
+```
+
+- **What you read is an `Int`**, 0 to 255: `row[0] + row[1]` is 295. There's no `Byte` outside a list.
+- **What you store must fit in a byte.** `row[0] = 300` doesn't compile, and a number only known while the program runs stops it: `300 doesn't fit in a byte (0 to 255)`. To keep the lowest 8 bits of any number, write `n & 255`, which needs no check.
+- It has every [list tool](#the-list-tools), and three more: `xs.append(bytes)` adds `Bytes` at the end, `xs.to_bytes()` gives `Bytes`, to write to a file or send, and `b.to_list()` makes a `List[Byte]` from `Bytes`.
+- Literals and `List.filled` make one where a `List[Byte]` is expected; without that, `[1, 2]` is a `List[Int]`.
+- JSON has no bytes: `base64.encode(xs.to_bytes())` makes text of them.
+
+**How fast?** On an Apple M1, building 48 million bytes with `push` takes 19 ms, and 20 for Rust's `Vec<u8>`; the same bytes in a `List[Int]` take 8 times the memory.
 
 **Joining strings.** `xs.join(sep)` puts the strings of a `List[String]` together, with `sep` between them:
 
@@ -642,7 +750,7 @@ print(["Montreal", "Quebec", "Laval"].join(", "))
 
 **Single-quoted strings** are taken literally, as in PHP. The only escapes are `\'` and `\\`. They're handy for JSON.
 
-A string must start and end on the same line.
+A `"..."` or `'...'` string must start and end on the same line. Longer text goes between [`"""` lines](#text-over-several-lines-).
 
 **Methods:**
 
@@ -659,6 +767,8 @@ A string must start and end on the same line.
 | `s.trim()` | `String` without surrounding whitespace | |
 | `s.lower()` / `s.upper()` | `String` (ASCII letters) | |
 | `s.replace(a, b)` | `String` with every `a` replaced by `b` | |
+| `s.repeat(n)` | `String`: the text `n` times, empty for 0 or less | `"-".repeat(3)` is `"---"` |
+| `s.pad_left(n, fill)` / `s.pad_right(n, fill)` | `String` made `n` characters long with `fill`, put before or after; already that long, it stays as it is. Counts characters, not bytes, so `"Québec"` is 6 | `"7".pad_left(2, "0")` is `"07"` |
 | `s.to_bytes()` | `Bytes`: the same bytes, as [Bytes](#bytes) (no copy) | `"Hi".to_bytes().hex()` is `"4869"` |
 | `s.to_int()` | `Int?`: `none` if it isn't a whole number that fits | `"42".to_int() ?? 0` |
 
@@ -695,7 +805,7 @@ for i in 0..dna.len() {
 }
 ```
 
-Strings compare with `==` and `!=`. `<`, `>` and the other ordering comparisons work only on numbers.
+Strings compare with `==`, `!=`, `<`, `<=`, `>` and `>=`, byte by byte: `"Laval" < "Montreal"` is `true`. Capitals come before small letters, and accented letters after `z`: to ignore capitals, compare `a.lower() < b.lower()`. `Bytes` compare the same way.
 
 ## Bytes
 
@@ -721,6 +831,7 @@ print(raw.to_string() ?? "not text")                           // not text
 | `b.find(x)` | `Int?`: where the Bytes `x` first appear, or `none` | |
 | `b.to_string()` | `String?`: the bytes as text, or `none` if they aren't valid UTF-8 | |
 | `b.hex()` | `String`: two hex digits per byte, for logs and debugging | `"4869"` |
+| `b.to_list()` | `List[Byte]`: a copy you can change ([docs](#many-bytes-listbyte)) | |
 | `Bytes.from_list(list)` | `Bytes?` from a `List[Int]`; `none` if an item isn't 0 to 255 | |
 
 `+` joins two Bytes, `==` and `!=` compare them, and `?:` gives a default for empty Bytes. Bytes can't be put into a string with `{...}` (they may not be text): use `{b.hex()}`, or `{b.to_string() ?? "?"}`. `dump(b)` shows them as `<4 bytes: c3 e4 01 2c>`.
@@ -829,9 +940,9 @@ Each call that can fail returns from `checkout` with its error when it fails, ex
 | `find(id) catch e { ... }` | Any failure, named `e` (an `Error`). The block gives the value to use instead, or leaves with `return`. |
 | `find(id) catch NotFound { ... }` | Only `NotFound`; every other kind passes up to the caller. `catch NotFound(e) { ... }` also names it. |
 | `save(order) catch e { log(e.message) }` | After something that gives nothing (`-> !`): just do something. |
-| `charge(card) catch e { release(seats); return e }` | Clean up, then pass **the same failure** up: kind, message and fields unchanged. |
+| `charge(card) catch e { ... }`, whose block ends with `return e` | Clean up (`release(seats)`, on its own line), then pass **the same failure** up: kind, message and fields unchanged. |
 | `find(23) ?? guest` | Like `catch guest`. |
-| `match find(23) { ok(u) -> ...  err(e) -> ... }` | Handle both cases yourself. For `!`, the success case is `ok` with nothing to bind. |
+| `match find(23) { ok(u) -> ..., err(e) -> ... }` | Handle both cases yourself. For `!`, the success case is `ok` with nothing to bind. |
 
 ```
 fn show(id: Int) -> Page! {
@@ -897,7 +1008,7 @@ match find(23) {
 
 **The rules the compiler enforces:**
 
-- **An error can't be lost.** In a function that can fail, `save(u)` on its own line passes its failure up. In one that can't (a plain `main`, or `-> Int`), it is an error: "this can fail, and its error is ignored". Handle it with `catch`, or make the function return a result.
+- **An error can't be lost.** In a function that can fail, `save(u)` on its own line passes its failure up. In one that can't (a plain `main`, or `-> Int`), it is an error: "`save(u)` can fail, and nothing here handles that". Handle it with `catch`, or make the function return a result.
 - **A result isn't its value.** In a function that can't fail, `let u: User = find(23)` is an error: use `catch`, `??` or `match` to get the user out. (In one that can, the failure passes up and `u` is the user.)
 - **`?` only works where an error can go.** In `main` (which returns nothing), or in a function that doesn't return a result, `?` is an error, with a hint to use `match` or change the function's type.
 - **`error("message")` only makes sense as a result.** Return it, or make it the last expression of a function (or of an `if` or `match` arm) that returns a result. On a line of its own anywhere else, such as inside an `if` in the middle of a function, it would make an error and drop it, so the compiler refuses it: write `return error("...")`.
@@ -909,6 +1020,53 @@ match find(23) {
 
 **Cost.** A result is one small value on the heap, like an enum. `?` is a single comparison on success, and on failure it returns the same error object, without copying it. Every result type shares the same `err` case, which is what makes that possible.
 
+### Keep a failure to clean up first
+
+Give the variable the result's type, and the failure stays in it instead of passing up. That holds for the branches of an `if` or a `match` too:
+
+```
+fn save_report(path: String, big: Bool) -> ! {
+  let done: ! = if big { write_in_parts(path) } else { write_at_once(path) }
+  done catch e {
+    fs.remove(path) catch _ {}     // half a file helps nobody
+    return e
+  }
+}
+```
+
+Without the type (`let n = if big { count(a) } else { count(b) }`), a failure passes up from that line, and `n` is the plain value.
+
+### An answer nobody uses
+
+A call on a line of its own, when the function gives something back, is an error:
+
+```
+fn with_tax(cents: Int) -> Int {
+  cents * 114975 / 100000
+}
+
+fn main() {
+  var price = 1000
+  with_tax(price)              // error: `with_tax(price)` gives Int, and nothing uses it
+  price = with_tax(price)      // what was meant
+}
+```
+
+It's nearly always a mistake: values are copied in BinX, so a function that "changes" one gives the changed copy back, and dropping it does nothing at all. When you do mean to ignore the answer, say so: `let _ = with_tax(price)`.
+
+These need nothing:
+
+- **A call that can fail** (`T!`): it's there for what it does (`db.run("commit")`), and its failure still passes up or is handled.
+- **`map.remove(key)`**, **`list.pop()`**, **`list.remove_at(i)`** and **`channel.receive()`**: removing and waiting are the point.
+- **Functions marked `@ignorable`**, such as writing to a connection (`c.write`, and an event stream's `s.data`), whose answer only says whether the other side is still there, and `p.wait()`. Put the mark on your own functions when the answer is a detail:
+
+```
+@ignorable
+fn log(text: String) -> Bool {
+  ...
+}
+```
+
 ### Kinds of failure: `NotFound`, `Invalid`, ...
 
 `error("...")` says *that* something failed. A **failure kind** also says *what kind* of failure it is, so the code above can react to it, and a web server can answer with the right status by itself:
@@ -918,7 +1076,7 @@ fn find_order(id: Int) -> Order! {
   if id <= 0 {
     return Invalid("check the order", {"id": "must be positive"})
   }
-  match db_lookup(id) {
+  match load_order(id) {
     some(o) -> o
     none -> NotFound("order {id} not found")
   }
@@ -1006,7 +1164,7 @@ let fee = total >= 5000 ? 0 : 990
 let sign = n > 0 ? "positive" : n < 0 ? "negative" : "zero"   // read as if / else if / else
 print("{n} items: {n >= 3 ? price * n * 9 / 10 : price * n} cents")
 
-let shipping = total >= 5000     // a long one can be split over lines
+let shipping = total >= 5000     // the only calculation whose lines may start with ? and : without parentheses
   ? 0
   : 990
 ```
@@ -1064,6 +1222,8 @@ match user {
 
 A `match` must handle every possible value. For an optional, that means `some(...)` and `none`. For a Bool, `true` and `false`. For an enum, every case. For an Int or String, finish with `_`. Like `if`, `match` can produce a value. Its arms go between braces, one per line: `pattern -> statement`, or `pattern -> { ... }` for several lines. Short arms may also share a line, separated by commas: `match n { 0 -> "none", 1 -> "one", _ -> "many" }`.
 
+**The first arm that fits is the one that runs**, so an arm after `_`, or the same case twice, is an error. And a name inside a pattern is a new variable: `err(e)` calls the error `e`. `err(NotFound)` would take every error and call it `NotFound`, so that's refused too: look at the kind with `match e.kind { NotFound -> ... }`, or use [`catch NotFound`](#errors-t-catch-and-failure-kinds).
+
 ## Operators
 
 From lowest to highest precedence:
@@ -1071,12 +1231,12 @@ From lowest to highest precedence:
 | Operators | Meaning | Works on |
 |---|---|---|
 | `c ? a : b` | The short `if`: `a` when `c` is true, else `b` (right-associative; a space before `?`) | `Bool` condition; `a` and `b` of one type |
-| `x catch { ... }`, `x catch Kind e { ... }` | Handle a failure of `x` here | `T!` |
+| `x catch { ... }`, `x catch Kind(e) { ... }` | Handle a failure of `x` here | `T!` |
 | `??` `?:` | One level, right-associative: `??` gives a value or a default (`T?`, or `T!` with a value, on the left); `?:` a value, or a default when empty (`String`, `List`, `Map`, both sides one type). `a ?: b ?? c` is `a ?: (b ?? c)` | see left |
 | `or` | Logical or (short-circuit) | `Bool` |
 | `and` | Logical and (short-circuit) | `Bool` |
 | `not` | Logical not | `Bool` |
-| `==` `!=` `<` `<=` `>` `>=` | Comparison (can't be chained: write `a < b and b < c`) | `==`/`!=`: `Int`, `Float`, `Decimal`, `Bool`, `String`; ordering: the three number types |
+| `==` `!=` `<` `<=` `>` `>=` | Comparison (can't be chained: write `a < b and b < c`) | `==`/`!=`: everything but functions, channels, processes and [optionals](#comparing-with-); ordering: the three number types, `String` and `Bytes` |
 | `\|` | Bitwise or | `Int` |
 | `^` | Bitwise exclusive or | `Int` |
 | `&` | Bitwise and | `Int` |
@@ -1089,6 +1249,36 @@ From lowest to highest precedence:
 | `spawn f(x)` | Runs the call in a new process; as a value it gives the `Process` | a call to one of your functions |
 
 Both sides of an operator have the same type: `Int` with `Int`, `Float` with `Float`, `Decimal` with `Decimal`.
+
+### Comparing with `==`
+
+Two values are equal when everything in them is: types field by field, enums by case and fields, lists item by item, Maps by keys and values (in any order).
+
+```binx
+type Point {
+  x: Int
+  y: Int
+}
+
+enum Status {
+  Waiting
+  Moving(city: String)
+}
+
+fn main() {
+  print(Point(1, 2) == Point(1, 2))         // true
+  let now: Status = Moving("Laval")
+  print(now == Waiting)                     // false
+  print(now != Moving("Quebec"))            // true
+  print([1, 2] == [2, 1])                   // false
+  print({"a": 1, "b": 2} == {"b": 2, "a": 1})     // true
+}
+```
+
+- `[]` and `{}` take their type from the other side: `names == []`, `counts == {}`.
+- An optional isn't compared by itself: `x == none` is an error, and `match` or `??` says what happens without a value. Inside a type or a list, two `none`s are equal.
+- A type that holds a function, a channel or a process has no `==`: compare the fields you need.
+- A `NaN` in a field makes a value different from itself, as `NaN == NaN` is `false`.
 
 **Bit operators** work on the 64 bits of an `Int` (two's complement, as in C, Rust and Go), and bind as in Rust: `a & mask == 0` compares `a & mask` with 0. `&&` and `||` aren't BinX: the compiler says to write `and` and `or`, and `&` on two `Bool`s points there too.
 
@@ -1144,11 +1334,11 @@ fn main() {
 }
 ```
 
-- `import name` first looks for a standard-library module (`net`, `http`, `json`, `time`), then for `name.bx` in the same folder as the importing file.
-- Use a module's types and functions through its name: `shapes.Rect` and `shapes.area`.
+- `import name` first looks for a standard-library module (`http`, `json`, `fs`, `sqlite`, `time`... [all of them](stdlib.md)), then for `name.bx` in the same folder as the importing file.
+- Use a module's types and functions through its name: `shapes.Rect` and `shapes.square`.
 - Each module is loaded once, however many files import it.
 - **An `import` that's never used is an error** (`module json is imported but never used`), as in Go, so unused imports can't pile up. `binx check --fix` removes the line.
-- Only the code you actually use ends up in the executable. The linker removes every function nothing calls, from your modules, the standard library and the runtime. A small calculator that never imports `json` or `http` contains none of their code: about 50 KB in all.
+- Only the code you actually use ends up in the executable. The linker removes every function nothing calls, from your modules, the standard library and the runtime. A small calculator that never imports `json` or `http` contains none of their code: about 130 KB in all on a Mac.
 
 ### Using names without the module: `import shapes.{square, Rect}`
 
@@ -1405,7 +1595,7 @@ fn main() {
 }
 ```
 
-- `spawn f(args)` starts `f` as a new lightweight process and continues at once. Only your own functions can be spawned.
+- `spawn f(args)` starts `f` as a new lightweight process and continues at once. Any named function or method can be spawned, yours or a library's (`spawn time.sleep(200)`), but not a built-in like `print`, or a function kept in a variable.
 - Used as a value, `let p = spawn f(args)` gives a `Process`: with `import process`, `p.wait()` says whether it finished, crashed or was stopped, `p.stop()` stops it, `process.link(p)` ties two processes together, and `process.supervise([...])` restarts processes that crash or go over a memory limit. See the [concurrency guide](concurrency.md#knowing-when-a-process-ends-and-why).
 - The arguments are copied into the new process, so processes never share data.
 - `ch.send(x)` doesn't wait on a plain `channel()`, which has no fixed capacity. A channel with a size, `channel(1000)`, makes a sender wait while it's full (see [channels with a size](concurrency.md#channels-with-a-size-a-slow-reader-slows-the-writer)).
@@ -1486,8 +1676,8 @@ fn main() {
 
 Rules:
 
-- An attribute goes on its own line, above the field or the `type` it marks; `#[Sensitive]` is the only attribute so far.
-- On a method, a function or an `enum` it's an error, and so is any other name (`#[Validate]`, `#[SensitiveParameter]`): the message says where it goes. BinX never shows a function's arguments (a panic shows its message, not the call), so there's nothing to hide on a parameter.
+- An attribute goes on its own line, above the field or the `type` it marks. `#[Sensitive]` and [`#[Tag(...)]`](attributes.md#tags-tag) are the attributes so far.
+- `#[Sensitive]` on a method, a function or an `enum` is an error, and so is any other name (`#[Validate]`, `#[SensitiveParameter]`): the message says where it goes. BinX never shows a function's arguments (a panic shows its message, not the call), so there's nothing to hide on a parameter.
 - `binx fmt` keeps attributes as written.
 
 All settings and attributes on one page: [Settings and attributes](attributes.md).
@@ -1501,7 +1691,7 @@ All settings and attributes on one page: [Settings and attributes](attributes.md
 | `error("message")` | The error of a result: `return error("user {id} not found")` in a function returning `User!` or `!`. See [Errors](#errors-t-catch-and-failure-kinds). |
 | `panic("message")` | Stops the process with the message and the line it was called on: `panic: user 23 not found (at app.bx:12)`. It has no value, so it fits anywhere one is expected: `let user = find(23) ?? panic("user 23 not found")`. |
 | `assert(condition)`, `assert(condition, "message")` | Panics if the condition is `false`: with `assertion failed`, or with your message. |
-| `assert_eq(actual, expected)` | Panics if the two values differ, showing both: `assert_eq failed: got 114.98, expected 100.00`. Works with the types `==` compares (`Int`, `Float`, `Decimal`, `Bool`, `String`). |
+| `assert_eq(actual, expected)` | Panics if the two values differ, showing both: `assert_eq failed: got 114.98, expected 100.00` (two `Decimal`s). Works with everything [`==` compares](#comparing-with-): lists, Maps, types and enums are shown whole, as `dump` shows them. |
 | `dump(a, b, ...)` | Debugging: prints any values readably, then the program goes on. See below. |
 | `dd(a, b, ...)` | Debugging: prints like `dump`, then stops the whole program ("dump and die", from Laravel). |
 
@@ -1516,7 +1706,7 @@ fn main() {
   let user = find_user(23)
   let cities = ["Montreal", "Quebec City"]
   dump(user, cities)
-  dd(user.address, cities.len())
+  dd(user.email, cities.len())
 }
 ```
 
@@ -1531,7 +1721,7 @@ dump at app.bx:4
   }
   cities = ["Montreal", "Quebec City"]
 dd at app.bx:5
-  user.address = Address { street: "123 Rue Sainte-Catherine", city: "Montreal" }
+  user.email = none
   cities.len() = 2
 ```
 

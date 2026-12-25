@@ -142,10 +142,11 @@ fn main() {
 | `fs.rename(from, to) -> !` | Gives a file or folder another name, on the same disk. A file already at `to` is replaced in one step: write to another name, then rename, and nobody reads half a file |
 | `fs.remove(path) -> !` | Removes a file or an empty folder |
 | `fs.remove_all(path) -> !` | Removes a file, or a folder and everything in it. Symbolic links are removed, never followed, so nothing outside the folder is touched. `/`, `.` and `..` are refused. |
+| `fs.temp_dir() -> String!` | A folder for temporary files: private to this program, and removed with everything in it when the program ends, even if it crashes or is killed. The same one every time it's asked for. It's made in `TMPDIR` (or `/tmp`); in a [sandbox](sandbox.md#a-folder-for-temporary-files) it needs `"temp": true` |
 
-**Errors say what happened**, in the error's `message`: `could not open "data.csv": no such file or folder`, `could not remove "out": the folder is not empty`, `could not create "/etc/app.log": permission denied`. Each is a result (`T!`), so the compiler won't let you ignore one.
+**Errors say what happened**, in the error's `message`: `could not open "data.csv": no such file or folder`, `could not remove "out": the folder is not empty`, `could not create "/etc/app.log": permission denied`. Each is a result (`T!`), so the compiler won't let you ignore one. Their kind is `Failed`, also when the file doesn't exist: to answer 404 in a web server, ask `fs.exists(path)` first.
 
-**gzip is built in.** `fs.open` and `fs.read` recognise gzip by its first bytes (not by the name), including files of several gzip parts such as the `bgzip` files used for sequencing data (`.fastq.gz`, `.vcf.gz`). The data's checksum is verified: a damaged file gives `its checksum doesn't match: the data is damaged`, and a cut-off one `the file ends too early (it is truncated)`, never silently wrong data. Writing gzip, and other formats (zstd, bzip2, xz, zip), are on the [roadmap](roadmap.md).
+**gzip is built in.** `fs.open` and `fs.read` recognise gzip by its first bytes (not by the name), including files of several gzip parts such as the `bgzip` files used for sequencing data (`.fastq.gz`, `.vcf.gz`). The data's checksum is verified: a damaged file gives `its checksum doesn't match: the data is damaged`, and a cut-off one `the file ends too early (it is truncated)`, never silently wrong data. To write gzip, use [`gzip.compress`](#gzip) and `fs.write_bytes`. Zstandard, LZ4, Snappy and ZIP are [packages](packages.md).
 
 **Speed.** Reading is buffered (64 KB at a time) and line splitting uses the C library's fastest search. Counting the lines of a 204 MB FASTQ file takes 0.20 s plain and 0.47 s gzipped (36 MB) on an M-series Mac. A file operation keeps its thread busy while the disk answers (as in Go); other threads keep running the other processes.
 
@@ -177,9 +178,11 @@ fn main() -> ! {
 
 | Function | Meaning |
 |---|---|
-| `http.serve(port: Int, handler: fn(http.Request) -> http.Response) -> !` | Listens on `port` (all interfaces) and calls `handler` for every request, until the program is asked to stop (then it shuts down gracefully and returns). If the port can't be opened, it prints `http: cannot listen on port N` and returns. It fails when it can't listen: `Unavailable` when another program already uses the port ("port 8080 is already in use"), `Forbidden` when this one may not use it. With `?`, the program says so and stops; with `catch e`, it can try another port. |
+| `http.serve(port: Int, handler: fn(http.Request) -> http.Response) -> !` | Listens on `port` (all interfaces) and calls `handler` for every request, until the program is asked to stop (then it shuts down gracefully and returns). It fails when it can't listen: `Unavailable` when another program already uses the port ("port 8080 is already in use"), `Forbidden` when this one may not use it. With `?`, the program says so and stops; with `catch e`, it can try another port. |
+| `http.serve_on(listener, 0, handler, shutdown, http.start_plain)` | Serves on a listener you opened yourself (`net.listen`), without TLS: `spawn` it in a test, and stop it with the process. |
 | `http.serve_with(port, handler, shutdown) -> !` | The same, choosing what a stop request does: `http.Graceful(seconds)` or `http.Immediate`. |
-| `http.serve_tls(port, cert, key, handler) -> !` | HTTPS: the same server, encrypted with TLS 1.2 or 1.3. `cert` and `key` are PEM files: the certificate (with its chain) and its private key, from Let's Encrypt for example. If they can't be used it prints why (`https: the private key "key.pem" doesn't belong to the certificate "cert.pem"`) and returns. |
+| `http.serve_at(address, port, handler, shutdown) -> !` | `serve_with`, on one of this computer's addresses only: `http.serve_at("127.0.0.1", 8080, route, http.Graceful(30))` answers programs on this computer, such as nginx in front of it, and nobody else. |
+| `http.serve_tls(port, cert, key, handler) -> !` | HTTPS: the same server, encrypted with TLS 1.2 or 1.3. `cert` and `key` are PEM files: the certificate (with its chain) and its private key, from Let's Encrypt for example. If they can't be used, it fails and says why (`the private key "key.pem" doesn't belong to the certificate "cert.pem"`). |
 | `http.serve_tls_with(port, cert, key, handler, shutdown) -> !` | `serve_tls`, choosing what a stop request does. |
 
 ```
@@ -228,7 +231,7 @@ A second `SIGTERM` or Ctrl+C always stops the program at once (`binx: second sto
 |---|---|---|
 | `req.method` | `String` | `"GET"`, `"POST"` and so on |
 | `req.path` | `String` | The path without the query: `"/users/1"` |
-| `req.query` | `String` | Everything after `?`, or `""` |
+| `req.query` | `String` | Everything after `?`, or `""`. Like the path, as the browser sent it: `%20` for a space, `%C3%A9` for `é`. Reading single values is on the [roadmap](roadmap.md) |
 | `req.version` | `String` | `"HTTP/1.1"` or `"HTTP/1.0"` |
 | `req.body` | `String` | The request body, whether it was sent with a `Content-Length` or in chunks |
 | `req.head` | `String` | The request line and headers as they came, up to and including the blank line (not the body) |
@@ -242,7 +245,8 @@ A second `SIGTERM` or Ctrl+C always stops the program at once (`binx: second sto
 |---|---|
 | `http.json(value)` | 200, `application/json`. `value` is any encodable value (see `json`). |
 | `http.text(body)` | 200, `text/plain; charset=utf-8` |
-| `http.html(body)` | 200, `text/html; charset=utf-8` |
+| `http.html(body)` | 200, `text/html; charset=utf-8`. Only HTML the program wrote: a visitor's text goes through `http.escape` first ([why](attributes.md#text-that-is-code)) |
+| `http.escape(text)` | The text made safe inside HTML: `<`, `>`, `&` and both quotes become `&lt;`, `&gt;`, `&amp;`, `&quot;` and `&#39;` (PHP's `htmlspecialchars`, Laravel's `e()`) |
 | `http.bytes(data, content_type)` | 200 with binary data as the body (`Bytes`): an image, a download, gzipped or protobuf data. `http.bytes(gzip.compress(page.to_bytes()), "text/html").with_header("Content-Encoding", "gzip")` |
 | `res.status(code)` | The same response with another status code |
 | `res.with_header(name, value)` | The same response with an extra header |
@@ -380,6 +384,116 @@ The server answers bad input itself, before your handler runs:
 
 If your handler crashes (a panic), only that connection's process stops. Its memory and socket are released, and every other connection keeps being served.
 
+## `websocket`: two-way connections
+
+A WebSocket stays open, and both sides write whenever they want: chat, live maps, games, shared documents. It starts as an HTTP request, so it lives on the same port and in the same handler as your pages. When only the server has news, [Server-Sent Events](#streamed-answers-and-server-sent-events) are simpler.
+
+```binx
+import http
+import websocket
+
+// One visitor. Each connection has a process of its own, so this is plain
+// top-to-bottom code.
+fn talk(ws: websocket.Socket) -> ! {
+  ws.send("Bonjour!")
+  while true {
+    match ws.receive_text()? {
+      some(text) -> ws.send("You said: {text}")
+      none -> return                          // they left
+    }
+  }
+}
+
+fn route(req: http.Request) -> http.Response {
+  match req.path {
+    "/live" -> websocket.accept(req, talk)
+    _ -> http.text("not found").status(404)
+  }
+}
+
+fn main() -> ! {
+  http.serve(8080, route)
+}
+```
+
+In the browser:
+
+```js
+const ws = new WebSocket("ws://localhost:8080/live");   // wss:// with serve_tls
+ws.onmessage = (e) => console.log(e.data);
+ws.onopen = () => ws.send("salut");
+```
+
+And from another BinX program:
+
+```
+let ws = websocket.connect("wss://live.example.com/trucks")
+ws.send("follow 42")
+let first = ws.receive_text()                 // String?: none when it closed
+ws.close()
+```
+
+| Function | What it does |
+|---|---|
+| `websocket.accept(req, run) -> Response` | Return it from the handler: `run` gets the connection as a `websocket.Socket`, and the connection closes when `run` returns. If `run` fails, the message goes to the log, and the visitor only hears code 1011 |
+| `websocket.accept_with(req, options, run)` | The same, with [settings](#websocket-settings) |
+| `websocket.connect(url) -> Socket!` | Connects to a server, in 10 seconds at most. What it answers instead of a WebSocket becomes the failure: `Unauthorized` for a 401, `NotFound` for a 404 |
+| `websocket.connect_with(url, options, request)` | With settings, and an [HTTP request](http-client.md#settings) carrying what the server asks for: `http.request().with_token(token).timeout(5_000)`. Certificates and proxies work as in any request |
+| `websocket.send_to_all(sockets, text) -> List[Socket]` | Sends one text to many connections, and gives those still open. The message is prepared once for everyone |
+
+Pings, and the other side's goodbye, are handled while a process is in `receive()`: a program that only sends should still have one process receiving.
+
+| On a `Socket` | What it does |
+|---|---|
+| `receive() -> Message?!` | Waits for the next message, `Text(text)` or `Binary(data)`; `none` when the other side closed. Fails with `Unavailable` when the connection was lost, `Invalid` when the other side broke the protocol |
+| `receive_text() -> String?!` | The same, for text only: a binary message ends the connection |
+| `send(text) -> Bool!`, `send_bytes(data)`, `send_message(m)` | Sends a message; `false` when the connection has closed. Fails with `Unavailable`, and closes, when the other side doesn't take it in time |
+| `send_json(value)` | Sends any value as JSON |
+| `is_open() -> Bool` | Whether it can still send, as far as this side has heard |
+| `close()`, `close_with(code, why)` | Says goodbye, waits for the other side's, and closes. Codes: 1000 normal, 1001 going away, 1008 not allowed, 3000 to 4999 your own |
+| `ws.protocol` | The protocol agreed on, `""` for none |
+
+**Many people in one room.** A process holds the list of connections, and the visitors' processes send it what happens: [`examples/servers/chat.bx`](../examples/servers/chat.bx) is a whole chat room, page included. Any process may send on a connection, and messages never mix; only one may receive.
+
+**What it takes care of:** pings and pongs, the closing handshake, messages that come in pieces, and checking that text is valid UTF-8. A connection that goes quiet gets a ping, so a phone that lost its network is noticed. BinX fails none of the 517 cases of [Autobahn](https://github.com/crossbario/autobahn-testsuite), the test suite other implementations use, as a server and as a client; it declines the ones that ask for a smaller compression window, as the standard allows.
+
+**Speed.** Messages of 32 bytes echoed per second on an Apple M1, the client on the same computer, without TLS:
+
+| Connections | BinX | Go (gorilla) | Rust (tungstenite) | Rust (fastwebsockets) |
+|---|---|---|---|---|
+| 1 | 36,400 | 38,200 | 33,700 | 35,200 |
+| 4 | 107,000 | 70,200 | 76,200 | 79,300 |
+| 64 | 135,800 | 112,100 | 117,600 | 133,800 |
+| 1,000 | 127,300 | 105,500 | 105,500 | 122,300 |
+| 64, with messages of 4 KB | 125,900 | 84,500 | 112,500 | 119,600 |
+| 64, sending 16 messages before reading | 1,898,000 | 336,700 | 366,300 | 375,900 |
+
+(The first two rows are the middle of 12 runs taken in turns; the others the best of three.)
+
+**Why the last row is so different.** Nearly all of this work is the system's own network calls. When several messages arrive at once, BinX keeps their answers for a moment and sends them in one call. An answer never waits for something slow: it leaves as soon as the messages that arrived are used up, or when the program waits, crashes or has computed for about 10 ms. With `together: false`, each leaves by itself.
+
+**Other sites' pages are refused.** A browser sends your visitor's cookies with a WebSocket, whichever site the page is from, so any page could speak in their name. BinX answers 403 unless the page is yours or listed in `origins`.
+
+**When the server stops**, it doesn't wait for open WebSockets, which could last for days: they're cut, and a page should connect again.
+
+### WebSocket settings
+
+`websocket.Options(max_message: 65_536, compress: true)`; each has a default:
+
+| Setting | Default | What it is |
+|---|---|---|
+| `max_message` | 1 MB | The largest message taken, in bytes, also once unpacked: a longer one ends the connection |
+| `ping_every` | 30,000 ms | A ping goes out after this long without hearing anything; as long again without an answer, and the connection counts as lost. `0`: never |
+| `write_within` | 10,000 ms | How long the other side may take to accept a message. In a room, make it short: one slow visitor holds up the others that long |
+| `compress` | `false` | Packs messages of 32 bytes and more, when the other side can too: less traffic, more work |
+| `together` | `true` | The answers to messages that arrived at once leave in one network call (see above). With TLS, each always leaves by itself |
+| `protocols` | `[]` | The protocols spoken on top, best first: `["graphql-transport-ws"]` |
+| `origins` | `[]` | Server: the other sites whose pages may connect, like `"https://app.example.com"`; `"*"` is any |
+
+### Another protocol: `http.upgrade`
+
+`http.upgrade("name", run)` answers `101 Switching Protocols` and gives `run` the bare connection, for a protocol of your own that starts as an HTTP request; `http.request().upgrade(url, "name")` asks a server for one. Both give an `http.Upgraded`: `read(ms) -> Bytes?!`, `write(data, ms) -> Bool!`, `close()`, and `rest`, what had already arrived.
+
 ## `tls`: encrypted connections
 
 TLS 1.2 and 1.3, for HTTPS and anything else that runs over TLS (databases, mail, your own protocols). It's [mbedTLS](https://www.trustedfirmware.org/projects/mbed-tls/) 3.6 LTS, a widely audited TLS library, built into BinX: programs stay single files that need no OpenSSL where they run, and programs that don't use TLS don't include it.
@@ -405,7 +519,9 @@ fn main() {
 | `tls.connect_with(host, port, ca_file) -> tls.Conn!` | The same, trusting the authorities in `ca_file` (PEM) instead: for a private or self-made authority. |
 | `tls.connect_alpn(host, port, protocols, ca_file) -> tls.Conn!` | `connect` that also offers `protocols` with ALPN, most wanted first: `["h2"]` for HTTP/2 and gRPC. `ca_file` is a PEM file of authorities, or `""` for the system's. Go calls this `NextProtos`. |
 | `tls.listen(port, cert, key) -> tls.Listener!` | A TLS server: the certificate (PEM, with its chain) and its private key. |
+| `tls.listen_on(address, port, cert, key) -> tls.Listener!` | `listen`, on one of this computer's addresses only, like [`net.listen_on`](#net-tcp). |
 | `tls.listen_alpn(port, cert, key, protocols) -> tls.Listener!` | `listen` that agrees on one of `protocols` with clients offering ALPN: the first in this list that the client offers too (the server's order wins, as in Go). A client offering only others is refused; one offering none gets in. |
+| `c.key_exchange() -> String` | How the connection's keys were agreed on: `"X25519MLKEM768"` (which [holds against quantum computers](#quantum-computers) too), `"X25519"`, `"P-256"` or `"P-384"`. `""` before the handshake: on a server, ask after the first read or write. |
 | `c.alpn() -> String` | The protocol ALPN agreed on (`"h2"`, `"http/1.1"`...), or `""` if none was (the other side doesn't do ALPN). |
 | `listener.accept() -> tls.Conn?` | The next client. Its handshake happens on the first read or write, in the process that handles it, so a slow client never holds up `accept`. |
 | `tls.upgrade(tcp, host) -> tls.Conn!`, `tls.upgrade_with(tcp, host, ca_file)` | TLS on a connection opened with `net.connect`, for protocols that start in plain text and then switch (PostgreSQL, SMTP's STARTTLS). On an error, `tcp` is closed. |
@@ -454,9 +570,9 @@ the certificate of "wrong.host.badssl.com" was refused: it is for a different na
 the certificate of "localhost" was refused: it isn't signed by a trusted certificate authority
 ```
 
-The trusted authorities are the system's: `/etc/ssl/cert.pem` on macOS and Alpine, `/etc/ssl/certs/ca-certificates.crt` on Debian and Ubuntu, `/etc/pki/tls/certs/ca-bundle.crt` on Fedora and RHEL. Set `SSL_CERT_FILE` (a PEM file) or `SSL_CERT_DIR` to use others, as OpenSSL and Go programs do. A `scratch` container has none: copy a CA bundle in and point `SSL_CERT_FILE` at it.
+On Linux, the distribution's bundle is `/etc/ssl/cert.pem` on Alpine, `/etc/ssl/certs/ca-certificates.crt` on Debian and Ubuntu, `/etc/pki/tls/certs/ca-bundle.crt` on Fedora and RHEL. A `scratch` container has none: copy a CA bundle in and point `SSL_CERT_FILE` at it.
 
-What's on: ECDHE key exchange only (X25519, P-256, P-384), so past traffic stays secret even if a key leaks later; AES-GCM and ChaCha20-Poly1305; RSA and ECDSA certificates. What's off: TLS 1.0 and 1.1, renegotiation, static RSA key exchange, and old ciphers.
+What's on: ECDHE key exchange only (X25519MLKEM768, X25519, P-256, P-384), so past traffic stays secret even if a key leaks later; AES-GCM and ChaCha20-Poly1305; RSA and ECDSA certificates. What's off: TLS 1.0 and 1.1, renegotiation, static RSA key exchange, and old ciphers.
 
 ## `crypto`: hashing, MACs and secure random bytes
 
@@ -600,6 +716,97 @@ Some certificates pair a curve with another hash. For those, `crypto.p256_verify
 
 These and the RSA functions are checked against 4,347 of Project Wycheproof's vectors, RFC 6979's signatures, and OpenSSL both ways (`tests/signatures.rs`).
 
+### Quantum computers
+
+A large enough quantum computer would break RSA and the curves (X25519, P-256, Ed25519). Nobody has one today, but two things can't wait for it: traffic recorded today can be read the day it exists, and a signature that must hold for 20 years has to survive it.
+
+**HTTPS is ready, and there's nothing to do.** `http`, `tls` and every package on them (databases, mail, gRPC...) offer the key exchange **X25519MLKEM768**, the one Chrome, Firefox, Go and Cloudflare use, first. The keys come from both X25519 and ML-KEM together: somebody has to break both. When the other side doesn't have it, the connection uses X25519 as before, without an extra round trip. `c.key_exchange()` says which one a connection used:
+
+```binx
+import tls
+
+fn main() -> ! {
+  let c = tls.connect("cloudflare.com", 443)
+  print(c.key_exchange())     // X25519MLKEM768
+  c.close()
+}
+```
+
+To choose the key exchanges a program offers and accepts, in your order, run it with `BINX_TLS_GROUPS=X25519MLKEM768,X25519` (the names are `X25519MLKEM768`, `X25519`, `P-256` and `P-384`). `BINX_TLS_GROUPS=X25519MLKEM768` alone refuses everything a quantum computer could read, and every site that doesn't have it yet.
+
+**Agreeing on a secret: ML-KEM** (FIPS 203), for a protocol of your own. The receiver gives out a public key; the sender gets a new secret, and a ciphertext that gives it to the receiver:
+
+```binx
+import crypto
+
+fn main() -> ! {
+  // The receiver: a seed to keep secret, a public key to give out.
+  let seed = crypto.random_bytes(64)
+  let public_key = crypto.mlkem768_public_key(seed)
+
+  // The sender: a new secret, and what to send.
+  let sent = crypto.mlkem768_encapsulate(public_key)
+
+  // The receiver has the same 32 bytes now: a key for aes256_gcm_seal.
+  let secret = crypto.mlkem768_decapsulate(seed, sent.ciphertext)
+  print(secret == sent.secret)     // true
+}
+```
+
+ML-KEM is young. Use it together with an exchange that has been attacked for decades, as TLS does, and hash both secrets into one key.
+
+| Function | Gives |
+|---|---|
+| `crypto.mlkem768_public_key(seed) -> Bytes!` | The public key (1,184 bytes) of a 64-byte secret seed (`crypto.random_bytes(64)`). |
+| `crypto.mlkem768_encapsulate(public_key) -> crypto.Encapsulated!` | `secret`, 32 new random bytes to keep, and `ciphertext` (1,088 bytes) to send. `Invalid` when those bytes aren't an ML-KEM-768 public key. |
+| `crypto.mlkem768_decapsulate(key, ciphertext) -> Bytes!` | The secret in `ciphertext`; `key` is the seed or the whole private key. A ciphertext somebody changed gives *another secret*, not an error (that's how ML-KEM is defined): what you decrypt with it fails. `Invalid` for a wrong length, or bytes that aren't a private key. |
+| `crypto.mlkem768_private_key(seed) -> Bytes!` | The whole private key (2,400 bytes), for a program that opens many secrets with one key: `decapsulate` then skips computing it each time. |
+
+`crypto.mlkem1024_public_key(seed)`, `crypto.mlkem1024_encapsulate(public_key)`, `crypto.mlkem1024_decapsulate(key, ciphertext)` and `crypto.mlkem1024_private_key(seed)` are the same with the stronger ML-KEM-1024 (public key and ciphertext 1,568 bytes, private key 3,168).
+
+**Signing: ML-DSA** (FIPS 204), used like Ed25519:
+
+```binx
+import crypto
+
+fn main() -> ! {
+  let seed = crypto.random_bytes(32)                   // keep it secret
+  let public_key = crypto.mldsa65_public_key(seed)     // share this one
+  let contract = "Montreal, 2026 to 2046".to_bytes()
+  let signature = crypto.mldsa65_sign(seed, contract)
+  print(crypto.mldsa65_verify(public_key, contract, signature))     // true
+}
+```
+
+For something that must hold for many years, sign with Ed25519 too, and ask for both signatures.
+
+| Function | Gives |
+|---|---|
+| `crypto.mldsa65_public_key(seed) -> Bytes!` | The public key (1,952 bytes) of a 32-byte secret seed. |
+| `crypto.mldsa65_sign(key, msg) -> Bytes!` | The signature (3,309 bytes) of `msg`; `key` is the seed or the whole private key. Part of it is random, so each call gives another one. `Invalid` when the key isn't one. |
+| `crypto.mldsa65_verify(public_key, msg, signature) -> Bool` | Whether `signature` is `msg` signed by the owner of `public_key`. `false`, never a panic, for a wrong length. |
+| `crypto.mldsa65_sign_with(key, msg, context, random) -> Bytes!` | For one purpose only: a signature made with the context `"invoice"` doesn't pass as one for `"refund"` (at most 255 bytes). `random` is 32 random bytes; 32 zeros give the same signature every time. |
+| `crypto.mldsa65_verify_with(public_key, msg, signature, context) -> Bool` | Checks a signature made with a context. |
+| `crypto.mldsa65_private_key(seed) -> Bytes!` | The whole private key (4,032 bytes), for a program that signs a lot: `sign` then skips computing it each time. |
+
+The same functions with `mldsa44` (smaller: a public key of 1,312 bytes, a signature of 2,420, a private key of 2,560) and `mldsa87` (stronger: 2,592, 4,627 and 4,896): `crypto.mldsa44_public_key(seed)`, `crypto.mldsa44_sign(key, msg)`, `crypto.mldsa44_verify(public_key, msg, signature)`, `crypto.mldsa44_sign_with(key, msg, context, random)`, `crypto.mldsa44_verify_with(public_key, msg, signature, context)`, `crypto.mldsa44_private_key(seed)`, `crypto.mldsa87_public_key(seed)`, `crypto.mldsa87_sign(key, msg)`, `crypto.mldsa87_verify(public_key, msg, signature)`, `crypto.mldsa87_sign_with(key, msg, context, random)`, `crypto.mldsa87_verify_with(public_key, msg, signature, context)` and `crypto.mldsa87_private_key(seed)`.
+
+**What needs no change:** SHA-256, HMAC, AES-256 and Argon2id. Quantum computers barely weaken those.
+
+**Speed.** One core of an Apple M1, in microseconds:
+
+| | BinX | Rust (aws-lc-rs) | Go 1.25 | OpenSSL 4.1 |
+|---|---|---|---|---|
+| ML-KEM-768: a public key from its seed | 7.8 | 10.4 | 31.6 | 35 |
+| ML-KEM-768: encapsulate | 7.6 | 11.3 | 36.9 | 24 |
+| ML-KEM-768: decapsulate, with the whole private key | 10.2 | 10.9 | 49.4 | 37 |
+| ML-DSA-65: sign, with the whole private key | 72 | 79 | | 520 |
+| ML-DSA-65: verify | 25 | 30 | | 100 |
+
+A new HTTPS connection with X25519MLKEM768 takes about 0.1 ms more than with X25519, both sides together.
+
+The code is [mlkem-native](https://github.com/pq-code-package/mlkem-native) and [mldsa-native](https://github.com/pq-code-package/mldsa-native), proven free of memory errors, and checked here against 2,203 of Project Wycheproof's vectors, OpenSSL and Go (`tests/quantum.rs`).
+
 ### Encrypting
 
 Encrypting data to keep, and reading it back:
@@ -619,7 +826,7 @@ fn main() {
 }
 ```
 
-All of it is [mbedTLS](https://www.trustedfirmware.org/projects/mbed-tls/), as for TLS, except Ed25519 and Argon2id, which are [Monocypher](https://monocypher.org) (small, audited, used by many embedded systems): BinX implements no cryptography itself, and programs that don't use it don't include it. Every function is checked against its published test vectors (`examples/crypto.bx`, NIST, RFC 2202, RFC 4231, RFC 8032, RFC 9106), Ed25519 and P-256 against OpenSSL both ways, and password hashes against PHP's both ways. Signing a message, and checking it elsewhere:
+Nearly all of it is [mbedTLS](https://www.trustedfirmware.org/projects/mbed-tls/), as for TLS, except Ed25519 and Argon2id, which are [Monocypher](https://monocypher.org) (small, audited, used by many embedded systems), and [ML-KEM and ML-DSA](#quantum-computers). BinX has three parts of its own, for speed or for old data: signing and checking with P-256 (it follows BoringSSL's method, with arithmetic from fiat-crypto and secp256k1, and is compared with fiat-crypto's proven code in the tests), the inner step of SHA-256 on Intel and AMD processors (their own SHA instructions), and checking old bcrypt password hashes. Programs that don't use cryptography don't include it. Every function is checked against its published test vectors (`examples/crypto.bx`, NIST, RFC 2202, RFC 4231, RFC 8032, RFC 9106), Ed25519 and P-256 against OpenSSL both ways, and password hashes against PHP's both ways. Signing a message, and checking it elsewhere:
 
 ```binx
 import crypto
@@ -661,6 +868,10 @@ let back = gzip.decompress(small)?          // the same bytes again
 | `gzip.compress_level(data, level) -> Bytes` | At a level from 0 (stored as it is, fastest) to 9 (smallest, slowest); outside 0 to 9, the nearest |
 | `gzip.decompress(data) -> Bytes!` | The original data, every member of it if there are several. Fails with `Invalid` if it isn't gzip, is cut short, or its checksum doesn't match. |
 | `gzip.decompress_up_to(data, max) -> Bytes!` | The same, for data from someone else: 1 MB of gzip can hold 1 GB. It stops at `max` bytes and fails with `Invalid` and `e.fields["too_large"]`, so the rest never takes memory. The [HTTP client](http-client.md) uses it for gzipped answers |
+| `gzip.deflate(data, level) -> Bytes` | Raw deflate, without gzip's header and checksum: what's inside ZIP files, PDFs and many protocols |
+| `gzip.inflate(data, max) -> Bytes!` | The original data from raw deflate, up to `max` bytes; fails like `decompress_up_to` |
+| `gzip.crc32(data, before) -> Int` | The checksum of gzip, ZIP and PNG. `before` is 0, or the result so far for data in pieces: `gzip.crc32(second, gzip.crc32(first, 0))`. It finds accidents, not attacks: for those, `crypto.sha256` |
+| `gzip.crc32c(data, before) -> Int` | CRC-32C, used the same way: the checksum of Kafka's messages, Amazon S3, Snappy's files, iSCSI and ext4. It uses the processor's own instructions |
 
 The same data always gives the same bytes (the header holds no time or file name), so compressed files can be compared and cached. Files ending in `.gz` don't need this module: `fs.read` and `fs.open` decompress them as they read. It is all in BinX's runtime: nothing to install.
 
@@ -694,11 +905,17 @@ let user: User? = json.decode('{"name": "Ana", "age": 31}')
 | BinX | JSON |
 |---|---|
 | `Int` | number |
+| `Float` | number (NaN and the infinities become `null`) |
+| `Decimal` | number, exact, with its decimals (`2.50`) |
 | `Bool` | `true`/`false` |
 | `String` | string, properly escaped |
 | `List[T]` | array |
+| `Map[String, T]`, `Map[Int, T]` | object |
+| `time.Time` | ISO 8601 text (`"2026-12-17T00:00:00Z"`) |
 | `T?` | the value, or `null` for `none` |
 | Your own `type` | object with the fields in declaration order |
+
+Enums and `Bytes` can't be converted yet: the compiler says so.
 
 The compiler generates the encoder and decoder for each type while it compiles your program. Nothing is looked up at run time, which makes it fast and keeps it type-safe.
 
@@ -706,7 +923,7 @@ The compiler generates the encoder and decoder for each type while it compiles y
 
 - the text isn't valid JSON;
 - a required field is missing, or a value has the wrong type;
-- a number has a fraction or doesn't fit in an `Int`;
+- a number for an `Int` field has a fraction or doesn't fit;
 - there is text after the JSON value;
 - nesting goes deeper than 200 levels.
 
@@ -794,8 +1011,9 @@ fn main() {
 
 | Function | Meaning |
 |---|---|
-| `net.listen(port) -> net.Listener?` | Listens on `port`, all interfaces. `none` if the port is taken or not allowed. |
+| `net.listen(port) -> net.Listener?` | Listens on `port`, all interfaces. `none` if the port is taken or not allowed. Port 0 takes any free one, and the listener's `port` says which: handy in tests. |
 | `net.listen_at(port) -> net.Listener!` | `listen`, saying why when it can't: `Unavailable` when another program uses the port, `Forbidden` when this one may not, `Invalid` when it isn't a port. |
+| `net.listen_on(address, port) -> net.Listener!` | `listen_at`, on one of this computer's addresses only: `"127.0.0.1"`, `"::1"` or `"localhost"` is for programs on this computer, `""` is every address. `Invalid` when it isn't an IP address, `Unavailable` when it isn't this computer's. |
 | `net.connect(host, port) -> net.Conn!` | Connects to a server: a name (`example.com`) or an IP address. A name with several addresses (`localhost` is often `::1`, then `127.0.0.1`) has each tried in turn until one answers, as in Go and Rust. The error says why it couldn't (`connection refused (nothing is listening on that port)`, `no such host`). In [strict network mode](sandbox.md#strict-network-mode), a server that isn't listed is `Forbidden`. |
 | `net.connect_within(host, port, ms: Int) -> net.Conn!` | As `connect`, but gives up after `ms` milliseconds with an `Unavailable` failure: a server that never answers would otherwise keep the process waiting for minutes, as the operating system decides. Looking up the name isn't limited (it waits on the thread, as in `connect`). |
 | `listener.accept() -> net.Conn?` | Waits for the next client |
@@ -833,6 +1051,7 @@ fn main() {
 | `os.args() -> List[String]` | The arguments the program was started with, without its own name |
 | `os.cores() -> Int` | How many processes can run at the same time: one per CPU core, or the `BINX_WORKERS` environment variable. Split a big job into this many parts. |
 | `os.exit(code)` | Stops the whole program now with exit status `code` (0 means success). Output already printed is kept. |
+| `os.listen_signals(which) -> Channel[String]` | The same for some of them, added together: 1 for `HUP`, 2 for `INT`, 4 for `TERM`. `os.listen_signals(6)` leaves `SIGHUP` alone. |
 | `os.signals() -> Channel[String]` | From now on, `SIGTERM`, `SIGINT` (Ctrl+C) and `SIGHUP` no longer stop the program: each arrives as a message, `"TERM"`, `"INT"` or `"HUP"`. |
 | `os.hostname() -> String` | The machine's name (`"db-montreal-2"`; in a container, the container's) |
 | `os.pid() -> Int` | The operating system's number for this program |
@@ -910,7 +1129,7 @@ The program gets its three standard files and nothing else that's open here: no 
 | `command.new(program)` | The program, looked up in PATH unless it has a `/` |
 | `.args(list)`, `.arg(a)` | Its arguments, added in order |
 | `.input(text)`, `.input_bytes(b)` | What it reads on its standard input; without one, it reads the end at once |
-| `.within(ms)` | A time limit: past it, the program is stopped (SIGTERM, then SIGKILL a second later) and the run fails with `Unavailable` |
+| `.within(ms)` | A time limit: past it, the program is stopped (SIGTERM, then SIGKILL a second later) and the run fails with `Unavailable`. With `start()`, the limit is applied when you call `wait()` |
 | `.env(name, value)` | A variable added to this program's environment (or replacing one of the same name) |
 | `.clean_env()` | Only the variables given with `env`, none of this program's own |
 | `.dir(path)` | The folder it runs in (`NotFound` if there's no such folder) |
@@ -960,6 +1179,7 @@ let worker = spawn import_orders(file)      // `spawn` used as a value: a Proces
 match worker.wait() {
   Finished -> print("done")
   Crashed(message) -> print("it crashed: {message}")
+  Stopped(reason) -> print("it was stopped: {reason}")
 }
 ```
 
@@ -968,7 +1188,7 @@ match worker.wait() {
 | `p.wait() -> Exit` | Waits until the process has ended: `Finished`, `Crashed(message)` with the panic's message, file and line, or `Stopped(reason)`. Answers at once if it already ended. |
 | `p.watch(exits: Channel[Exit])` | Sends how the process ended to `exits`, once it ends (a monitor). |
 | `p.restart() -> Process` | Starts the same function again, with the arguments the process was first given. |
-| `p.stop()` / `p.stop_with(reason: String)` | Asks the process to stop: at its next loop turn if running, at once if waiting on a channel, when its wait ends if sleeping or waiting on a socket. `wait` then gives `Stopped(reason)`. Does nothing if it has ended. |
+| `p.stop()` / `p.stop_with(reason: String)` | Asks the process to stop: at its next loop turn if running, at once if sleeping or waiting on a channel, when its wait ends if waiting on a socket. `wait` then gives `Stopped(reason)`. Does nothing if it has ended. |
 | `p.wait_within(ms: Int) -> Exit?` | As `wait`, but gives up after `ms` milliseconds: `none` if the process is still running (it keeps running). |
 | `p.ended() -> Bool` | Has it ended (finished, crashed or stopped)? Doesn't wait. |
 | `process.register(p: Process, name: String) -> Bool` | Gives the process a name to be found by. `false` if another running process has it. The name goes when the process ends. |
@@ -977,7 +1197,7 @@ match worker.wait() {
 | `process.limit_memory(size: String)` | The running process may hold at most `size`: `"64 MB"`, `"512 KB"`, `"2 GB"` (B, KB, MB, GB, any case; `"64M"` works too). Going over stops it, as `stop` does, with the reason `it used more than 64 MB, its memory limit`; the rest of the program keeps running, and a supervisor restarts it. Processes it starts afterwards get the same limit. See [memory limits](concurrency.md#memory-limits-a-runaway-process-is-stopped). |
 | `process.share_memory(size: String)` | The running process and the ones it starts from now on may hold at most `size` together. When the group goes over, the one holding the most is stopped (usually the one that leaks), with the reason `its group went over 2 GB, the memory limit its processes share, and it held the most (1.4 GB)`. Works with `limit_memory`: each can have its own limit too. |
 | `process.memory() -> Int` | Bytes of memory the running process holds now. |
-| `process.set_priority(level)` | How urgent the running process is: `process.High`, `process.Normal` (every process starts there) or `process.Low`. High runs before the others; Low runs when nothing else waits, and after every 8 normal turns. See [priorities](concurrency.md#priorities-urgent-work-first). |
+| `process.High.set_priority()` | How urgent the running process is: `process.High`, `process.Normal` (every process starts there) or `process.Low`. High runs before the others; Low runs when nothing else waits, and after every 8 normal turns. See [priorities](concurrency.md#priorities-urgent-work-first). |
 | `process.priority() -> process.Priority` | The running process's priority. |
 | `process.current() -> Process` | The running process itself, to hand to others so they can watch or stop it. |
 | `process.link(p: Process)` | Links the current process and `p`: if either crashes or is stopped, the other is stopped too. |
@@ -993,7 +1213,7 @@ A process can hold a few named values (a request id, a trace, the user it works 
 ```
 fn handle(req: http.Request) -> http.Response {
   process.put("request_id", req.header("x-request-id") ?? "none")
-  spawn send_receipt(order)       // send_receipt, and what it starts, see the same id
+  spawn send_receipt(req.body)    // send_receipt, and what it starts, see the same id
   ...
 }
 
@@ -1093,6 +1313,30 @@ fn main() -> ! {
 
 SQLite 3.55.0 is built into BinX (with JSON, full-text search FTS5, R-trees and math functions), so there's nothing to install. Values always go as `?`, never pasted into the SQL. Every failure comes back as its kind (`Conflict` for a duplicate, `Invalid` for a NOT NULL or CHECK, `NotFound` for a missing file...), with SQLite's code in `e.fields["code"]`. It has transactions, savepoints, prepared statements, backups, time limits, cancelling, and pools shared by many processes. Everything is in the [SQLite guide](sqlite.md).
 
+## `traps`: notice who shouldn't be there
+
+For the fake keys and files of `binx.json`'s `"traps"`. Reading one warns without any code: [how to set traps](security-guide.md#8-set-traps).
+
+```binx
+import traps
+
+fn main() {
+  if traps.caught("Bearer some-key") {
+    print("somebody has a copy of .env")
+  }
+  traps.sprung("the fake customer 999 was opened")
+  print(traps.count())
+}
+```
+
+| Function | What it does |
+|---|---|
+| `traps.caught(text) -> Bool` | Whether `text`, from outside, holds the value of a trap variable (8 characters or more). Warns when it does |
+| `traps.sprung(what)` | Warns about a trap of your own: `security: the fake customer 999 was opened` |
+| `traps.count() -> Int` | How many times a trap was touched since the program started |
+
+It works in built programs, `binx run` and `binx test`, not in the playground.
+
 ## `time`: dates, durations and waiting
 
 ```
@@ -1105,7 +1349,7 @@ let here = now.in_zone(montreal)                  // the same moment, seen from 
 print(here.format("D MMMM YYYY [at] HH:mm z"))    // 17 December 2026 at 09:30 EST
 let due = here.add_days(30)                       // 30 calendar days, same time of day
 let flight = time.parse("2026-12-17T09:30:00-05:00")?
-if time.since(started).in_seconds() > 5 { print("slow") }
+if started.since().in_seconds() > 5 { print("slow") }
 ```
 
 A `time.Time` is a moment (the field `t.ns`: nanoseconds since 1970 UTC, from 1677-09-21T00:12:43.145224192Z to 2262-04-11T23:47:16.854775807Z, as in Go) plus where it's seen from:
@@ -1121,8 +1365,8 @@ The date, the time of day, `iso()`, `format` and every calendar helper use that 
 |---|---|
 | `time.zone(name) -> Zone!` | A zone from the system's time zone files (the IANA database Go, PHP and Linux use): `"America/Montreal"`, `"America/Sao_Paulo"`, `"Europe/Paris"`, `"UTC"`. `"Local"` is the computer's own (the `TZ` environment variable, or else `/etc/localtime`). Capitals don't matter (`"america/sao_paulo"` works, as in PHP), and `zone_name()` gives the official spelling, `America/Sao_Paulo`, on every system. Editors complete the names inside the quotes and warn about one your computer doesn't have. Fails with `NotFound` for an unknown zone and `Invalid` for a name that isn't one. Load it once and keep it: each call reads the file |
 | `t.in_zone(z)`, `t.utc()`, `t.with_offset(seconds)` | The same moment, seen from a zone, from UTC, or with a fixed offset |
-| `time.now_in(z)`, `time.today_in(z)` | Now, or midnight today, in a zone |
-| `time.date_in(z, y, m, d)`, `time.date_time_in(z, y, m, d, h, min, s)` | The first moment of a day, or a local date and time, in a zone: `time.date_time_in(montreal, 2026, 12, 17, 9, 30, 0)` |
+| `z.now_in()`, `z.today_in()` | Now, or midnight today, in a zone |
+| `z.date_in(y, m, d)`, `z.date_time_in(y, m, d, h, min, s)` | The first moment of a day, or a local date and time, in a zone: `montreal.date_time_in(2026, 12, 17, 9, 30, 0)` |
 | `t.zone_name()`, `t.zone_abbr()`, `t.is_dst()` | `"America/Montreal"`, `"EST"` or `"EDT"`, and whether daylight saving time is in effect |
 
 Around a daylight saving change, a local time that doesn't exist (2:30 on the night clocks jump to 3:00) or that happens twice (1:30 on the night they go back) is resolved exactly as Go does. `t.add_days(1)` keeps the time of day across the change (that day lasts 23 or 25 hours), while `t.add(time.hours(24))` adds exactly 24 hours.
@@ -1185,7 +1429,7 @@ weekday in Montreal: Thursday, is_weekend: false
 What to take from it:
 
 1. **Load a zone once and keep it.** `time.zone(...)` reads a file; pass the `Zone` around (or keep it in a struct) instead of loading it again for every date.
-2. **A `Time` is one moment.** `f.departs.add_minutes(590)` is the same instant wherever it's seen from; `.in_zone(sao_paulo)` only changes how it reads (09:55 in São Paulo is 12:55 UTC). Comparisons (`before`, `same`) and `time.between` use the moment, so a Montreal time and a São Paulo time compare correctly.
+2. **A `Time` is one moment.** `f.departs.add_minutes(590)` is the same instant wherever it's seen from; `.in_zone(sao_paulo)` only changes how it reads (09:55 in São Paulo is 12:55 UTC). Comparisons (`before`, `same`) and `between` use the moment, so a Montreal time and a São Paulo time compare correctly.
 3. **Calendar days and hours aren't the same thing.** On the night the clocks go back, `add_days(1)` keeps the time of day (12:00 to 12:00, 25 hours later), and `add(time.hours(24))` adds exactly 24 hours (11:00). Use `add_days`, `add_months` and the `next_*` helpers for calendar steps, and `add`/`add_hours` for durations.
 4. **The abbreviation is the zone's own.** `z` shows what the zone files call it: `EST`/`EDT` for Montreal, `-03` for São Paulo (Brazil has no official abbreviation, so the database writes the offset). Use `Z` (`-03:00`) when you want a number every time.
 5. **Text keeps its offset.** `time.parse("...-05:00")` gives a Time at -05:00 (as Go does); JSON writes it back with that offset. Call `.utc()` or `.in_zone(z)` to see it from somewhere else.
@@ -1223,7 +1467,7 @@ Since these are ordinary failures, a name from a database or a form can fall bac
 | Function | Gives |
 |---|---|
 | `time.now() -> Time` | The computer's clock |
-| `time.date(y, m, d)` | Midnight UTC of that day: `time.date(2026, 12, 17)` (`time.date_in` for a zone) |
+| `time.date(y, m, d)` | Midnight UTC of that day: `time.date(2026, 12, 17)` (`z.date_in(y, m, d)` for a zone) |
 | `time.date_time(y, m, d, h, min, s)` | That moment in UTC. Values past their range carry over, as in Go: month 13 is January of the next year, day 0 the last day of the month before |
 | `time.from_unix(seconds)` / `time.from_unix_ms(ms)` | From a Unix timestamp (JavaScript's `Date.now()` is in ms) |
 | `time.parse(text) -> Time!` | ISO 8601 / RFC 3339: `2026-12-17`, `2026-12-17T14:30`, `2026-12-17 14:30:05`, `2026-12-17T14:30:05.123Z`, `2026-12-17T09:30:00-05:00`, `1850-01-01T00:00:00-05:17:32`. The offset is kept, as in Go (`.utc()` converts); without one it's UTC. Anything else fails with `Invalid`, and so does a time outside the range above (`"1608-07-03"`) |
@@ -1258,7 +1502,7 @@ Since these are ordinary failures, a name from a database or a form can fall bac
 
 | Kind | Functions and methods |
 |---|---|
-| Shortcuts | `time.today()`, `time.tomorrow()`, `time.yesterday()`: midnight UTC; `time.today_in(z)` for a zone |
+| Shortcuts | `time.today()`, `time.tomorrow()`, `time.yesterday()`: midnight UTC; `z.today_in()` for a zone |
 | Questions | `t.is_today()`, `is_tomorrow()`, `is_yesterday()`, `is_past()`, `is_future()`, `is_weekend()`, `is_weekday()`, `is_same_day(u)`, `is_same_month(u)`, `is_same_year(u)`, `is_between(a, b)` (both included), `in_leap_year()` |
 | Edges | `t.start_of_hour()`, `end_of_hour()`, `end_of_day()`, `start_of_week()` (Monday), `end_of_week()` (Sunday), `end_of_month()`, `start_of_year()`, `end_of_year()`; an end is the last nanosecond (23:59:59.999999999) |
 | Moving | `t.add_weeks(n)`, `t.add_weekdays(n)` (Monday to Friday only), `next_day()`, `previous_day()`, `next_week()`, `previous_week()`, `next_month()`, `previous_month()`, `next_year()`, `previous_year()` |
@@ -1274,8 +1518,8 @@ Since these are ordinary failures, a name from a database or a form can fall bac
 | Function or method | Gives |
 |---|---|
 | `time.nanoseconds(n)`, `microseconds`, `milliseconds`, `seconds`, `minutes`, `hours`, `days` | A Duration (`time.days(1)` is exactly 24 hours; `t.add_days(1)` is a calendar day) |
-| `time.since(t)`, `time.until(t)` | From `t` to now, from now to `t` |
-| `time.between(a, b)` | From `a` to `b`: positive when `b` is later |
+| `t.since()`, `t.until()` | From `t` to now, from now to `t` |
+| `a.between(b)` | From `a` to `b`: positive when `b` is later |
 | `d.in_ms()`, `in_seconds()`, `in_minutes()`, `in_hours()`, `in_days()` | Whole units, toward zero |
 | `d.exact_seconds()` | A Float with the fraction: `1.5` |
 | `d.plus(e)`, `d.times(n)` | Sums and multiples |

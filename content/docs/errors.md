@@ -803,7 +803,7 @@ error: there is no setting `@fast`
   |
 1 | @fast
   |  ^^^^
-  = help: the settings are `@inline`, `@noinline`, `@cold`, `@checked` (every check on, whatever the profile), and `@unchecked` (or `@unchecked(overflow)`, `@unchecked(bounds)`)
+  = help: the settings are `@inline`, `@noinline`, `@cold`, `@ignorable` (a call may ignore the answer), `@checked` (every check on, whatever the profile), `@unchecked` (or `@unchecked(overflow)`, `@unchecked(bounds)`), `@sql(text)`, `@html(text)` and `@code(text)` (a parameter that takes only text the program wrote), and `@trusted` (its answer counts as such text)
 ```
 
 ### `@unchecked` doesn't know `speed`
@@ -1267,12 +1267,13 @@ error: `Order` needs a value for `city`
   = help: add `city: ...`, or give it a default in the type: `city: Type = value`
 ```
 
-### `Order` has 2 field(s), but 1 value(s) were given
+### `Order` has 3 field(s), but 1 value(s) were given
 
 ```binx
 type Order {
   city: String
   cents: Int = 0
+  note: String
 }
 
 fn main() {
@@ -1281,12 +1282,12 @@ fn main() {
 ```
 
 ```text
-error: `Order` has 2 field(s), but 1 value(s) were given
- --> app.bx:7:9
+error: `Order` has 3 field(s), but 1 value(s) were given
+ --> app.bx:8:9
   |
-7 |   print(Order("Laval").city)
+8 |   print(Order("Laval").city)
   |         ^^^^^^^^^^^^^^
-  = help: give every field a value: Order(city: ..., cents: ...); fields with a default can be left out when the others are named
+  = help: give every field a value: Order(city: ..., cents: ..., note: ...); fields with a default can be left out: the last ones, or any when the others are named
 ```
 
 ### a field's default must be a fixed value, and `city` isn't
@@ -1618,28 +1619,6 @@ error: `Circle` is already the name of a type or a case
   = help: cases share one set of names with types in a file: rename this case
 ```
 
-### `==` cannot be used with Light and Light
-
-```binx
-enum Light {
-  Red
-  Green
-}
-
-fn main() {
-  print(Red == Green)
-}
-```
-
-```text
-error: `==` cannot be used with Light and Light
- --> app.bx:7:9
-  |
-7 |   print(Red == Green)
-  |         ^^^^^^^^^^^^
-  = help: to check which case a value is, use `match`, like `match shape { Circle(_) -> ...  _ -> ... }`
-```
-
 ### every case of `Chain` needs a `Chain` value, so none could ever be created
 
 ```binx
@@ -1683,6 +1662,125 @@ error: every case of `Route` needs a `Route` value, so none could ever be create
 1 | enum Route {
   |      ^^^^^
   = help: give the enum a case without one, like `End`, or make the field optional (like `next: Chain?`) or a list
+```
+
+### `NotFound` here would be a new variable that takes every value, not the case `NotFound`
+
+```binx
+fn find(id: Int) -> String! {
+  if id != 1 {
+    return NotFound("order {id} not found")
+  }
+  "Laval"
+}
+
+fn main() {
+  match find(2) {
+    ok(city) -> print(city)
+    err(NotFound) -> print("no such order")
+    err(e) -> print(e.message)
+  }
+}
+```
+
+```text
+error: `NotFound` here would be a new variable that takes every value, not the case `NotFound`
+  --> app.bx:11:5
+   |
+11 |     err(NotFound) -> print("no such order")
+   |     ^^^^^^^^^^^^^
+   = help: to handle one kind of failure, write `err(e) -> match e.kind { NotFound -> ...  _ -> ... }`, or `catch NotFound { ... }` after the call
+```
+
+### `Waiting` here would be a new variable that takes every value, not the case `Waiting`
+
+```binx
+enum Status {
+  Waiting
+  Sent
+}
+
+fn main() {
+  let s: Status? = Sent
+  match s {
+    some(Waiting) -> print("soon")
+    some(_) -> print("on its way")
+    none -> print("no order")
+  }
+}
+```
+
+```text
+error: `Waiting` here would be a new variable that takes every value, not the case `Waiting`
+ --> app.bx:9:5
+  |
+9 |     some(Waiting) -> print("soon")
+  |     ^^^^^^^^^^^^^
+  = help: give the value a name and look at it inside: `x -> match x { Waiting -> ...  _ -> ... }`
+```
+
+### this arm never runs
+
+```binx
+fn main() {
+  let city: String? = "Laval"
+  match city {
+    some(c) -> print(c)
+    none -> print("no city")
+    some(c) -> print("to {c}")
+  }
+}
+```
+
+```text
+error: this arm never runs
+ --> app.bx:6:5
+  |
+6 |     some(c) -> print("to {c}")
+  |     ^^^^^^^
+  = help: another `some(...)` is above it, and the first arm that fits is the one that runs: remove one of them, or join the two with an `if`
+```
+
+### this arm never runs
+
+```binx
+fn main() {
+  match 3 {
+    1 -> print("one")
+    _ -> print("many")
+    2 -> print("two")
+  }
+}
+```
+
+```text
+error: this arm never runs
+ --> app.bx:5:5
+  |
+5 |     2 -> print("two")
+  |     ^
+  = help: `_`, which takes every value, is above it, and the first arm that fits is the one that runs: remove one of them, or join the two with an `if`
+```
+
+### this arm never runs
+
+```binx
+fn main() {
+  match "Laval" {
+    "Laval" -> print("north")
+    "Laval" -> print("again")
+    _ -> print("elsewhere")
+  }
+}
+```
+
+```text
+error: this arm never runs
+ --> app.bx:4:5
+  |
+4 |     "Laval" -> print("again")
+  |     ^^^^^^^
+  = help: the same value is above it, and the first arm that fits is the one that runs: remove one of them, or join the two with an `if`
 ```
 
 ## Values, operators and calls
@@ -2045,28 +2143,7 @@ error: `<` cannot be used with String and Int
   |
 2 |   print("a" < 1)
   |         ^^^^^^^
-  = help: ordering comparisons work on two numbers of the same type
-```
-
-### `==` cannot be used with User and User
-
-```binx
-type User {
-  name: String
-}
-
-fn main() {
-  print(User("a") == User("b"))
-}
-```
-
-```text
-error: `==` cannot be used with User and User
- --> app.bx:6:9
-  |
-6 |   print(User("a") == User("b"))
-  |         ^^^^^^^^^^^^^^^^^^^^^^
-  = help: only Int, Float, Decimal, Bool and String values can be compared with `==` for now; use `match` for optionals
+  = help: ordering comparisons work on two numbers of the same type, two Strings or two Bytes
 ```
 
 ### `==` cannot be used with String and Int
@@ -2445,7 +2522,7 @@ error: String has no method `shout`
   |
 2 |   print("abc".shout())
   |               ^^^^^
-  = help: String methods: len, starts_with, ends_with, contains, find, byte, slice, split, trim, lower, upper, replace, to_int, to_float, to_decimal, to_bytes
+  = help: String methods: len, starts_with, ends_with, contains, find, byte, slice, split, trim, lower, upper, replace, repeat, pad_left, pad_right, to_int, to_float, to_decimal, to_bytes
 ```
 
 ### Int has no method `shout`
@@ -2479,7 +2556,7 @@ error: List[Int] has no method `shout`
   |
 2 |   print([1].shout())
   |             ^^^^^
-  = help: List methods: len, push, and join (for a List of String)
+  = help: List methods: len, push, contains, find, first, last, slice, sort, reverse, pop, insert, remove_at, truncate, sort_by, sort_with, and join (for a List of String)
 ```
 
 ### Map[String, Int] has no method `shout`
@@ -2854,7 +2931,7 @@ error: `User` has 2 field(s), but 1 value(s) were given
   |
 7 |   let u = User("Ana")
   |           ^^^^^^^^^^^
-  = help: give every field a value: User(name: ..., age: ...); fields with a default can be left out when the others are named
+  = help: give every field a value: User(name: ..., age: ...); fields with a default can be left out: the last ones, or any when the others are named
 ```
 
 ### `User` has no field `email`
@@ -3644,7 +3721,7 @@ error: Bytes has no method `upper`
   |
 3 |   print(b.upper())
   |           ^^^^^
-  = help: Bytes methods: len, byte, slice, records, find, to_string, hex, int16_be, int32_be, int64_be, uint16_be, uint32_be, int16_le, int32_le, int64_le, uint16_le, uint32_le
+  = help: Bytes methods: len, byte, slice, records, find, to_string, to_list, hex, int16_be, int32_be, int64_be, uint16_be, uint32_be, int16_le, int32_le, int64_le, uint16_le, uint32_le
 ```
 
 ### the value of `s` must be String, but this is Bytes
@@ -3940,7 +4017,7 @@ error: `this` is not a BinX name
   |
 6 |   this.name
   |   ^^^^
-  = help: BinX has no `this`: a function gets the value as its first parameter, like `fn describe(c: City) -> String`, called as `city.describe()`
+  = help: only a method has `self` (and there's no `this`): write `fn describe(self) -> String { ... }` inside `type City { ... }`, and call it as `city.describe()`
 ```
 
 ### function `explode` is not defined
@@ -4314,6 +4391,54 @@ error: this changes `cities` in the middle of a calculation
   = help: a calculation reads its values from left to right, so its result would depend on where `cities` is: change it on a line before, or store this value first: `let value = if ...`, then use `value`
 ```
 
+### this changes `stock` in the middle of a calculation
+
+```binx
+fn main() {
+  var stock = {"latte": 3}
+  let n = stock.len() + (if stock.has("latte") {
+    stock.remove("latte")
+    1
+  } else {
+    0
+  })
+  print(n)
+}
+```
+
+```text
+error: this changes `stock` in the middle of a calculation
+ --> app.bx:4:5
+  |
+4 |     stock.remove("latte")
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  = help: a calculation reads its values from left to right, so its result would depend on where `stock` is: change it on a line before, or store this value first: `let value = if ...`, then use `value`
+```
+
+### this changes `cities` in the middle of a calculation
+
+```binx
+fn main() {
+  var cities = ["Montreal", "Laval"]
+  let n = cities.len() + (if cities.len() == 2 {
+    let last = cities.pop() ?? ""
+    last.len()
+  } else {
+    0
+  })
+  print(n)
+}
+```
+
+```text
+error: this changes `cities` in the middle of a calculation
+ --> app.bx:4:5
+  |
+4 |     let last = cities.pop() ?? ""
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: a calculation reads its values from left to right, so its result would depend on where `cities` is: change it on a line before, or store this value first: `let value = if ...`, then use `value`
+```
+
 ### this changes `total` in the middle of a calculation
 
 ```binx
@@ -4385,6 +4510,29 @@ error: `return` in the middle of a calculation
 9 |     none -> return
   |             ^^^^^^
   = help: the calculation would be left half done: store this value first, `let value = match ... { ... -> return }`, then calculate with `value`
+```
+
+### Truck has no method `drive`
+
+```binx
+type Truck {
+  city: String = "Laval"
+  stops: Int
+}
+
+fn main() {
+  let t = Truck(stops: 3)
+  t.drive()
+}
+```
+
+```text
+error: Truck has no method `drive`
+ --> app.bx:8:5
+  |
+8 |   t.drive()
+  |     ^^^^^
+  = help: write it inside `type Truck`: `fn drive(self) {`
 ```
 
 ## files
@@ -5511,6 +5659,533 @@ error: `{` in a string is never closed
   = help: close it with `}`, or write `\{` for a literal brace
 ```
 
+### unknown escape sequence
+
+```binx
+fn main() {
+  print("Bonjour \été")
+}
+```
+
+```text
+error: unknown escape sequence
+ --> app.bx:2:18
+  |
+2 |   print("Bonjour \été")
+  |                  ^^
+  = help: valid escapes: \n \t \r \0 \\ \" \{ \}
+```
+
+## list_tools
+
+### `sort` doesn't know the order of Truck values
+
+```binx
+type Truck {
+  stops: Int
+}
+
+fn main() {
+  var xs = [Truck(1)]
+  xs.sort()
+}
+```
+
+```text
+error: `sort` doesn't know the order of Truck values
+ --> app.bx:7:3
+  |
+7 |   xs.sort()
+  |   ^^^^^^^^^
+  = help: say what to sort by: `trucks.sort_by(fn(t) => t.name)`, or which of two goes first: `trucks.sort_with(fn(a, b) => a.stops < b.stops)`
+```
+
+### cannot modify `xs`: it was declared with `let`
+
+```binx
+fn main() {
+  let xs = [2, 1]
+  xs.sort()
+}
+```
+
+```text
+error: cannot modify `xs`: it was declared with `let`
+ --> app.bx:3:3
+  |
+3 |   xs.sort()
+  |   ^^
+  = help: `sort` changes the list itself: declare it with `var xs = ...`
+```
+
+### cannot modify `xs`: it was declared with `let`
+
+```binx
+fn main() {
+  let xs = [2, 1]
+  xs.sort_by(fn(x: Int) -> Int { 0 - x })
+}
+```
+
+```text
+error: cannot modify `xs`: it was declared with `let`
+ --> app.bx:3:3
+  |
+3 |   xs.sort_by(fn(x: Int) -> Int { 0 - x })
+  |   ^^
+  = help: `sort_by` changes the list itself: declare it with `var xs = ...`
+```
+
+### `reverse` needs a list stored in a `var`
+
+```binx
+fn main() {
+  [1, 2].reverse()
+}
+```
+
+```text
+error: `reverse` needs a list stored in a `var`
+ --> app.bx:2:3
+  |
+2 |   [1, 2].reverse()
+  |   ^^^^^^
+  = help: store the list in a variable first: `var xs = make()`, then `xs.reverse(...)`
+```
+
+### a closure can't change `xs`: it works on its own copy, made when the closure was created
+
+```binx
+fn main() {
+  var xs = [2, 1]
+  let f = fn() { xs.sort() }
+  f()
+}
+```
+
+```text
+error: a closure can't change `xs`: it works on its own copy, made when the closure was created
+ --> app.bx:3:18
+  |
+3 |   let f = fn() { xs.sort() }
+  |                  ^^
+  = help: have the closure return the new value, and store it outside: `xs = update(xs)`
+```
+
+### `sort_by` takes 1 function
+
+```binx
+fn main() {
+  var xs = [2, 1]
+  xs.sort_by()
+}
+```
+
+```text
+error: `sort_by` takes 1 function
+ --> app.bx:3:3
+  |
+3 |   xs.sort_by()
+  |   ^^^^^^^^^^^^
+  = help: give a function from an item to what it's sorted by, a number or a text: `xs.sort_by(fn(x) => ...)`, where `x` is of type Int
+```
+
+### `sort_by` can't use this: it is fn(Int) -> Bool
+
+```binx
+fn main() {
+  var xs = [2, 1]
+  xs.sort_by(fn(x: Int) -> Bool { x > 1 })
+}
+```
+
+```text
+error: `sort_by` can't use this: it is fn(Int) -> Bool
+ --> app.bx:3:14
+  |
+3 |   xs.sort_by(fn(x: Int) -> Bool { x > 1 })
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: give a function from an item to what it's sorted by, a number or a text: `xs.sort_by(fn(x) => ...)`, where `x` is of type Int
+```
+
+### `sort_by` gives its function 1 item(s) at a time, but this one takes 2
+
+```binx
+fn main() {
+  var xs = [3, 1, 2]
+  xs.sort_by(fn(a, b) => a < b)
+}
+```
+
+```text
+error: `sort_by` gives its function 1 item(s) at a time, but this one takes 2
+ --> app.bx:3:14
+  |
+3 |   xs.sort_by(fn(a, b) => a < b)
+  |              ^^^^^^^^^^^^^^^^^
+  = help: give a function from an item to what it's sorted by, a number or a text: `xs.sort_by(fn(x) => ...)`, where `x` is of type Int
+```
+
+### `sort_with` can't use this: it is Int
+
+```binx
+fn main() {
+  var xs = [2, 1]
+  xs.sort_with(3)
+}
+```
+
+```text
+error: `sort_with` can't use this: it is Int
+ --> app.bx:3:16
+  |
+3 |   xs.sort_with(3)
+  |                ^
+  = help: give a function that says if its first item goes before its second: `xs.sort_with(fn(a, b) => ...)`, where `a` and `b` are of type Int
+```
+
+### `insert` takes 2 argument(s), but 1 were given
+
+```binx
+fn main() {
+  var xs = [2, 1]
+  xs.insert(1)
+}
+```
+
+```text
+error: `insert` takes 2 argument(s), but 1 were given
+ --> app.bx:3:3
+  |
+3 |   xs.insert(1)
+  |   ^^^^^^^^^^^^
+  = help: e.g. `queue.insert(0, "Ana")`
+```
+
+### the item must be Int, but this is String
+
+```binx
+fn main() {
+  let xs = [2, 1]
+  print(xs.contains("a"))
+}
+```
+
+```text
+error: the item must be Int, but this is String
+ --> app.bx:3:21
+  |
+3 |   print(xs.contains("a"))
+  |                     ^^^
+  = help: remove the quotes to write a number: `5`, not `"5"`
+```
+
+### the position must be Int, but this is String
+
+```binx
+fn main() {
+  let xs = [2, 1]
+  print(xs.slice("a", 1).len())
+}
+```
+
+```text
+error: the position must be Int, but this is String
+ --> app.bx:3:18
+  |
+3 |   print(xs.slice("a", 1).len())
+  |                  ^^^
+  = help: remove the quotes to write a number: `5`, not `"5"`
+```
+
+### `pop` gives none for an empty list, and these items can be none themselves
+
+```binx
+fn main() {
+  var xs: List[Int?] = [1, none]
+  print(xs.pop() ?? 0)
+}
+```
+
+```text
+error: `pop` gives none for an empty list, and these items can be none themselves
+ --> app.bx:3:9
+  |
+3 |   print(xs.pop() ?? 0)
+  |         ^^^^^^^^
+  = help: check `len()`, then read the item by its position: `xs[xs.len() - 1]`
+```
+
+### `find` can't compare fn(Int) -> Int values
+
+```binx
+fn double(n: Int) -> Int {
+  n * 2
+}
+
+fn main() {
+  let fs = [double]
+  print(fs.find(double) ?? 0)
+}
+```
+
+```text
+error: `find` can't compare fn(Int) -> Int values
+ --> app.bx:7:9
+  |
+7 |   print(fs.find(double) ?? 0)
+  |         ^^^^^^^^^^^^^^^
+  = help: a value of type fn(Int) -> Int has no `==`: write the loop, and compare the fields you need
+```
+
+### `==` cannot be used with Job and Job
+
+```binx
+type Job {
+  steps: List[fn(Int) -> Int]
+}
+
+fn main() {
+  let j = Job([])
+  print(j == j)
+}
+```
+
+```text
+error: `==` cannot be used with Job and Job
+ --> app.bx:7:9
+  |
+7 |   print(j == j)
+  |         ^^^^^^
+  = help: Job holds a value of type fn(Int) -> Int, which can't be compared: compare the fields you need
+```
+
+### `==` cannot be used with Channel[Int] and Channel[Int]
+
+```binx
+fn main() {
+  let c: Channel[Int] = channel(1)
+  print(c == c)
+}
+```
+
+```text
+error: `==` cannot be used with Channel[Int] and Channel[Int]
+ --> app.bx:3:9
+  |
+3 |   print(c == c)
+  |         ^^^^^^
+  = help: an optional isn't compared with `==`: use `match`, or give it a default first (`(a ?? 0) == (b ?? 0)`)
+```
+
+### `==` cannot be used with Node and Node
+
+```binx
+type Node {
+  next: List[Node]
+  wake: Channel[Int]
+}
+
+fn same(a: Node, b: Node) -> Bool {
+  a == b
+}
+
+fn main() {}
+```
+
+```text
+error: `==` cannot be used with Node and Node
+ --> app.bx:7:3
+  |
+7 |   a == b
+  |   ^^^^^^
+  = help: Node holds a value of type Channel[Int], which can't be compared: compare the fields you need
+```
+
+### `xs.contains(2)` gives Bool, and nothing uses it
+
+```binx
+fn main() {
+  let xs = [2, 1]
+  xs.contains(2)
+}
+```
+
+```text
+error: `xs.contains(2)` gives Bool, and nothing uses it
+ --> app.bx:3:3
+  |
+3 |   xs.contains(2)
+  |   ^^^^^^^^^^^^^^
+  = help: keep it (`let answer = xs.contains(2)`) or use it (`print(...)`, `return ...`); to ignore it on purpose, write `let _ = xs.contains(2)`
+```
+
+### List[Int] has no method `map`
+
+```binx
+fn main() {
+  let xs = [2, 1]
+  print(xs.map(1))
+}
+```
+
+```text
+error: List[Int] has no method `map`
+ --> app.bx:3:12
+  |
+3 |   print(xs.map(1))
+  |            ^^^
+  = help: List methods: len, push, contains, find, first, last, slice, sort, reverse, pop, insert, remove_at, truncate, sort_by, sort_with, and join (for a List of String)
+```
+
+### 300 doesn't fit in a byte
+
+```binx
+fn main() {
+  let xs: List[Byte] = [72, 300]
+  print(xs.len())
+}
+```
+
+```text
+error: 300 doesn't fit in a byte
+ --> app.bx:2:29
+  |
+2 |   let xs: List[Byte] = [72, 300]
+  |                             ^^^
+  = help: a byte is 0 to 255; `n & 255` keeps the lowest 8 bits of any number
+```
+
+### -1 doesn't fit in a byte
+
+```binx
+fn main() {
+  var xs: List[Byte] = []
+  xs.push(-1)
+  print(xs.len())
+}
+```
+
+```text
+error: -1 doesn't fit in a byte
+ --> app.bx:3:11
+  |
+3 |   xs.push(-1)
+  |           ^^
+  = help: a byte is 0 to 255; `n & 255` keeps the lowest 8 bits of any number
+```
+
+### only a list has bytes for items
+
+```binx
+fn main() {
+  let first: Byte = 72
+  print(first)
+}
+```
+
+```text
+error: only a list has bytes for items
+ --> app.bx:2:14
+  |
+2 |   let first: Byte = 72
+  |              ^^^^
+  = help: one byte by itself is an `Int`, 0 to 255; `List[Byte]` keeps many of them, one byte each
+```
+
+### List[Int] has no method `to_bytes`
+
+```binx
+fn main() {
+  let xs = [72, 105]
+  print(xs.to_bytes().len())
+}
+```
+
+```text
+error: List[Int] has no method `to_bytes`
+ --> app.bx:3:12
+  |
+3 |   print(xs.to_bytes().len())
+  |            ^^^^^^^^
+  = help: a `List[Byte]` has it; `Bytes.from_list(xs)` makes Bytes of a List[Int]
+```
+
+### what to add must be Bytes, but this is String
+
+```binx
+fn main() {
+  var xs: List[Byte] = []
+  xs.append("Laval")
+  print(xs.len())
+}
+```
+
+```text
+error: what to add must be Bytes, but this is String
+ --> app.bx:3:13
+  |
+3 |   xs.append("Laval")
+  |             ^^^^^^^
+  = help: BinX never converts types on its own: convert the value, or change the declared type to String
+```
+
+### the value of `ys` must be List[Byte], but this is List[Int]
+
+```binx
+fn main() {
+  let xs = [72, 105]
+  let ys: List[Byte] = xs
+  print(ys.len())
+}
+```
+
+```text
+error: the value of `ys` must be List[Byte], but this is List[Int]
+ --> app.bx:3:24
+  |
+3 |   let ys: List[Byte] = xs
+  |                        ^^
+  = help: BinX never converts types on its own: convert the value, or change the declared type to List[Int]
+```
+
+### List[Byte] cannot be converted to JSON
+
+```binx
+import json
+
+fn main() {
+  let xs: List[Byte] = [72, 105]
+  print(json.encode(xs))
+}
+```
+
+```text
+error: List[Byte] cannot be converted to JSON
+ --> app.bx:5:21
+  |
+5 |   print(json.encode(xs))
+  |                     ^^
+  = help: JSON works with Int, Bool, String, lists, optionals and your own types made of those
+```
+
+### `==` cannot be used with List[unknown] and List[unknown]
+
+```binx
+fn main() {
+  print([] == [])
+}
+```
+
+```text
+error: `==` cannot be used with List[unknown] and List[unknown]
+ --> app.bx:2:9
+  |
+2 |   print([] == [])
+  |         ^^^^^^^^
+  = help: both sides are empty, and nothing says what they would hold: compare with a list or a Map that has a type
+```
+
 ## methods
 
 ### `P` has a field named `timeout` already
@@ -6135,6 +6810,283 @@ error: `B` isn't a constant
 1 | let A = B
   |         ^
   = help: a constant can use other constants (`let B = A * 2`), not variables or functions
+```
+
+## own_text
+
+### this has text that the program didn't write, and `Conn.query` reads it as SQL
+
+```binx
+import env
+import sqlite
+
+fn main() -> ! {
+  let db = sqlite.open(":memory:")
+  let city = env.get("CITY") ?? "Laval"
+  print(db.query("select * from orders where city = '{city}'", []).len())
+}
+```
+
+```text
+error: this has text that the program didn't write, and `Conn.query` reads it as SQL
+ --> app.bx:7:55
+  |
+7 |   print(db.query("select * from orders where city = '{city}'", []).len())
+  |                                                       ^^^^
+  = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
+```
+
+### `req` can be anybody's text, and `html` reads it as HTML
+
+```binx
+import http
+
+fn page(req: http.Request) -> http.Response {
+  http.html("<h1>You asked for " + req.path + "</h1>")
+}
+
+fn main() -> ! {
+  http.serve(8080, page)
+}
+```
+
+```text
+error: `req` can be anybody's text, and `html` reads it as HTML
+ --> app.bx:4:36
+  |
+4 |   http.html("<h1>You asked for " + req.path + "</h1>")
+  |                                    ^^^^^^^^
+  = help: escape it: `http.escape(text)` turns `<` into `&lt;`, or use the `template` package, which escapes by itself
+```
+
+### `table` can be anybody's text, and `Conn.one` reads it as SQL
+
+```binx
+import sqlite
+
+fn count(db: sqlite.Conn, table: String) -> Int! {
+  db.one("select count(*) as n from {table}", []).int("n") ?? 0
+}
+
+fn main() -> ! {
+  print(count(sqlite.open(":memory:"), "orders"))
+}
+```
+
+```text
+error: `table` can be anybody's text, and `Conn.one` reads it as SQL
+ --> app.bx:4:38
+  |
+4 |   db.one("select count(*) as n from {table}", []).int("n") ?? 0
+  |                                      ^^^^^
+  = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If `table` is SQL written by the program, say so above this function, and each call is checked: `@sql(table)`
+```
+
+### this has text that the program didn't write, and `find` reads it as code
+
+```binx
+// (Through a loop, a list, a function that passes it on, and a `var fn`.)
+import env
+
+type Query {
+  parts: List[String] = []
+
+  var fn add(self, part: String) {
+    self.parts.push(part)
+  }
+
+  fn text(self) -> String {
+    self.parts.join(" ")
+  }
+}
+
+@code(query)
+fn find(query: String) {
+  print(query)
+}
+
+fn same(text: String) -> String {
+  text
+}
+
+fn main() {
+  var q = Query()
+  for word in (env.get("WORDS") ?? "").split(" ") {
+    q.add(same(word))
+  }
+  find(q.text())
+}
+```
+
+```text
+error: this has text that the program didn't write, and `find` reads it as code
+  --> app.bx:30:8
+   |
+30 |   find(q.text())
+   |        ^^^^^^^^
+   = help: give it apart from the code, as a value. If you know this text is safe (a file you wrote), a function marked `@trusted(code)` says so
+```
+
+### `find` reads its text as code, so it can't be used as a value
+
+```binx
+@code(query)
+fn find(query: String) {
+  print(query)
+}
+
+fn main() {
+  let f = find
+  f("all")
+}
+```
+
+```text
+error: `find` reads its text as code, so it can't be used as a value
+ --> app.bx:7:11
+  |
+7 |   let f = find
+  |           ^^^^
+  = help: what it's given couldn't be checked: write a function that calls it, and use that one
+```
+
+### `find` has no parameter `txt`
+
+```binx
+@code(txt)
+fn find(query: String) {
+  print(query)
+}
+
+fn main() {
+  find("all")
+}
+```
+
+```text
+error: `find` has no parameter `txt`
+ --> app.bx:1:2
+  |
+1 | @code(txt)
+  |  ^^^^
+  = help: `@code(...)` names the parameters that are code, each a String
+```
+
+### `n` isn't a String
+
+```binx
+@sql(n)
+fn find(n: Int) {
+  print(n)
+}
+
+fn main() {
+  find(1)
+}
+```
+
+```text
+error: `n` isn't a String
+ --> app.bx:1:2
+  |
+1 | @sql(n)
+  |  ^^^
+  = help: `@sql(...)` names the parameters that are code, each a String
+```
+
+### `@sql` needs the name of the parameter it's about
+
+```binx
+@sql
+fn find(query: String) {
+  print(query)
+}
+
+fn main() {
+  find("all")
+}
+```
+
+```text
+error: `@sql` needs the name of the parameter it's about
+ --> app.bx:1:2
+  |
+1 | @sql
+  |  ^^^
+  = help: write it in parentheses: `@sql(text)`
+```
+
+### `@trusted` doesn't know `css`
+
+```binx
+@trusted(css)
+fn clean(text: String) -> String {
+  text
+}
+
+fn main() {
+  print(clean("a"))
+}
+```
+
+```text
+error: `@trusted` doesn't know `css`
+ --> app.bx:1:10
+  |
+1 | @trusted(css)
+  |          ^^^
+  = help: `@trusted` alone is for any text; `@trusted(sql)`, `@trusted(html)` or `@trusted(code)` for one kind
+```
+
+### this has text that the program didn't write, and `Conn.query` reads it as SQL
+
+```binx
+import os
+import sqlite
+
+// Through a List[Byte].
+fn main() -> ! {
+  var sql: List[Byte] = [115]
+  sql.append(os.args().join(" ").to_bytes())
+  let db = sqlite.open(":memory:")
+  print(db.query(sql.to_bytes().to_string() ?? "", []).len())
+}
+```
+
+```text
+error: this has text that the program didn't write, and `Conn.query` reads it as SQL
+ --> app.bx:9:18
+  |
+9 |   print(db.query(sql.to_bytes().to_string() ?? "", []).len())
+  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
+```
+
+### this has text that the program didn't write, and `Conn.query` reads it as SQL
+
+```binx
+import os
+import sqlite
+
+// Byte by byte.
+fn main() -> ! {
+  let given = os.args().join(" ")
+  var sql: List[Int] = []
+  for i in 0..given.len() {
+    sql.push(given.byte(i))
+  }
+  let db = sqlite.open(":memory:")
+  print(db.query(String.from_bytes(sql) ?? "", []).len())
+}
+```
+
+```text
+error: this has text that the program didn't write, and `Conn.query` reads it as SQL
+  --> app.bx:12:18
+   |
+12 |   print(db.query(String.from_bytes(sql) ?? "", []).len())
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
 ```
 
 ## Code structure
@@ -9091,6 +10043,54 @@ error: the result of this line goes nowhere
 5 |     none -> false
   |             ^^^^^
   = help: use the value, or remove the line; where there is nothing to do, like in a `match` case, write `{}`
+```
+
+### `greet("Ana")` gives String, and nothing uses it
+
+```binx
+fn greet(name: String) -> String {
+  "Bonjour {name}"
+}
+
+fn main() {
+  greet("Ana")
+}
+```
+
+```text
+error: `greet("Ana")` gives String, and nothing uses it
+ --> app.bx:6:3
+  |
+6 |   greet("Ana")
+  |   ^^^^^^^^^^^^
+  = help: keep it (`let answer = greet("Ana")`) or use it (`print(...)`, `return ...`); to ignore it on purpose, write `let _ = greet("Ana")`
+```
+
+### `add([1, 2, 3], 4)` gives List[Int], and nothing uses it
+
+```binx
+fn add(xs: List[Int], n: Int) -> List[Int] {
+  var out = xs
+  out.push(n)
+  out
+}
+
+fn save() -> ! {
+  add([1, 2, 3], 4)
+}
+
+fn main() -> ! {
+  save()
+}
+```
+
+```text
+error: `add([1, 2, 3], 4)` gives List[Int], and nothing uses it
+ --> app.bx:8:3
+  |
+8 |   add([1, 2, 3], 4)
+  |   ^^^^^^^^^^^^^^^^^
+  = help: keep it (`let answer = add([1, 2, 3], 4)`) or use it (`print(...)`, `return ...`); to ignore it on purpose, write `let _ = add([1, 2, 3], 4)`
 ```
 
 ## tags

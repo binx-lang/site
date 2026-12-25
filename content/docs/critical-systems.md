@@ -11,7 +11,7 @@ What BinX guarantees, how, and where its limits are, for engineers deciding whet
 | Can one bug take down the server? | A panic stops only its process; a supervisor restarts it. [Crashes](concurrency.md#crashes-stay-inside-their-process) |
 | Can one process eat all the memory? | Not if it has a limit: it's stopped at the limit, the rest goes on, and a supervisor restarts it. [Memory limits](concurrency.md#memory-limits-a-runaway-process-is-stopped) |
 | Can a queue grow without end? | Channels with a size make writers wait; binx.json can require a size on every channel. [Sized channels](concurrency.md#channels-with-a-size-a-slow-reader-slows-the-writer) |
-| Can urgent work go first? | Yes: `process.set_priority(process.High)`. [Priorities](concurrency.md#priorities-urgent-work-first) |
+| Can urgent work go first? | Yes: `process.High.set_priority()`. [Priorities](concurrency.md#priorities-urgent-work-first) |
 | Do I know every way a function can fail? | Yes: failures are values the compiler tracks, and `binx check --failures --strict` fails CI when one can stop the program. [Failures](cli.md#--failures-where-every-failure-goes) |
 | Can I replay a race between processes? | Yes: `binx test --seeds 1000` finds one, `--seed 17` replays it exactly, on a virtual clock. [Races](#races-you-can-replay) |
 | Can I test what happens when the network fails? | Yes: `binx test --seeds 1000 --faults all` runs every test on a simulated network that delays, splits, drops and refuses, by the seed, and replays a failure exactly. [Network failures](#network-failures-you-can-replay) |
@@ -47,7 +47,7 @@ What it does guarantee:
 
 BinX code can't corrupt memory: indexes, overflow, missing values and stack depth are checked, and there are no pointers. C code is a different world, so BinX keeps it small and fenced:
 
-- **Only the standard library can call C.** A package or your program can't declare an `extern` function, so the only C inside a BinX program is BinX's own runtime and the libraries it builds in ([Mbed TLS](https://www.trustedfirmware.org/projects/mbed-tls/), for TLS). Each is listed by [`binx sbom`](cli.md#binx-sbom).
+- **Only the standard library can call C.** A package or your program can't declare an `extern` function, so the only C inside a BinX program is BinX's own runtime and the libraries it builds in (Mbed TLS, Monocypher, mlkem-native and mldsa-native for cryptography, and SQLite). Each is listed by [`binx sbom`](cli.md#binx-sbom).
 - **What C may do is limited to what the standard library offers**, through functions that check their arguments. That's also what makes [package permissions](packages.md#permissions-what-a-package-can-reach) possible: there's no other way to reach the network or files.
 - **A crash in C says so.** If C code touches memory it doesn't own, the program stops with a message that BinX code can't cause it and how to report it, instead of a bare "segmentation fault".
 - **A sandbox the system enforces.** With `"sandbox"` in `binx.json`, the program asks Linux (Landlock and seccomp) or macOS to stop it, from its first line, from doing more than it declared: the network or not, which folders, never starting other programs. A bug in C code that's exploited (a crafted certificate, say) then can't read your SSH keys, write outside the program's folders or start a shell. `BINX_SANDBOX_CHECK=1 ./app` proves it holds. [The sandbox](sandbox.md)
@@ -69,8 +69,11 @@ When packages may include C code ([roadmap](roadmap.md#production-readiness), it
 | A package's code changes under the same version | `binx.lock` records the SHA-256 of each package's files and the build stops if they differ. [binx.lock](packages.md#binxlock) |
 | Someone else publishing a version of a package (a hijacked repository or account) | Releases are signed with the author's SSH key (`binx sign`); BinX checks the signature on download, records the signer in `binx.lock`, and refuses a version signed by another key, or not signed after signed ones. `"signatures": "pinned"` trusts only the keys binx.json lists. [Signed packages](packages.md#signed-packages) |
 | A package with a known vulnerability | `binx audit` checks every package against the security advisories. [binx audit](cli.md#binx-audit) |
-| A package doing more than it should | `binx check --permissions` shows what each reaches; binx.json's `"permissions"` forbids the rest at build time. [Permissions](packages.md#permissions-what-a-package-can-reach) |
-| Not knowing what's inside a release | `binx sbom` writes a CycloneDX bill of materials: every package's version, commit, checksum and license, plus the runtime and Mbed TLS. [binx sbom](cli.md#binx-sbom) |
+| A package doing more than it should | `binx check --permissions` shows what each reaches; binx.json's `"permissions"` forbids the rest, when building and while the program runs. [Permissions](packages.md#permissions-what-a-package-can-reach) |
+| A hijacked new version, or a package with almost the right name | New versions wait 7 days, and `binx add` stops at a lookalike name. [New versions wait](packages.md#new-versions-wait) |
+| A package that changes its behaviour after you reviewed it | `binx test --record` writes down what each package does; anything else warns, or is refused. [Hold it to what it does](security-guide.md#9-hold-it-to-what-it-does) |
+| Someone looking for keys | A fake key or file that warns when it's touched. [Set traps](security-guide.md#8-set-traps) |
+| Not knowing what's inside a release | `binx sbom` writes a CycloneDX bill of materials: every package's version, commit, checksum and license, plus the runtime and the C libraries BinX builds in. [binx sbom](cli.md#binx-sbom) |
 | A binary that doesn't match its source | Builds are reproducible: the same code gives the same program byte for byte, in any folder, on macOS and Linux. Rebuild a release and compare checksums. [tests/reproducible.rs](../tests/reproducible.rs) |
 | Code you didn't review running unchecked | A package's `@unchecked` settings are ignored unless binx.json names the package. [Safety](packages.md#safety) |
 
@@ -95,6 +98,8 @@ The same goes for **several programs at once**. The `sim` module starts nodes in
 - **The packages BinX publishes** have 100% line coverage; the PostgreSQL driver is tested against PostgreSQL 14 to 18 every week.
 
 ## The compatibility promise
+
+In full, with what it doesn't cover: [The promise: your code keeps working](stability.md).
 
 - **Code that compiles today keeps compiling.** A program written for edition 2027 compiles, unchanged, with every future BinX. A change that would break code goes into a new edition, which a project opts into; `binx upgrade` moves code to it and fixes what it can. [Editions](language.md#editions)
 - **Editions mix.** One program can use packages written in different editions.

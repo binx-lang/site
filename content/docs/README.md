@@ -8,7 +8,7 @@ BinX is a simple, safe and fast programming language. It compiles to native mach
 | [BinX for PHP developers](from-php.md) | PHP on the left, BinX on the right: variables, strings, arrays, classes, `null`, errors, debugging and a web endpoint |
 | [FAQ](faq.md) | Why BinX has no classes, no `null`, no `try`/`catch` and no garbage collector, how fast it really is, and other questions |
 | [Language reference](language.md) | Every keyword, type, operator and statement, with examples |
-| [Settings and attributes](attributes.md) | `@inline`, `@unchecked`, `@checked` on functions, `#[Sensitive]` on types and fields, and the `// test-panic:` marker: what each does, where it goes, and its equivalent in other languages |
+| [Settings and attributes](attributes.md) | `@inline`, `@unchecked`, `@checked`, `@ignorable`, `@sql` and `@trusted` on functions, `#[Sensitive]` on types and fields, `#[Tag]` anywhere, and the `// test-panic:` marker: what each does, where it goes, and its equivalent in other languages |
 | [Specification](spec.md) | The exact definition of BinX, precise enough to write a second compiler from: the [grammar](spec-grammar.md) and the [semantics](spec-semantics.md), every example tested |
 | [Standard library](stdlib.md) | `net`, `http`, `json`, `time`, `crypto` and every other module |
 | [SQLite](sqlite.md) | A database in a file, built in: queries, transactions, prepared statements, backups, time limits and pools |
@@ -17,6 +17,7 @@ BinX is a simple, safe and fast programming language. It compiles to native mach
 | [When work gets stuck](stuck-work.md) | Landmarks and `binx guard`: be told when work stops moving or the program freezes |
 | [Security made easy](security-guide.md) | The practical guide: forms, SQL, secrets, packages, and locking a program down |
 | [Safety and security](security.md) | What BinX guarantees, which checks run, and what `--unchecked` gives up |
+| [The promise: your code keeps working](stability.md) | What never breaks when you update BinX, how editions work, and what the promise doesn't cover |
 | [For systems that can't fail](critical-systems.md) | What BinX guarantees for payment, control, telecom or medical software: memory, real-time, the boundary with C, supply chain, compatibility, and the gaps |
 | [How memory works](memory.md) | No garbage collector: reference counting, copy-on-write, what it costs, and how it compares with Rust, Swift, Go and Erlang |
 | [Testing](testing.md) | `binx test`, `assert`, `assert_eq` and `panic` |
@@ -61,4 +62,4 @@ binx build server.bx -o server
 ./server            # a native web server: each connection gets its own process
 ```
 
-> **Status:** BinX is young. It runs on macOS (Apple Silicon) and on Linux, both on ARM (Raspberry Pi, ARM servers) and on Intel/AMD (x86-64, most cloud servers), and its syntax may still change: the syntax review is still open.
+> **Status:** BinX is young. It runs on macOS (Apple Silicon) and on Linux, both on ARM (Raspberry Pi, ARM servers) and on Intel/AMD (x86-64, most cloud servers), and its syntax may still change until the first release, 0.1.0 ([what's promised from then on](stability.md)).
