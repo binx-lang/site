@@ -97,15 +97,28 @@ const NUMBERS = [
   },
   {
     figure: "1,000,000",
-    what: "processes alive at once, in 415 MB.",
+    what: "processes alive at once, in 353 MB.",
     bars: [
-      { name: "BinX", value: 415, note: "0.92 s" },
-      { name: "Rust + tokio", value: 501, note: "1.01 s" },
-      { name: "Go", value: 2600, note: "1.87 s" },
+      { name: "BinX", value: 353, note: "0.85 s" },
+      { name: "Rust + tokio", value: 501, note: "1.04 s" },
+      { name: "Go", value: 2500, note: "2.27 s" },
     ],
-    // Megabytes, so the column lines up: 2.6 GB is 2,600 MB.
+    // Megabytes, so the column lines up: 2.5 GB is 2,500 MB.
     format: (v: number) => `${v.toLocaleString("en-US")} MB`,
     detail: "Peak memory. Each one waits on a channel, then answers.",
+    source: `${BENCH}/compare`,
+    sourceLabel: "bench/compare",
+  },
+  {
+    figure: "0.20 s",
+    what: "to run two million processes, in groups of 100.",
+    bars: [
+      { name: "BinX", value: 0.2, note: "94 MB" },
+      { name: "Go", value: 0.45, note: "415 MB" },
+      { name: "Rust + tokio", value: 0.55, note: "226 MB" },
+    ],
+    format: (v: number) => `${v.toFixed(2)} s`,
+    detail: "Each group answers on a channel of its own.",
     source: `${BENCH}/compare`,
     sourceLabel: "bench/compare",
   },
@@ -457,6 +470,79 @@ const AI_SETUP = [
 
 // ============================================================= sleep at night
 
+const MEMORY = [
+  {
+    name: "Freed at the last use.",
+    text: "Each value counts how many places use it, and is freed the moment nobody does. No garbage collector, so no pauses while it cleans up.",
+    href: "/docs/memory#the-guarantees",
+  },
+  {
+    name: "Nothing is shared.",
+    text: "Each process has its own values, and a message is a copy. Two processes can't change the same data, and a crash frees everything it held.",
+    href: "/docs/concurrency#crashes-stay-inside-their-process",
+  },
+  {
+    name: "No ownership to learn.",
+    text: "Pass a big list around for free: it's copied only when one side changes it. The price is one copy for each message you send.",
+    href: "/docs/memory#what-it-costs-and-when",
+  },
+];
+
+// What people ask before they trust a new language. "Not yet" is an answer too.
+const QUESTIONS = [
+  {
+    ask: "Is it ready for production?",
+    answer: "Not yet. The first release, 0.1.0, is planned for January 2027. From then on, code that compiles keeps compiling.",
+    href: "/docs/stability",
+    more: "What is promised",
+  },
+  {
+    ask: "Where does it run?",
+    answer: "On Macs with Apple Silicon, and on Linux with ARM, Intel or AMD processors. Windows and Intel Macs come later.",
+    href: "/docs/deploying",
+    more: "Deploying",
+  },
+  {
+    ask: "How do I work with a database?",
+    answer:
+      "You write SQL, and values travel apart from it, which is what stops SQL injection. SQLite is built in; PostgreSQL and MySQL are packages, with pools and transactions. There is no ORM yet. Rows that fill your own types are planned.",
+    href: "/roadmap#databases-in-three-layers",
+    more: "What comes next",
+  },
+  {
+    ask: "What if there's no package for it?",
+    answer:
+      "Write one: a package is a git repository with a small binx.json. Every official package, the PostgreSQL and Kafka clients included, is written in BinX, so you can read how it's done.",
+    href: "/docs/packages#making-a-package",
+    more: "Making a package",
+  },
+  {
+    ask: "Can I use a C library?",
+    answer:
+      "Not from your own code yet. BinX itself builds in SQLite and Mbed TLS, and packages that bring C, Rust or Zig are on the roadmap. Until then, a program can run another program, or talk to it over the network.",
+    href: "/roadmap",
+    more: "The roadmap",
+  },
+  {
+    ask: "Can I trust a package?",
+    answer: "A package can't reach the network, files or other programs unless your binx.json allows it, while building and while running. Versions are locked, and can be signed.",
+    href: "/docs/packages#permissions-what-a-package-can-reach",
+    more: "Package permissions",
+  },
+  {
+    ask: "Why not Go, Rust or Elixir?",
+    answer: "They're excellent, and older, with far more packages. BinX is for you if you want simple code, processes that can't hurt each other, and one small, fast file to deploy.",
+    href: "/faq#why-not-just-use-go-rust-or-elixir",
+    more: "The longer answer",
+  },
+  {
+    ask: "Is it free?",
+    answer: "Yes. The compiler, the standard library and the packages are open source, under the Apache 2.0 license.",
+    href: "https://github.com/binx-lang/compiler",
+    more: "The code on GitHub",
+  },
+];
+
 const CALM = [
   {
     name: "A crash stays small.",
@@ -638,8 +724,37 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ======================================================= in the box */}
-      <section className="home-section" aria-labelledby="box-title">
+      {/* =========================================================== memory */}
+      <section className="home-section" aria-labelledby="memory-title">
+        <div className="home-wrap">
+          <header className="home-head" data-reveal="">
+            <h2 id="memory-title" className="home-title">
+              {stop("Memory looks after itself.")}
+            </h2>
+            <p className="home-sub">No garbage collector, nothing to free by hand, and no borrow checker to argue with.</p>
+          </header>
+          <div className="home-calm" data-reveal="">
+            {MEMORY.map((m) => (
+              <div key={m.name}>
+                <h3>{m.name}</h3>
+                <p>{m.text}</p>
+                <Link href={m.href} className="home-link">
+                  How it works
+                </Link>
+              </div>
+            ))}
+          </div>
+          <Banner
+            title="How BinX manages memory"
+            text="What is guaranteed, what it costs, and how it compares with Rust, Go, Swift and Erlang."
+            href="/docs/memory"
+            action="Read the details"
+          />
+        </div>
+      </section>
+
+      {/* ========================================================= in the box */}
+      <section className="home-section home-band" aria-labelledby="box-title">
         <div className="home-wrap">
           <header className="home-head" data-reveal="">
             <h2 id="box-title" className="home-title">
@@ -789,6 +904,36 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ======================================================== questions */}
+      <section className="home-section" aria-labelledby="questions-title">
+        <div className="home-wrap">
+          <header className="home-head" data-reveal="">
+            <h2 id="questions-title" className="home-title">
+              Good questions.
+            </h2>
+            <p className="home-sub">What people ask before they try a new language, and what it can&apos;t do yet.</p>
+          </header>
+          <dl className="home-specs home-questions" data-reveal="">
+            {QUESTIONS.map((q) => (
+              <div key={q.ask}>
+                <dt>{q.ask}</dt>
+                <dd>
+                  {q.answer}{" "}
+                  <Link href={q.href} className="home-link">
+                    {q.more}
+                  </Link>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-14 text-center">
+            <Link href="/faq" className="home-link">
+              Every question
+            </Link>
+          </p>
+        </div>
+      </section>
+
       {/* ========================================================== closing */}
       <section className="home-close" aria-labelledby="close-title">
         <div className="home-wrap text-center" data-reveal="">
@@ -838,18 +983,33 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
   },
   {
     title: "A million processes",
-    text: "One million processes alive at once, each waiting on a channel. A BinX process starts with a 256-byte stack that grows when needed.",
+    text: "One million processes alive at once, each waiting on a channel. A BinX process starts with a 256-byte stack that grows when needed. The middle of 7 runs.",
     unit: "peak memory",
     source: "compare",
     lower: true,
     rows: [
-      ["BinX", 415, "0.92 s"],
-      ["Rust + tokio", 501, "1.01 s"],
-      ["Go", 2600, "1.87 s"],
-      ["Erlang/OTP", 2500, "2.23 s"],
-      ["Elixir", 2900, "2.71 s"],
+      ["BinX", 353, "0.85 s"],
+      ["Rust + tokio", 501, "1.04 s"],
+      ["Elixir", 2400, "2.99 s"],
+      ["Go", 2500, "2.27 s"],
+      ["Erlang/OTP", 2800, "2.39 s"],
     ],
     format: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GB` : `${v} MB`),
+  },
+  {
+    title: "Two million processes, in groups",
+    text: "20,000 groups of 100 processes. Each process sends one answer on its group's own channel, and the group adds them up. The middle of 7 runs.",
+    unit: "seconds",
+    source: "compare",
+    lower: true,
+    rows: [
+      ["BinX", 0.2, "94 MB"],
+      ["Go", 0.45, "415 MB"],
+      ["Rust + tokio", 0.55, "226 MB"],
+      ["Elixir", 0.8, "401 MB"],
+      ["Erlang/OTP", 0.87, "491 MB"],
+    ],
+    format: (v) => `${v.toFixed(2)} s`,
   },
   {
     title: "DNA reads",
