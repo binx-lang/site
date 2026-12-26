@@ -72,7 +72,7 @@ Rules:
 - the same name listed twice in one import (`` `x` is listed twice ``), or by two imports (`` `x` is imported from both `m` and `n` ``);
 - a listed name that the importing module declares itself (`` `x` is both imported from `m` and a function of this file ``), or that names a module imported there;
 - a built-in name: `print`, `error`, `some`, `none`, `ok`, `err`, `main`, the failure kinds, or a built-in type (`` `print` is built into BinX ``);
-- a `private fn` of `m` (`` `x` is private to the `m` module ``), unless the program is a test file (its main file's name ends in `_test.bx`) and `m` is one of its own modules, not a package's or the standard library's;
+- a `private` function or type of `m` (`` `x` is private to the `m` module ``), unless the program is a test file (its main file's name ends in `_test.bx`) and `m` is one of its own modules, not a package's or the standard library's;
 - a local variable, parameter or binding with a listed name, anywhere in the module (`` `x` is imported from `m` in this file ``);
 - a listed name the module never uses (`` `x` is imported but never used ``).
 
@@ -207,11 +207,23 @@ fn main() {
 
 ### 1.4 Visibility
 
-Every top-level declaration of a module is visible to every module that imports it, except a `private fn`. There is no `pub`: functions are public unless marked `private`. (The word `pub` is reserved, 1.7.)
+Every top-level declaration of a module is visible to every module that imports it, except a `private fn`, `private type` or `private enum`. There is no `pub`: functions are public unless marked `private`. (The word `pub` is reserved, 1.7.)
 
-A `private fn` may be called, or named as a value, only from its own module and from a test file: a program whose main file's name ends in `_test.bx` may use the private functions of its own modules (the modules next to it), never those of a package or of the standard library. From anywhere else, the call or value is an error: `` `shop.taxes` is private to the `shop` module ``. Types, enums and constants have no `private`.
+A `private fn` may be called, or named as a value, only from its own module and from a test file: a program whose main file's name ends in `_test.bx` may use the private functions of its own modules (the modules next to it), never those of a package or of the standard library. From anywhere else, the call or value is an error: `` `shop.taxes` is private to the `shop` module ``. The same holds for naming a `private type` or `private enum`, or a case of one; a value of such a type may still pass through code that doesn't name it. Constants have no `private`.
 
 The other exception: an `extern fn` (a function implemented in C) may be declared only in the standard library, and it may be called only from its own module: `` `bx_x` is internal to the `json` module``. Code outside the standard library reaches the operating system only through the standard modules' BinX functions.
+
+### Methods added with `extend`
+
+`extend T { ... }` declares methods of the type `T`, which another module or the language declares. `T` may be a record, an enum, a built-in type, or one instance of a built-in generic type (`List[Int]`).
+
+- The methods are visible in the declaring module and in every module that imports it directly. Elsewhere `x.m()` is an error that names the module to import.
+- `m` may not be a method or field `T` already has, nor be added twice by one module. When two imported modules add the same `m` to `T`, `x.m(...)` is an error that names both.
+- `M.m(x, ...)`, where `M` is the name the module is imported under, calls the method that this module adds for the type of `x`, whatever other modules add. A function `m` declared by the module comes first. A `var fn` can't be called this way.
+- A type declared in the same module can't be extended: its methods go inside it.
+- The methods have no access to `T`'s private methods. A `private fn` among them is callable only from the methods that the same module adds to `T`.
+
+A program's meaning therefore never depends on the order of imports, and adding a method with `extend` never changes what an existing call reaches.
 
 ### 1.5 Standard modules
 
@@ -850,11 +862,15 @@ fn main() {
 
 ### 2.12 Function types and closures
 
-`fn(A, B) -> R` is the type of a function value taking `A` and `B` and giving `R`. `fn(A)` (no arrow) gives nothing. Function values are made by naming a function (`inc`, `module.inc`) or by a closure expression:
+`fn(A, B) -> R` is the type of a function value taking `A` and `B` and giving `R`. `fn(A)` (no arrow) gives nothing. Function values are made by naming a function (`inc`, `module.inc`), by naming a method of a value (`shop.price`, below) or by a closure expression:
 
 - `fn(x: Int) => expr` (one expression), or `fn(x: Int) -> R { block }`.
 - Parameter types may be left out when the closure is written where a function type is expected: an argument, a typed `let`, an item of a typed list, the returned value of a function whose result is a function type. Elsewhere they are required (`parameter `x` needs a type`).
 - The result type is inferred from the body when not written. A closure whose result type is inferred may not use `return` (`a `return` in a closure needs the closure's result type written`).
+
+**Methods as values.** `x.m`, where `m` is a method of `x`'s type and no call follows, is a function value taking `m`'s parameters without `self`. `x` is evaluated once, when the value is made, and copied into it: `x.m` means `fn(a, ...) => x'.m(a, ...)` with `x'` that copy. A `var fn` can't be named this way.
+
+**A function that can't fail where one that may is wanted.** Where a value of type `fn(A) -> R!` is expected, a value of type `fn(A) -> R` is accepted, and its results are `ok`. Where `fn(A) -> !` is expected, `fn(A)` is. The other way round is a type error. It holds for a function value itself, not for lists or records of them.
 
 **Capture.** A closure captures every outer variable it reads, by copying its value **when the closure is created**. Later changes to the outer variable are not seen by the closure. A closure must not assign to, `push` to or `remove` from a captured variable (`a closure can't change `total`: ...`). A closure cannot refer to itself, so it cannot be recursive; named functions can.
 
@@ -1581,6 +1597,7 @@ If a crashed process was expected to send something, its receivers may wait fore
 | `process.register(p, name)`, `named(name)`, `unregister(name)` | process names, removed when the process ends |
 | `level.set_priority()` | `High`, `Normal` (default) or `Low` for the calling process |
 | `process.limit_memory(size)`, `share_memory(size)` | memory limits (5.7) |
+| `process.share_cores(n)` | how many of a group run at once (5.7) |
 
 **When a stop takes effect.** A process asked to stop:
 
@@ -1667,6 +1684,8 @@ Priorities are not real-time guarantees: the operating system schedules the runt
 ### 5.7 Memory limits
 
 `process.limit_memory(size)` sets a limit on the memory the calling process holds, and on processes it starts afterwards. `process.share_memory(size)` puts the caller and the processes it starts afterwards in a group with a shared limit. `binx.json`'s `"processes": {"memory": ...}` sets them for every process but `main`. A process over its own limit is stopped (as by `stop`) at its next preemption point, with the reason `it used more than <size>, its memory limit`; `wait` gives `Stopped(reason)`, and `process.supervise` restarts it. When a group is over its limit, the process of the group holding the most memory is stopped, and restarted by `process.supervise` in the same way. If the process is `main`, the program ends with exit status 101. The exact amount by which a process may go over its limit before it is stopped is implementation-defined. What counts is the values a process holds; a message counts for the process that holds it.
+
+`process.share_cores(n)` puts the caller and the processes it starts afterwards into a group of which at most `n` run at the same moment. A process counts while it runs, not while it waits. The group is inside the one its caller was started in, whose limit holds too; calling it again replaces the caller's own group. `n` below 1 panics; `n` at or above the number of worker threads sets no limit.
 
 ### 5.8 No sharing
 

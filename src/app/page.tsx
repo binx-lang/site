@@ -97,9 +97,9 @@ const NUMBERS = [
   },
   {
     figure: "1,000,000",
-    what: "processes alive at once, in a third of a gigabyte.",
+    what: "processes alive at once, in 415 MB.",
     bars: [
-      { name: "BinX", value: 339, note: "0.90 s" },
+      { name: "BinX", value: 415, note: "0.92 s" },
       { name: "Rust + tokio", value: 501, note: "1.01 s" },
       { name: "Go", value: 2600, note: "1.87 s" },
     ],
@@ -843,7 +843,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     source: "compare",
     lower: true,
     rows: [
-      ["BinX", 339, "0.90 s"],
+      ["BinX", 415, "0.92 s"],
       ["Rust + tokio", 501, "1.01 s"],
       ["Go", 2600, "1.87 s"],
       ["Erlang/OTP", 2500, "2.23 s"],

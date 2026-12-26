@@ -109,6 +109,8 @@
       "patterns": [
         { "name": "keyword.control.binx", "match": "\\b(if|else|while|for|in|match|return|break|continue|spawn)\\b" },
         { "name": "keyword.other.binx", "match": "\\b(fn|type|enum|let|var|import|extern|unsafe)\\b" },
+        { "name": "storage.modifier.binx", "match": "\\bprivate(?=\\s+(fn|var|type|enum)\\b)" },
+        { "name": "keyword.other.binx", "match": "^extend(?=\\s+[A-Z a-z_])" },
         { "name": "keyword.operator.logical.binx", "match": "\\b(and|or|not)\\b" }
       ]
     },

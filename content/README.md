@@ -37,7 +37,7 @@ Measured natively on one M1 Mac, with the same programs in every language. Best 
 |---|---|---|---|---|---|---|
 | JSON server, requests/s (2,000 connections) | 149,000 | **159,700** | 133,100 | 107,500 | 88,600 | 86,100 |
 | Memory of that server | 2–7 MB | **1 MB** | 3–34 MB | 19–196 MB | 88–173 MB | 104–170 MB |
-| 1 million processes alive at once | **0.90 s, 339 MB** | | 1.01 s, 501 MB | 1.87 s, 2.6 GB | 2.23 s, 2.5 GB | 2.71 s, 2.9 GB |
+| 1 million processes alive at once | **0.92 s, 415 MB** | | 1.01 s, 501 MB | 1.87 s, 2.6 GB | 2.23 s, 2.5 GB | 2.71 s, 2.9 GB |
 | Hash map, 1M keys + 10M lookups | **0.20 s** | 0.49 s | 0.33 s | 0.41 s | | |
 | Exact decimals, 5M invoice lines | **0.08 s** | | 0.21 s | 1.46 s | | |
 | Matrix multiply 600×600, `--unchecked` | 0.73 s | 0.70 s | 0.72 s | | | |
@@ -67,6 +67,7 @@ Then read the [getting started guide](docs/getting-started.md), or try BinX in t
 | [Getting started](docs/getting-started.md) | Install, first program, first web server |
 | [BinX for PHP developers](docs/from-php.md) | PHP and BinX side by side |
 | [The language](docs/language.md) | Every feature, with examples |
+| [Requests, forms and routes](docs/web.md) | Web pages and APIs: routes, forms, uploads, cookies |
 | [Standard library](docs/stdlib.md) | `http`, `json`, `fs`, `sqlite`, `crypto`, `websocket` and more |
 | [Concurrency](docs/concurrency.md) | Processes, channels, crash isolation |
 | [When work gets stuck](docs/stuck-work.md) | Landmarks and `binx guard`: be told when work stops moving |
