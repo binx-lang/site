@@ -592,9 +592,11 @@
     margin: 0;
     width: 27rem;
   }
-  /* Room for the terminal hanging below the code. */
+  /* Room for the terminal hanging 8rem below the code, and then the space
+     before the caption: the two margins merge, so the caption's own adds
+     nothing. */
   .home-stage {
-    margin-bottom: 8rem;
+    margin-bottom: 12rem;
   }
 }
 .home-terminal-body {
