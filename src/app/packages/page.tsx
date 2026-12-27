@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -662,6 +662,23 @@ fn main() -> ! {
   print(rule.problem(semver.parse("2.0.0")) ?? "fits")
   // 2.0.0 is too new: the rule stops before 2.0.0,
   // and 2.0.0 is older than 3.0.0
+}`,
+    "binx",
+  );
+  const logCode = await highlight(
+    `import log
+
+fn main() {
+  log.setup(
+    log.to_screen().time("HH:mm:ss")
+      .and(log.to_file("app.log").json().daily(14))
+  )
+
+  log.with("order", 1437).info("order placed")
+  // 14:30:05 INFO     order placed  order=1437
+
+  log.with("password", "abc").warn("login failed")
+  // 14:30:05 WARN     login failed  password=[hidden]
 }`,
     "binx",
   );
@@ -1687,6 +1704,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ScrollText className="text-brand size-5" />
+                  <h3 className="me-auto">log</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/log</span>
+                </div>
+                <p className="home-body mt-3">
+                  The log of a program, as you know it from Laravel: levels, values on a line, a new file each day, old files packed and removed. For people, as JSON or as logfmt.
+                </p>
+                <p className="home-body mt-3">
+                  Passwords and keys are hidden by themselves, a visitor&apos;s text can&apos;t fake a line, and a full disk doesn&apos;t stop the program. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/log" className="home-link inline-flex items-center gap-1">
+                    log <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: logCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
