@@ -1966,6 +1966,8 @@ a.home-card:hover {
   font-weight: 500;
 }
 .home-card-code {
+  /* Down to the card's edge, also when its neighbour is taller. */
+  flex: 1 0 auto;
   margin: 1.5rem calc(-1 * clamp(1.5rem, 3vw, 2rem)) calc(-1 * clamp(1.5rem, 3vw, 2rem));
   overflow-x: auto;
   border-top: 1px solid var(--border);
