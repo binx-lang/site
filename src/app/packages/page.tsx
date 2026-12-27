@@ -666,7 +666,8 @@ fn main() -> ! {
     "binx",
   );
   const tomlCode = await highlight(
-    `import toml
+    `import fs
+import toml
 
 type Settings {
   city: String = "Montreal"
@@ -674,7 +675,7 @@ type Settings {
 }
 
 fn main() -> ! {
-  let text = "# The Mile End shop\\ncity = \\"Laval\\"\\nport = 80 # http\\n"
+  let text = fs.read("shop.toml")
 
   let settings: Settings = toml.read(text)
   print("{settings.city}, port {settings.port}")
