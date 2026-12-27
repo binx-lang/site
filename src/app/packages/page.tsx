@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Box, FileArchive, FileCode, Lock, Regex, Database, Clock, Cloud, Inbox, ListChecks, Dna, Globe, Landmark, Network, Braces, Sigma, Zap, Waypoints, Archive, Fingerprint, ImageIcon } from "lucide-react";
+import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -561,6 +561,66 @@ fn main() -> ! {
   let moved = order.with("city", jsonvalue.string("Laval"))
   print(moved.encode())
   // {"city":"Laval","lines":[{"cents":525}]}
+}`,
+    "binx",
+  );
+  const yamlCode = await highlight(
+    `import yaml
+
+type Config {
+  name: String
+  port: Int = 8080
+  cities: List[String] = []
+}
+
+fn main() -> ! {
+  let text = "name: bixi  # the app\\nport: 80\\ncities: [Laval]\\n"
+
+  let config: Config = yaml.decode(text)
+  print("{config.name} on {config.port}")   // bixi on 80
+
+  let file = yaml.open(text).set("port", 443)
+  print(file.push("cities", "Gatineau").text())
+  // name: bixi  # the app
+  // port: 443
+  // cities: [Laval, Gatineau]
+}`,
+    "binx",
+  );
+  const jwtCode = await highlight(
+    `import crypto
+import jwt
+
+type Session {
+  user: Int
+  city: String = "Montreal"
+}
+
+fn main() -> ! {
+  let key = jwt.hs256(crypto.random_bytes(32).hex())
+
+  // At sign-in: good for an hour.
+  let token = jwt.sign(Session(user: 42), key)
+
+  // At each request:
+  let session: Session = jwt.read(token, key)
+  print("user {session.user}, {session.city}")
+  // user 42, Montreal
+}`,
+    "binx",
+  );
+  const uuidCode = await highlight(
+    `import uuid
+
+fn main() -> ! {
+  let id = uuid.v7()
+  // 01a2b875-03fc-7810-bcbd-cb081d820026
+
+  print("version {uuid.parse(id).version()}")
+  // version 7
+
+  print(uuid.v5(uuid.dns(), "binx-lang.org"))
+  // 7e9184d4-a388-5cd6-8c46-066e1cdd38bb
 }`,
     "binx",
   );
@@ -1412,6 +1472,75 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileCog className="text-brand size-5" />
+                  <h3 className="me-auto">yaml</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/yaml</span>
+                </div>
+                <p className="home-body mt-3">
+                  Settings files: read one into your own type, or change a single value while every comment and space stays as it was.
+                </p>
+                <p className="home-body mt-3">
+                  It passes all 402 cases of the official YAML test suite. The word <code>no</code> stays a text, and hostile files run into limits. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/yaml" className="home-link inline-flex items-center gap-1">
+                    yaml <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: yamlCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <KeyRound className="text-brand size-5" />
+                  <h3 className="me-auto">jwt and jwks</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/jwt</span>
+                </div>
+                <p className="home-body mt-3">
+                  Signed tokens for logins. The key decides the algorithm, never the token, so the known attacks have nothing to hold on to. It needs no permission: it reaches no network and no files.
+                </p>
+                <p className="home-body mt-3">
+                  jwks checks the tokens of Google, Auth0, Keycloak and other sign-in services, and keeps their public keys fresh. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jwt" className="home-link inline-flex items-center gap-1">
+                    jwt <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/jwks" className="home-link inline-flex items-center gap-1">
+                    jwks <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jwtCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Fingerprint className="text-brand size-5" />
+                  <h3 className="me-auto">uuid</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/uuid</span>
+                </div>
+                <p className="home-body mt-3">
+                  Identifiers any computer can make without asking a database: every version of UUID, and ULID, KSUID, XID and Nano ID.
+                </p>
+                <p className="home-body mt-3">
+                  Version 7 sorts by the moment it was made, which keeps a table&apos;s index quick. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/uuid" className="home-link inline-flex items-center gap-1">
+                    uuid <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: uuidCode }} />
             </article>
           </div>
         </div>
