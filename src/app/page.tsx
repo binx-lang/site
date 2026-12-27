@@ -530,13 +530,13 @@ const QUESTIONS = [
   {
     ask: "Can I use a C library?",
     answer:
-      "Not from your own code yet. BinX itself builds in SQLite and Mbed TLS, and packages that bring C, Rust or Zig are on the roadmap. Until then, a program can run another program, or talk to it over the network.",
-    href: "/roadmap",
-    more: "The roadmap",
+      "Yes. A package can bring C files and offer them as ordinary BinX functions, so whoever uses it never sees any C. BinX copies and checks what crosses over, and C that doesn't match its declaration doesn't compile. Your binx.json has to allow it, or can refuse C from every package.",
+    href: "/docs/c-libraries",
+    more: "Using C libraries",
   },
   {
     ask: "Can I trust a package?",
-    answer: "A package can't reach the network, files or other programs unless your binx.json allows it, while building and while running. Versions are locked, and can be signed.",
+    answer: "A package can't reach the network, files or other programs unless your binx.json allows it, while building and while running. One that brings C code needs a permission of its own, because only the sandbox can hold C. Versions are locked, and can be signed.",
     href: "/docs/packages#permissions-what-a-package-can-reach",
     more: "Package permissions",
   },
