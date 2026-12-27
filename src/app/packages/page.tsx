@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -662,6 +662,51 @@ fn main() -> ! {
   print(rule.problem(semver.parse("2.0.0")) ?? "fits")
   // 2.0.0 is too new: the rule stops before 2.0.0,
   // and 2.0.0 is older than 3.0.0
+}`,
+    "binx",
+  );
+  const tomlCode = await highlight(
+    `import toml
+
+type Settings {
+  city: String = "Montreal"
+  port: Int = 8080
+}
+
+fn main() -> ! {
+  let text = "# The Mile End shop\\ncity = \\"Laval\\"\\nport = 80 # http\\n"
+
+  let settings: Settings = toml.read(text)
+  print("{settings.city}, port {settings.port}")
+  // Laval, port 80
+
+  print(toml.open(text).set("port", 443).text())
+  // # The Mile End shop
+  // city = "Laval"
+  // port = 443 # http
+}`,
+    "binx",
+  );
+  const diffCode = await highlight(
+    `import diff
+
+fn main() -> ! {
+  let old = "latte 4.75\\ncroissant 3.50\\n"
+  let new = "latte 5.25\\ncroissant 3.50\\n"
+
+  print(diff.lines(old, new).unified())
+  // --- old
+  // +++ new
+  // @@ -1,2 +1,2 @@
+  // -latte 4.75
+  // +latte 5.25
+  //  croissant 3.50
+
+  print(diff.words("a red car", "a blue car").inline())
+  // a [-red-]{+blue+} car
+
+  print(diff.closest("Montreal", ["Laval", "Montréal"]) ?? "")
+  // Montréal
 }`,
     "binx",
   );
@@ -1626,6 +1671,50 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileSliders className="text-brand size-5" />
+                  <h3 className="me-auto">toml</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/toml</span>
+                </div>
+                <p className="home-body mt-3">
+                  TOML settings files, like Cargo&apos;s: read one into your own type, or change a single value while every comment and space stays as it was.
+                </p>
+                <p className="home-body mt-3">
+                  It passes all 785 cases of the official TOML test suite, and names every wrong value at once, with its line. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/toml" className="home-link inline-flex items-center gap-1">
+                    toml <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tomlCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileDiff className="text-brand size-5" />
+                  <h3 className="me-auto">diff</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/diff</span>
+                </div>
+                <p className="home-body mt-3">
+                  What changed between two texts, two lists or two values: as a patch, side by side, or as HTML. It applies patches too, and merges two versions of a text.
+                </p>
+                <p className="home-body mt-3">
+                  Git takes its patches, and it takes git&apos;s. <code>closest</code> finds the word that a visitor meant. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/diff" className="home-link inline-flex items-center gap-1">
+                    diff <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: diffCode }} />
             </article>
           </div>
         </div>
