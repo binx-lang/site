@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -662,6 +662,21 @@ fn main() -> ! {
   print(rule.problem(semver.parse("2.0.0")) ?? "fits")
   // 2.0.0 is too new: the rule stops before 2.0.0,
   // and 2.0.0 is older than 3.0.0
+}`,
+    "binx",
+  );
+  const markdownCode = await highlight(
+    `import markdown
+
+fn main() {
+  let text = "Try **this** [latte](/menu) <script>x()</script>"
+
+  print(markdown.html(text))
+  // <p>Try <strong>this</strong> <a href="/menu">latte</a>
+  // &lt;script&gt;x()&lt;/script&gt;</p>
+
+  print(markdown.excerpt(text, 10))
+  // Try this...
 }`,
     "binx",
   );
@@ -1672,6 +1687,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileText className="text-brand size-5" />
+                  <h3 className="me-auto">markdown</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/markdown</span>
+                </div>
+                <p className="home-body mt-3">
+                  Markdown into HTML that is safe in a page: a visitor&apos;s script comes out as text. Or into a tree, to change its links, collect its images and write it back.
+                </p>
+                <p className="home-body mt-3">
+                  It passes all 652 examples of the CommonMark specification and all 672 of GitHub&apos;s, and you can add marks of your own. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/markdown" className="home-link inline-flex items-center gap-1">
+                    markdown <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: markdownCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
