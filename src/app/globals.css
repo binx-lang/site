@@ -586,17 +586,18 @@
 @media (min-width: 768px) {
   .home-terminal {
     position: absolute;
-    right: -2.5rem;
+    right: var(--hang);
     /* Hangs from the window's lower corner, clear of the last line of code. */
     bottom: -8rem;
     margin: 0;
     width: 27rem;
   }
-  /* Room for the terminal hanging 8rem below the code, and then the space
-     before the caption: the two margins merge, so the caption's own adds
-     nothing. */
+  /* Room for the terminal hanging 8rem below the code. */
   .home-stage {
-    margin-bottom: 12rem;
+    margin-bottom: 8rem;
+    /* How far past the code it goes on the right: not at all until the screen
+       has room for it. */
+    --hang: clamp(-2.5rem, calc((54rem - 100vw) / 2 + 1.25rem), 1.25rem);
   }
 }
 .home-terminal-body {
@@ -620,9 +621,8 @@
   color: oklch(0.82 0.11 75);
 }
 .home-caption {
-  margin: clamp(3rem, 6vw, 4rem) auto 0;
+  margin: 2.5rem auto 0;
   max-width: 34rem;
-  padding-inline: 1.25rem;
   text-align: center;
   font-size: 0.95rem;
   line-height: 1.55;
@@ -1008,6 +1008,8 @@
   display: grid;
   gap: 3.5rem;
   align-items: center;
+  /* Never wider than the screen: the terminal's long lines scroll inside it. */
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1024px) {
   .home-box {
@@ -1526,9 +1528,25 @@
   font-size: 0.8rem;
 }
 
-/* The hero caption sits under the terminal. */
+/* The hero caption: under the terminal on a phone. */
 .home-caption {
   position: relative;
+}
+/* Beside the terminal, in the corner it leaves under the code: it starts where
+   the code does, halfway down to the terminal's lower edge. */
+@media (min-width: 768px) {
+  .home-stage .home-caption {
+    position: absolute;
+    top: 100%;
+    left: 3rem;
+    right: calc(var(--hang) + 27rem + 2.5rem);
+    display: flex;
+    align-items: center;
+    height: 8rem;
+    margin: 0;
+    max-width: 22rem;
+    text-align: start;
+  }
 }
 @media (max-width: 639px) {
   .home-chips {
@@ -1911,20 +1929,22 @@
   letter-spacing: -0.03em;
 }
 
-/* Cards: a grid of rounded panels, each a link or a block. */
+/* Cards: a grid of rounded panels, each a link or a block. Long lines of code
+   scroll inside a card (minmax 0): they never make it wider. */
 .home-cards {
   margin-top: clamp(3rem, 6vw, 4.5rem);
   display: grid;
   gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 768px) {
   .home-cards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1024px) {
   .home-cards-3 {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .home-card {
@@ -2007,6 +2027,7 @@ a.home-card:hover {
 /* A package: its words beside its code, in one rounded card. */
 .home-pkg {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border-radius: 1.75rem;
   border: 1px solid var(--border);
@@ -2020,7 +2041,7 @@ a.home-card:hover {
 }
 @media (min-width: 1024px) {
   .home-pkg {
-    grid-template-columns: 1fr 1.15fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   }
 }
 .home-pkg-text {

@@ -640,8 +640,8 @@ export default async function Home() {
             <div className="home-code home-code-hero" dangerouslySetInnerHTML={{ __html: books }} />
           </figure>
           <Terminal exchanges={REPLIES} label="What the server answers" />
+          <p className="home-caption">A JSON API with SQLite, complete. Ask for a book that isn&apos;t there, and the answer is a 404, by itself.</p>
         </div>
-        <p className="home-caption">A JSON API with SQLite, complete. Ask for a book that isn&apos;t there, and the answer is a 404, by itself.</p>
       </section>
 
       {/* =============================================================== story */}
