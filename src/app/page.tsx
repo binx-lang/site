@@ -822,9 +822,9 @@ export default async function Home() {
           </div>
           <Banner
             title="Built for systems that can't fail"
-            text="Payments, telecom, control systems: what BinX guarantees when a crash costs money, and the tools to prove it to an auditor."
-            href="/docs/critical-systems"
-            action="See what BinX guarantees"
+            text="Payments, telecom, control systems: add one line to binx.json, and a loop without a maximum, a queue without a size or a check turned off is an error. Each one says what to write instead."
+            href="/docs/critical-mode"
+            action="See the rules"
           />
         </div>
       </section>
