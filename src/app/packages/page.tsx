@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -621,6 +621,47 @@ fn main() -> ! {
 
   print(uuid.v5(uuid.dns(), "binx-lang.org"))
   // 7e9184d4-a388-5cd6-8c46-066e1cdd38bb
+}`,
+    "binx",
+  );
+  const cliCode = await highlight(
+    `import cli.{Command, Option}
+
+#[Command(name: "orders list", about: "Lists the orders")]
+type ListOrders {
+  #[Option(short: "c", help: "Only from this city")]
+  city: String = "Montreal"
+
+  #[Option(short: "n", help: "How many", min: 1, max: 100)]
+  limit: Int = 10
+
+  fn handle(self) -> ! {
+    cli.line("{self.limit} orders of {self.city}")
+  }
+}
+
+fn main() {
+  cli.app("shop").add(ListOrders.command()).run()
+}
+
+// shop orders list -c Laval
+// 10 orders of Laval`,
+    "binx",
+  );
+  const semverCode = await highlight(
+    `import semver
+
+fn main() -> ! {
+  print(semver.newer("1.10.0", "1.9.0"))  // true
+
+  let tags = ["v1.4.0", "v1.9.2", "v2.0.0"]
+  print(semver.best(tags, "^1.4") ?? "none")
+  // v1.9.2
+
+  let rule = semver.range("^1.4 || ^3.0")
+  print(rule.problem(semver.parse("2.0.0")) ?? "fits")
+  // 2.0.0 is too new: the rule stops before 2.0.0,
+  // and 2.0.0 is older than 3.0.0
 }`,
     "binx",
   );
@@ -1541,6 +1582,50 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: uuidCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <SquareTerminal className="text-brand size-5" />
+                  <h3 className="me-auto">cli</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/cli</span>
+                </div>
+                <p className="home-body mt-3">
+                  Command-line programs: write a type, and get its options, its help, clear errors, completion with the Tab key and a man page.
+                </p>
+                <p className="home-body mt-3">
+                  A misspelled option gets the right one back: <code>did you mean --limit?</code> Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cli" className="home-link inline-flex items-center gap-1">
+                    cli <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cliCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Tags className="text-brand size-5" />
+                  <h3 className="me-auto">semver</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/semver</span>
+                </div>
+                <p className="home-body mt-3">
+                  Versions: which one is newer, what comes next, and which ones a rule like <code>^1.4</code> lets in, with the reason when it doesn&apos;t.
+                </p>
+                <p className="home-body mt-3">
+                  The same answers as npm, Cargo and Composer in 35,000 random cases. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/semver" className="home-link inline-flex items-center gap-1">
+                    semver <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
             </article>
           </div>
         </div>
