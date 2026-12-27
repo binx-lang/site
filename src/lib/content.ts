@@ -27,6 +27,7 @@ export const DOCS: DocEntry[] = [
   { slug: "from-php", file: "docs/from-php.md", group: "Start here" },
   { slug: "use-cases", file: "docs/use-cases.md", group: "Start here" },
   { slug: "language", file: "docs/language.md", group: "Language" },
+  { slug: "generics-and-interfaces", file: "docs/generics-and-interfaces.md", group: "Language" },
   { slug: "attributes", file: "docs/attributes.md", group: "Language" },
   { slug: "stdlib", file: "docs/stdlib.md", group: "Language" },
   { slug: "web", file: "docs/web.md", group: "Language" },

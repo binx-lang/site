@@ -83,7 +83,7 @@
           "captures": { "1": { "name": "keyword.declaration.function.binx" }, "2": { "name": "entity.name.function.binx" } }
         },
         {
-          "match": "\\b(type|enum)\\s+([A-Z][A-Za-z0-9_]*)",
+          "match": "\\b(type|enum|interface)\\s+([A-Z][A-Za-z0-9_]*)",
           "captures": { "1": { "name": "keyword.declaration.type.binx" }, "2": { "name": "entity.name.type.binx" } }
         },
         {
@@ -108,8 +108,8 @@
     "keyword": {
       "patterns": [
         { "name": "keyword.control.binx", "match": "\\b(if|else|while|for|in|match|return|break|continue|spawn)\\b" },
-        { "name": "keyword.other.binx", "match": "\\b(fn|type|enum|let|var|import|extern|unsafe)\\b" },
-        { "name": "storage.modifier.binx", "match": "\\bprivate(?=\\s+(fn|var|type|enum)\\b)" },
+        { "name": "keyword.other.binx", "match": "\\b(fn|type|enum|let|var|import|extern|unsafe|interface(?=\\s+[A-Z])|implements(?=\\s+[A-Za-z]))\\b" },
+        { "name": "storage.modifier.binx", "match": "\\bprivate(?=\\s+(fn|var|type|enum|interface)\\b)" },
         { "name": "keyword.other.binx", "match": "^extend(?=\\s+[A-Z a-z_])" },
         { "name": "keyword.operator.logical.binx", "match": "\\b(and|or|not)\\b" }
       ]
