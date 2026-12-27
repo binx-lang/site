@@ -215,6 +215,33 @@ fn charge(order: Order) -> ! {
   observe.info("card charged")
   s.end()
 }`);
+  const clusterCode = await highlight(`import cluster
+import time
+
+fn send_invoices() -> ! {
+  print("sending invoices")
+  time.sleep(60_000)
+}
+
+fn charge(order: Int) -> ! {
+  print("order {order} charged")
+}
+
+fn main() -> ! {
+  // The same program runs on the three servers.
+  let team = cluster.join("shop", ["10.0.0.1:7400", "10.0.0.2:7400", "10.0.0.3:7400"])
+
+  // On one server at a time. If it dies, another takes over.
+  spawn team.lead("invoices", send_invoices)
+
+  // One at a time, whichever server asks.
+  team.lock("order-17", fn() => charge(17))
+
+  // The same data on every server, kept on their disks.
+  let stock: cluster.SharedMap[String, Int] = team.map("stock")
+  stock.set("latte", 100)
+  print(stock.get("latte") ?? 0)
+}`);
   const queueCode = await highlight(`import json
 import queue
 
@@ -788,6 +815,28 @@ fn main() -> ! {
                 </a>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Network className="text-brand size-5" />
+                  <h3 className="me-auto">cluster</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/cluster</span>
+                </div>
+                <p className="home-body mt-3">
+                  Several servers that work as one team, with nothing else to install: a job that runs on one server at a time, locks, and data that every server
+                  has. With three servers, one can die and the others go on.
+                </p>
+                <p className="home-body mt-3">
+                  A change counts once most of the servers have it on disk. Servers join and leave while the team works, and everything between them is
+                  encrypted. It&apos;s new: tested with simulated machines that crash, lose each other and have wrong clocks, not yet by years of use.
+                </p>
+                <a href="https://github.com/binx-packages/cluster" className="home-link mt-5 inline-flex items-center gap-1">
+                  The cluster package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: clusterCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
