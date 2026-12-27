@@ -17,7 +17,7 @@
 // its .proto from the page's proto`...` literal, through `binx protoc`.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,11 +74,17 @@ function project(code) {
       deps[name] = true;
     }
   }
+  const from = (n) => `github.com/binx-packages/${n.replaceAll("_", "-")}`;
+  const dependencies = Object.fromEntries(Object.keys(deps).map((n) => [n, `${from(n)}@main`]));
+  // The local checkouts instead, for the packages these ones use too.
   const local = process.env.BINX_PACKAGES;
-  const dependencies = Object.fromEntries(
-    Object.keys(deps).map((n) => [n, local ? path.resolve(local, n.replaceAll("_", "-")) : `github.com/binx-packages/${n.replaceAll("_", "-")}@main`]),
-  );
-  return { dependencies, pb };
+  const replace = {};
+  if (local && Object.keys(deps).length) {
+    for (const f of readdirSync(local)) {
+      if (existsSync(path.join(local, f, "binx.json")) && existsSync(path.join(local, f, `${f.replaceAll("-", "_")}.bx`))) replace[from(f)] = path.resolve(local, f);
+    }
+  }
+  return { dependencies, replace, pb };
 }
 
 if (samples.length === 0) {
@@ -94,10 +100,10 @@ try {
     mkdirSync(here);
     const file = path.join(here, "main.bx");
     writeFileSync(file, s.code + "\n");
-    const { dependencies, pb } = project(s.code);
+    const { dependencies, replace, pb } = project(s.code);
     const steps = [];
     if (Object.keys(dependencies).length) {
-      writeFileSync(path.join(here, "binx.json"), JSON.stringify({ name: "sample", dependencies }, null, 2));
+      writeFileSync(path.join(here, "binx.json"), JSON.stringify({ name: "sample", dependencies, replace }, null, 2));
     }
     for (const mod of pb) {
       if (protos.length !== 1) {

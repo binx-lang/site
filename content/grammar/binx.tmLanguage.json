@@ -91,7 +91,7 @@
           "captures": { "1": { "name": "storage.type.binx" }, "2": { "name": "variable.other.binx" } }
         },
         {
-          "match": "\\b(import)\\s+([a-z_][A-Za-z0-9_]*)\\s+(as)\\s+([a-z_][A-Za-z0-9_]*)",
+          "match": "\\b(import)\\s+([a-z_][A-Za-z0-9_]*(?:\\.[a-z_][A-Za-z0-9_]*)*)\\s+(as)\\s+([a-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": { "name": "keyword.control.import.binx" },
             "2": { "name": "entity.name.namespace.binx" },
@@ -100,7 +100,7 @@
           }
         },
         {
-          "match": "\\b(import)\\s+([a-z_][A-Za-z0-9_]*)",
+          "match": "\\b(import)\\s+([a-z_][A-Za-z0-9_]*(?:\\.[a-z_][A-Za-z0-9_]*)*)",
           "captures": { "1": { "name": "keyword.control.import.binx" }, "2": { "name": "entity.name.namespace.binx" } }
         }
       ]

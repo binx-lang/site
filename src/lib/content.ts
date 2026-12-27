@@ -30,6 +30,7 @@ export const DOCS: DocEntry[] = [
   { slug: "attributes", file: "docs/attributes.md", group: "Language" },
   { slug: "stdlib", file: "docs/stdlib.md", group: "Language" },
   { slug: "web", file: "docs/web.md", group: "Language" },
+  { slug: "databases", file: "docs/databases.md", group: "Language" },
   { slug: "sqlite", file: "docs/sqlite.md", group: "Language" },
   { slug: "http-client", file: "docs/http-client.md", group: "Language" },
   { slug: "concurrency", file: "docs/concurrency.md", group: "Language" },

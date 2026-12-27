@@ -38,20 +38,17 @@ type Book {
 }
 
 fn show(db: sqlite.Conn, req: http.Request) -> http.Response! {
-  let id = req.path.replace("/books/", "")
-  let row = db.one("select * from books where id = ?", [id]) catch NotFound {
+  let id = req.param("id").required()
+  let book: Book = db.one("select * from books where id = {id}") catch NotFound {
     return NotFound("no book {id}")
   }
 
-  http.json(Book(
-    title: row.string("title") ?? "",
-    author: row.string("author") ?? "",
-  ))
+  http.json(book)
 }
 
 fn main() -> ! {
   let db = sqlite.pool("books.db", 8)
-  http.serve(8080, fn(req: http.Request) => http.answer(show(db, req)))
+  http.routes().get('/books/{id}', fn(req) => show(db, req)).serve(8080)
 }`;
 
 // What the server above answers: copied from a real run, against a books.db
@@ -161,11 +158,18 @@ const PACKAGES: { id: string; label: string; text: string; add: string[]; after?
     add: ["postgres"],
     code: bx`import postgres
 
+type City {
+  name: String
+}
+
 fn main() -> ! {
   let db = postgres.connect("postgres://binx:secret@localhost:5432/shop")
 
-  for row in db.query("select name from cities where province = $1", ["QC"]) {
-    print(row.string("name") ?? "?")
+  let province = "QC"
+  let cities: List[City] = db.query("select name from cities where province = {province}")
+
+  for city in cities {
+    print(city.name)
   }
 }`,
   },
@@ -176,11 +180,18 @@ fn main() -> ! {
     add: ["mysql"],
     code: bx`import mysql
 
+type City {
+  name: String
+}
+
 fn main() -> ! {
   let db = mysql.connect("mysql://binx:secret@localhost:3306/shop")
 
-  for row in db.query("select name from cities where province = ?", ["QC"]) {
-    print(row.string("name") ?? "?")
+  let province = "QC"
+  let cities: List[City] = db.query("select name from cities where province = {province}")
+
+  for city in cities {
+    print(city.name)
   }
 }`,
   },
@@ -505,9 +516,9 @@ const QUESTIONS = [
   {
     ask: "How do I work with a database?",
     answer:
-      "You write SQL, and values travel apart from it, which is what stops SQL injection. SQLite is built in; PostgreSQL and MySQL are packages, with pools and transactions. There is no ORM yet. Rows that fill your own types are planned.",
-    href: "/roadmap#databases-in-three-layers",
-    more: "What comes next",
+      "You write SQL, and the rows fill your own types. A value written inside the SQL travels apart from it, which is what stops SQL injection. BinX reads your migrations when it compiles, so a misspelled column stops the build. SQLite is built in; PostgreSQL and MySQL are packages, with pools and transactions. There is no ORM yet.",
+    href: "/docs/databases",
+    more: "Databases in BinX",
   },
   {
     ask: "What if there's no package for it?",
