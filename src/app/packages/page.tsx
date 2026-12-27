@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -662,6 +662,21 @@ fn main() -> ! {
   print(rule.problem(semver.parse("2.0.0")) ?? "fits")
   // 2.0.0 is too new: the rule stops before 2.0.0,
   // and 2.0.0 is older than 3.0.0
+}`,
+    "binx",
+  );
+  const inflectCode = await highlight(
+    `import inflect
+
+fn main() {
+  print(inflect.plural("category"))     // categories
+  print(inflect.count("latte", 3))      // 3 lattes
+  print(inflect.table("OrderLine"))     // order_lines
+  print(inflect.type_name("people"))    // Person
+  print(inflect.slug("Café de Laval"))  // cafe-de-laval
+
+  let fr = inflect.french()
+  print(fr.plural("journal"))           // journaux
 }`,
     "binx",
   );
@@ -1704,6 +1719,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CaseSensitive className="text-brand size-5" />
+                  <h3 className="me-auto">inflect</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/inflect</span>
+                </div>
+                <p className="home-body mt-3">
+                  Words, like Laravel&apos;s Str: plurals and singulars in English and French, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
+                </p>
+                <p className="home-body mt-3">
+                  Tested on 4,699 nouns, and on 1,500 names against Rust&apos;s heck. You can add your own words, or a whole language. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/inflect" className="home-link inline-flex items-center gap-1">
+                    inflect <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: inflectCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
