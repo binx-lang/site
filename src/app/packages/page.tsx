@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -797,8 +797,24 @@ fn main() {
   print(inflect.type_name("people"))    // Person
   print(inflect.slug("Café de Laval"))  // cafe-de-laval
 
-  let fr = inflect.french()
-  print(fr.plural("journal"))           // journaux
+  let br = inflect.language("pt-BR")
+  print(br.plural("pão"))               // pães
+}`,
+    "binx",
+  );
+  const humanizeCode = await highlight(
+    `import humanize
+import time
+
+fn show(placed: time.Time) {
+  print(humanize.ago(placed))              // 3 hours ago
+  print(humanize.bytes(1_500_000))         // 1.5 MB
+  print(humanize.words(1_200_000))         // 1.2 million
+
+  let quebec = humanize.language("fr-CA")
+  print(quebec.ago(placed))                // il y a 3 heures
+  print(quebec.money(1234.50, "CAD"))      // 1 234,50 $
+  print(quebec.list(["Laval", "Québec"]))  // Laval et Québec
 }`,
     "binx",
   );
@@ -2005,7 +2021,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/inflect</span>
                 </div>
                 <p className="home-body mt-3">
-                  Words, like Laravel&apos;s Str: plurals and singulars in English and French, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
+                  Words, like Laravel&apos;s Str: plurals and singulars in 16 languages, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
                 </p>
                 <p className="home-body mt-3">
                   Tested on 4,699 nouns, and on 1,500 names against Rust&apos;s heck. You can add your own words, or a whole language. Every line covered.
@@ -2017,6 +2033,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: inflectCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Languages className="text-brand size-5" />
+                  <h3 className="me-auto">humanize</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/humanize</span>
+                </div>
+                <p className="home-body mt-3">
+                  Values the way people say them, like Carbon&apos;s diffForHumans and Laravel&apos;s Number: sizes, times, numbers, money and lists, in 6 languages and 16 regions. It reads sizes, lengths of time and numbers back too.
+                </p>
+                <p className="home-body mt-3">
+                  Whole numbers and Decimals are written exactly, never through a float. Compared with ICU, go-humanize and Carbon on values taken at random. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/humanize" className="home-link inline-flex items-center gap-1">
+                    humanize <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: humanizeCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
