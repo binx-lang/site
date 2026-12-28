@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, SquareTerminal, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -873,6 +873,68 @@ fn main() -> ! {
     .serve(8080)
 }
 // one too many: 429, and when to come back`,
+    "binx",
+  );
+  const csvCode = await highlight(
+    `import csv.{Row}
+
+#[Row]
+type Order {
+  city: String = ""
+  total: Decimal = 0.0
+}
+
+fn main() -> ! {
+  let orders = Order.from_csv("city,total\\n\\"Laval, QC\\",7.25\\n")
+  print(orders[0].total)           // 7.25
+  print(Order.to_csv(orders))      // the same text again
+
+  let bad = Order.from_csv("city,total\\n-,seven\\n") catch e {
+    print(e.message)  // line 2, column "total": ...
+    []
+  }
+  print(bad.len())                 // 0
+}`,
+    "binx",
+  );
+  const cronCode = await highlight(
+    `import cron
+import time
+
+fn clean(run: cron.Run) -> ! {
+  print("cleaning, for {run.at.iso()}")
+}
+
+fn main() -> ! {
+  let rule = cron.rule("30 2 * * 1-5")
+  print(rule.describe())  // At 02:30, from Monday to Friday
+
+  let montreal = time.zone("America/Montreal")
+  for t in rule.upcoming(montreal.now_in(), 3) {
+    print(t.iso())        // 2026-12-29T02:30:00-05:00
+  }
+
+  let s = cron.start([cron.job("clean", "@daily", clean)])
+  s.run_until_stopped(100)
+}`,
+    "binx",
+  );
+  const otpCode = await highlight(
+    `import otp
+
+fn main() -> ! {
+  // Somebody turns codes on: the link goes in a QR code.
+  let secret = otp.new_secret()
+  let link = otp.link("Olympico", "ana@example.com", secret)
+  print(link.to_text())    // otpauth://totp/Olympico:...
+
+  // Somebody signs in.
+  let codes = otp.totp(secret)
+  match codes.check(codes.now(), 0) {
+    some(step) -> print("welcome; store {step}")
+    none -> print("wrong, too old, or used before")
+  }
+}`,
     "binx",
   );
   const globCode = await highlight(
@@ -2211,6 +2273,69 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: filesCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Table className="text-brand size-5" />
+                  <h3 className="me-auto">csv</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/csv</span>
+                </div>
+                <p className="home-body mt-3">
+                  Files of rows, as spreadsheets and banks give them, into your types and back. In PHP this is <code>league/csv</code> or Laravel Excel.
+                </p>
+                <p className="home-body mt-3">
+                  It says which line and column is wrong, guesses the format when asked, and reads files bigger than the memory. It reads over a gigabyte a second. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/csv" className="home-link inline-flex items-center gap-1">
+                    csv <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: csvCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CalendarClock className="text-brand size-5" />
+                  <h3 className="me-auto">cron</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/cron</span>
+                </div>
+                <p className="home-body mt-3">
+                  Work at certain hours, like Laravel&apos;s scheduler, inside your own program: no line in the server&apos;s crontab.
+                </p>
+                <p className="home-body mt-3">
+                  On the night when the clocks change, a job at 02:30 is neither lost nor run twice. It says a rule in words, and when it comes next. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cron" className="home-link inline-flex items-center gap-1">
+                    cron <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cronCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Smartphone className="text-brand size-5" />
+                  <h3 className="me-auto">otp</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/otp</span>
+                </div>
+                <p className="home-body mt-3">
+                  The 6-digit codes that a phone shows, for signing in. In Laravel, Fortify does this.
+                </p>
+                <p className="home-body mt-3">
+                  No code works twice, and no error message has a secret in it. Recovery codes on paper too. Checked with the standards&apos; own numbers. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/otp" className="home-link inline-flex items-center gap-1">
+                    otp <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: otpCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
