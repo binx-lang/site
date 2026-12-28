@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -998,6 +998,56 @@ fn main() -> ! {
 
 // "https://*.github.io" is refused when the program starts:
 // anybody can get a name there.`,
+    "binx",
+  );
+  const iniCode = await highlight(
+    `import ini
+
+type Server {
+  host: String = "127.0.0.1"
+  port: Int
+}
+
+type Settings {
+  city: String
+  server: Server
+}
+
+fn main() -> ! {
+  let text = "city = Laval\\n[server]\\nport = 8080 ; the proxy\\n"
+  let s: Settings = ini.read(text)
+  print(s.server.port)  // 8080
+
+  // Change one value: the comment stays.
+  let new = ini.open(text).section("server").set("port", 9000)
+  print(new.section("server").key("port").source())
+  // port = 9000 ; the proxy
+}`,
+    "binx",
+  );
+  const retryCode = await highlight(
+    `import retry
+
+fn ask_price(n: Int) -> Int! {
+  if n < 3 {
+    return Unavailable("the price service is down")
+  }
+  525
+}
+
+fn main() -> ! {
+  // Pauses of 200 ms, 400, 800..., for a minute at most.
+  let policy = retry.exponential(200).tries(5).within(60_000)
+  print(policy.run_with(fn(n) => ask_price(n)))  // 525
+
+  // A wrong password stays wrong: it isn't tried again.
+  let _ = policy.run(fn() -> Int! {
+    Unauthorized("wrong password")
+  }) catch e {
+    print(e.message)  // wrong password
+    0
+  }
+}`,
     "binx",
   );
   const htmlCode = await highlight(
@@ -2479,6 +2529,48 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: corsCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Settings2 className="text-brand size-5" />
+                  <h3 className="me-auto">ini</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/ini</span>
+                </div>
+                <p className="home-body mt-3">
+                  Simple settings files: .ini, .cfg, .gitconfig, .properties and php.ini. In PHP, parse_ini_string reads them.
+                </p>
+                <p className="home-body mt-3">
+                  They fill your own types, and a change keeps the comments and the order of the file. It reads as PHP, Python, Git and Java do, compared on more than 13,000 files. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/ini" className="home-link inline-flex items-center gap-1">
+                    ini <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: iniCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <RotateCw className="text-brand size-5" />
+                  <h3 className="me-auto">retry</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/retry</span>
+                </div>
+                <p className="home-body mt-3">
+                  Tries again, with pauses, when a service is down for a moment. It starts where Laravel&apos;s retry() stops.
+                </p>
+                <p className="home-body mt-3">
+                  A budget keeps your new tries from making an outage worse, and a breaker stops asking for a while. Only failures that can pass are tried again. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/retry" className="home-link inline-flex items-center gap-1">
+                    retry <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: retryCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
