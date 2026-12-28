@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, SquareTerminal, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -852,6 +852,27 @@ fn main() -> ! {
   let a = logins.ask("ana@example.com")
   print("{a.allowed} {a.left}")  // true 4
 }`,
+    "binx",
+  );
+  const throttleCode = await highlight(
+    `import http
+import limit
+import throttle
+
+fn menu(_req: http.Request) -> http.Response! {
+  http.json(["latte", "bagel"])
+}
+
+fn main() -> ! {
+  // Each address: 60 requests a minute.
+  let slow = throttle.by_ip(limit.per_minute(60))
+
+  http.routes()
+    .get('/menu', menu)
+    .around(slow.protect)
+    .serve(8080)
+}
+// one too many: 429, and when to come back`,
     "binx",
   );
   const globCode = await highlight(
@@ -2125,6 +2146,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: limitCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ShieldBan className="text-brand size-5" />
+                  <h3 className="me-auto">throttle</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/throttle</span>
+                </div>
+                <p className="home-body mt-3">
+                  Limits for the routes of a web server: who comes too often gets a 429. It&apos;s Laravel&apos;s <code>throttle</code> middleware.
+                </p>
+                <p className="home-body mt-3">
+                  It counts by address, by a header such as an API key, or by what your function says. The answer tells when to come back, in the headers browsers and tools know. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/throttle" className="home-link inline-flex items-center gap-1">
+                    throttle <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: throttleCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
