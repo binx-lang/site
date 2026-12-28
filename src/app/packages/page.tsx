@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1125,6 +1125,29 @@ fn main() -> ! {
 
   // And the other way: what changed between the two?
   print(jsonpatch.make(order, after).encode())
+}`,
+    "binx",
+  );
+  const jmespathCode = await highlight(
+    `import jmespath
+import jsonvalue
+
+fn main() -> ! {
+  let shop = jsonvalue.parse('{"orders": [
+    {"city": "Laval", "total": 41.75},
+    {"city": "Montreal", "total": 14.37},
+    {"city": "Laval", "total": 8.50}
+  ]}')
+
+  // Filter, pick and add up, in one line of text.
+  let laval = "sum(orders[?city == 'Laval'].total)"
+  let sum = jmespath.search(laval, shop)
+  print(sum.encode())  // 50.25
+
+  // The largest order, as a new object.
+  let best = 'max_by(orders, &total).{to: city, paid: total}'
+  let top = jmespath.search(best, shop)
+  print(top.encode())  // {"to":"Laval","paid":41.75}
 }`,
     "binx",
   );
@@ -2754,6 +2777,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonpatchCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <TextSearch className="text-brand size-5" />
+                  <h3 className="me-auto">jmespath</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/jmespath</span>
+                </div>
+                <p className="home-body mt-3">
+                  Asks JSON a question: filters, sorting, sums and new objects, in one line of text.
+                </p>
+                <p className="home-body mt-3">
+                  The language that the AWS command line uses, with functions of your own beside its own. All 908 cases of the official test suite pass. A question from a stranger has limits on its size and its work. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jmespath" className="home-link inline-flex items-center gap-1">
+                    jmespath <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jmespathCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
