@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1148,6 +1148,26 @@ fn main() -> ! {
   let best = 'max_by(orders, &total).{to: city, paid: total}'
   let top = jmespath.search(best, shop)
   print(top.encode())  // {"to":"Laval","paid":41.75}
+}`,
+    "binx",
+  );
+  const geoCode = await highlight(
+    `import geo.{Point}
+
+fn main() -> ! {
+  let montreal = Point(45.5017, -73.5673)
+  let quebec = Point(46.8139, -71.2080)
+  print(montreal.distance(quebec) / 1000)  // 233.4 (km)
+
+  // Is this address in the delivery area?
+  let downtown = geo.polygon([
+    Point(45.49, -73.59), Point(45.49, -73.55),
+    Point(45.52, -73.55), Point(45.52, -73.59),
+  ])
+  print(downtown.contains(montreal))       // true
+
+  // For the page with the map.
+  print(downtown.feature("downtown").to_geojson())
 }`,
     "binx",
   );
@@ -2798,6 +2818,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jmespathCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <MapPin className="text-brand size-5" />
+                  <h3 className="me-auto">geo</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/geo</span>
+                </div>
+                <p className="home-body mt-3">
+                  Places on the Earth: how far, in which direction, inside which area, and what is near.
+                </p>
+                <p className="home-body mt-3">
+                  Distances as exact as those of surveyors. It joins and cuts areas, follows a route, and reads and writes GeoJSON, WKT, map tiles and the columns of PostGIS and MySQL. Shapes from strangers have limits. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/geo" className="home-link inline-flex items-center gap-1">
+                    geo <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: geoCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
