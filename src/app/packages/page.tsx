@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1148,6 +1148,25 @@ fn main() -> ! {
   let best = 'max_by(orders, &total).{to: city, paid: total}'
   let top = jmespath.search(best, shop)
   print(top.encode())  // {"to":"Laval","paid":41.75}
+}`,
+    "binx",
+  );
+  const dnsCode = await highlight(
+    `import dns
+
+fn main() -> ! {
+  let names = dns.system_resolver()
+  for address in names.addresses("www.example.com") {
+    print(address)
+  }
+
+  // A name server of your own, from the text of a zone.
+  let zone = dns.read_zone("""
+    $ORIGIN cafe-montreal.example.
+    @    3600 IN SOA ns1 hostmaster 1 7200 3600 1209600 300
+    www  3600 IN A   192.0.2.80
+    """)?
+  dns.serve(dns.Server(port: 5300), dns.authority([zone]).answer).wait()
 }`,
     "binx",
   );
@@ -2818,6 +2837,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jmespathCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Signpost className="text-brand size-5" />
+                  <h3 className="me-auto">dns</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/dns</span>
+                </div>
+                <p className="home-body mt-3">
+                  The names of the internet: find addresses and mail servers, ask any server, or run a name server of your own.
+                </p>
+                <p className="home-body mt-3">
+                  It asks over UDP, TCP, TLS and HTTPS, and can check signed answers from the root on (DNSSEC). It reads, changes and signs zones, and copies them to and from other servers. Compared with Go&apos;s library and BIND on thousands of cases. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/dns" className="home-link inline-flex items-center gap-1">
+                    dns <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: dnsCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
