@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -799,6 +799,33 @@ fn main() {
 
   let br = inflect.language("pt-BR")
   print(br.plural("pão"))               // pães
+}`,
+    "binx",
+  );
+  const encodingCode = await highlight(
+    `import encoding
+
+fn main() -> ! {
+  let key = "Montreal".to_bytes()
+  print(encoding.encode(key, "base58"))   // DxDiQxQTaRy
+  print(encoding.encode(key, "base32"))   // JVXW45DSMVQWY===
+  print(encoding.bech32("cafe", key))  // cafe1f4hkuarjv4skcxhnaey
+
+  // encoding: "0" at 0 isn't one of base58
+  let _ = encoding.decode("0OIl", "base58")
+}`,
+    "binx",
+  );
+  const idnaCode = await highlight(
+    `import idna
+
+fn main() -> ! {
+  print(idna.to_ascii("Café.qc.ca"))         // xn--caf-dma.qc.ca
+  print(idna.registrable("www.cafe.qc.ca"))  // cafe.qc.ca
+
+  // The first letter is Cyrillic: in most fonts, the same.
+  print(idna.looks_like("рaypal.com", "paypal.com"))  // true
+  print(idna.display("рaypal.com"))          // xn--aypal-uye.com
 }`,
     "binx",
   );
@@ -1941,6 +1968,50 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: collectionsCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Binary className="text-brand size-5" />
+                  <h3 className="me-auto">encoding</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/encoding</span>
+                </div>
+                <p className="home-body mt-3">
+                  Bytes as text, and back: base32, base58, base85, base45 and 22 others, or your own alphabet. Also bech32, multibase, quoted-printable for mails, and a hexdump.
+                </p>
+                <p className="home-body mt-3">
+                  A wrong text says which character is wrong, and where. Big files go piece by piece. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/encoding" className="home-link inline-flex items-center gap-1">
+                    encoding <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: encodingCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Globe2 className="text-brand size-5" />
+                  <h3 className="me-auto">idna</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/idna</span>
+                </div>
+                <p className="home-body mt-3">
+                  Internet names in every alphabet: <code>café.ca</code> for people, <code>xn--caf-dma.ca</code> for machines. Also which part of a name somebody registered.
+                </p>
+                <p className="home-body mt-3">
+                  Some letters look the same and aren&apos;t, and people use them to copy a bank&apos;s name. <code>looks_like</code> finds such a name, and <code>display</code> shows it so that nobody is fooled. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/idna" className="home-link inline-flex items-center gap-1">
+                    idna <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: idnaCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
