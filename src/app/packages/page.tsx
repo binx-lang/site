@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -662,6 +662,66 @@ fn main() -> ! {
   print(rule.problem(semver.parse("2.0.0")) ?? "fits")
   // 2.0.0 is too new: the rule stops before 2.0.0,
   // and 2.0.0 is older than 3.0.0
+}`,
+    "binx",
+  );
+  const oauthCode = await highlight(
+    `import env
+import http
+import oauth
+
+fn greet(_r: http.Request, user: oauth.User) -> http.Response! {
+  print("{user.key()} {user.name} {user.email}")
+  http.redirect(user.next)
+}
+
+fn main() -> ! {
+  // GOOGLE_ID, GOOGLE_SECRET and GOOGLE_BACK
+  let google = oauth.google(env.settings(oauth.App, "GOOGLE_"))
+  http
+    .routes()
+    .get("/auth/google", google.redirect)
+    .get("/auth/google/callback", google.callback(greet))
+    .serve(8080)
+}`,
+    "binx",
+  );
+  const cacheCode = await highlight(
+    `import cache
+
+fn load(coffee: String) -> Int! {
+  print("looking up {coffee}")
+  525
+}
+
+fn main() -> ! {
+  let prices: cache.Cache[String, Int] = cache.new(10_000)
+
+  // Kept for a minute. 100 processes ask: one looks it up.
+  let p = prices.remember("latte", 60_000, fn() => load("latte"))
+  print("{p} cents")
+}`,
+    "binx",
+  );
+  const msgpackCode = await highlight(
+    `import msgpack
+
+type Line {
+  item: String
+  qty: Int = 1
+}
+
+type Order {
+  city: String
+  lines: List[Line]
+}
+
+fn main() -> ! {
+  let order = Order("Montréal", [Line("bagel", 6), Line("café")])
+  let data = msgpack.pack(order)          // 57 bytes
+
+  let back: Order = msgpack.unpack(data)  // your type again
+  print(back.lines[0].item)               // bagel
 }`,
     "binx",
   );
@@ -1745,6 +1805,72 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <LogIn className="text-brand size-5" />
+                  <h3 className="me-auto">oauth</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/oauth</span>
+                </div>
+                <p className="home-body mt-3">
+                  Signing in with Google, GitHub, Microsoft, Apple or a company&apos;s account, like Laravel Socialite: two routes and a few lines. 15 providers by name.
+                </p>
+                <p className="home-body mt-3">
+                  The safe way is the default, and nothing has to be remembered. Tried with real servers, and with each attack that the standard describes. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/oauth" className="home-link inline-flex items-center gap-1">
+                    oauth <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: oauthCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <MemoryStick className="text-brand size-5" />
+                  <h3 className="me-auto">cache</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/cache</span>
+                </div>
+                <p className="home-body mt-3">
+                  Values that are slow to get, kept for a while for all the processes of a program, like Laravel&apos;s Cache. Tags, locks, counters and limits.
+                </p>
+                <p className="home-body mt-3">
+                  When 100 processes ask for the same missing value, one computes it and the others wait for the answer. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cache" className="home-link inline-flex items-center gap-1">
+                    cache <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cacheCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h3 className="me-auto">msgpack</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/msgpack</span>
+                </div>
+                <p className="home-body mt-3">
+                  MessagePack, the binary cousin of JSON: smaller, with bytes and moments of its own. Your types go in and come back out.
+                </p>
+                <p className="home-body mt-3">
+                  The same bytes as Go and Rust on thousands of random values, and safe on hostile data. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/msgpack" className="home-link inline-flex items-center gap-1">
+                    msgpack <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: msgpackCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
