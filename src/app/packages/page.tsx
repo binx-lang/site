@@ -937,6 +937,26 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const ipCode = await highlight(
+    `import ip
+
+fn main() -> ! {
+  let office = ip.set(["203.0.113.0/24", "2001:db8::/32"])
+  print(office.contains(ip.address("203.0.113.7")))  // true
+
+  // May the server fetch what a visitor typed?
+  for host in ["1.1.1.1", "169.254.169.254", "0x7f.1"] {
+    match ip.host(host)? {
+      some(a) -> print("{host}: {a.is_public()}, {a.kind()}")
+      none -> print("a name: ask the DNS first")
+    }
+  }
+  // 1.1.1.1: true, public
+  // 169.254.169.254: false, link-local
+  // 0x7f.1: false, loopback
+}`,
+    "binx",
+  );
   const globCode = await highlight(
     `import glob
 
@@ -2336,6 +2356,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: otpCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Network className="text-brand size-5" />
+                  <h3 className="me-auto">ip</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/ip</span>
+                </div>
+                <p className="home-body mt-3">
+                  Addresses, networks, and sets and tables of them. In Laravel, Symfony&apos;s IpUtils does part of this.
+                </p>
+                <p className="home-body mt-3">
+                  It sees through the ways to hide a private address, so a server doesn&apos;t fetch its own secrets for a visitor. Compared with Go, Python and Node. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/ip" className="home-link inline-flex items-center gap-1">
+                    ip <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: ipCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
