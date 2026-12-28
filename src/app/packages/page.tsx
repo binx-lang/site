@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1047,6 +1047,30 @@ fn main() -> ! {
     print(e.message)  // wrong password
     0
   }
+}`,
+    "binx",
+  );
+  const httpmockCode = await highlight(
+    `import http
+import httpmock
+
+// In your program: asks a service for a price.
+fn price(item: String) -> Int! {
+  let url = "https://api.example.com/prices/{item}"
+  let answer = http.get(url).or_fail()
+  answer.body.to_int() ?? 0
+}
+
+fn test_the_price_of_a_latte() -> ! {
+  let latte = httpmock.get("api.example.com/prices/latte")
+  let api = httpmock.fake([
+    latte.answer(http.text("525")).times(1),
+  ])
+
+  assert_eq(price("latte"), 525)
+
+  // Fails if a request came that no rule takes.
+  api.stop()
 }`,
     "binx",
   );
@@ -2571,6 +2595,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: retryCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FlaskConical className="text-brand size-5" />
+                  <h3 className="me-auto">httpmock</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/httpmock</span>
+                </div>
+                <p className="home-body mt-3">
+                  Pretends to be the servers your program calls, for its tests. In Laravel, this is Http::fake().
+                </p>
+                <p className="home-body mt-3">
+                  Your program doesn&apos;t change, and no request gets out by accident. It can also record a real server once and play it back, without the passwords. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/httpmock" className="home-link inline-flex items-center gap-1">
+                    httpmock <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: httpmockCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">

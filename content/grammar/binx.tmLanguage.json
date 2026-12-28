@@ -41,7 +41,7 @@
       "begin": "\"\"\"",
       "end": "^\\s*\"\"\"",
       "patterns": [
-        { "name": "constant.character.escape.binx", "match": "\\\\." },
+        { "name": "constant.character.escape.binx", "match": "\\\\u\\{[0-9A-Fa-f]+\\}|\\\\." },
         {
           "name": "meta.interpolation.binx",
           "begin": "\\{",
@@ -58,7 +58,7 @@
       "begin": "\"",
       "end": "\"",
       "patterns": [
-        { "name": "constant.character.escape.binx", "match": "\\\\." },
+        { "name": "constant.character.escape.binx", "match": "\\\\u\\{[0-9A-Fa-f]+\\}|\\\\." },
         {
           "name": "meta.interpolation.binx",
           "begin": "\\{",
