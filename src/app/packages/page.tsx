@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Network, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -662,6 +662,32 @@ fn main() -> ! {
   print(rule.problem(semver.parse("2.0.0")) ?? "fits")
   // 2.0.0 is too new: the rule stops before 2.0.0,
   // and 2.0.0 is older than 3.0.0
+}`,
+    "binx",
+  );
+  const terminalCode = await highlight(
+    `import terminal
+
+fn main() -> ! {
+  let city = terminal.choose("City?", ["Montreal", "Laval"])
+  let name = terminal.ask_or("Your name?", "Camille")
+
+  terminal.table(["City", "Orders"], [[city, "2"]]).print()
+  terminal.success("Thank you, {name}")
+}`,
+    "binx",
+  );
+  const hashCode = await highlight(
+    `import hash
+
+fn main() {
+  let page = "Café de Laval"
+  print(hash.fingerprint(page))       // 2b11ad9b19507e4e
+  print(hash.crc32(page.to_bytes()))  // as PHP's crc32()
+
+  // Which server has this key?
+  let servers = ["montreal", "quebec"]
+  print(hash.pick("user:42", servers) ?? "none")
 }`,
     "binx",
   );
@@ -1719,6 +1745,50 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Palette className="text-brand size-5" />
+                  <h3 className="me-auto">terminal</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/terminal</span>
+                </div>
+                <p className="home-body mt-3">
+                  Colors, tables, progress bars and questions, like Laravel Prompts. Menus with a search, forms with a way back, and tables that grow while they show.
+                </p>
+                <p className="home-body mt-3">
+                  Tested in real terminals, with real keys. Text from a visitor can&apos;t send codes to your screen. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/terminal" className="home-link inline-flex items-center gap-1">
+                    terminal <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: terminalCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Hash className="text-brand size-5" />
+                  <h3 className="me-auto">hash</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/hash</span>
+                </div>
+                <p className="home-body mt-3">
+                  Short names for things: a key for a cache, an ETag, which server has this key. XXH3, MurmurHash3, SipHash, and 112 kinds of CRC.
+                </p>
+                <p className="home-body mt-3">
+                  The same answers as Rust&apos;s and Go&apos;s for every length up to 4,300 bytes. For passwords and signatures, there&apos;s the standard library&apos;s crypto. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/hash" className="home-link inline-flex items-center gap-1">
+                    hash <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hashCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
