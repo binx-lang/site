@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
+import { Activity, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -799,6 +799,24 @@ fn main() {
 
   let br = inflect.language("pt-BR")
   print(br.plural("pão"))               // pães
+}`,
+    "binx",
+  );
+  const collectionsCode = await highlight(
+    `import collections.{SortedMap, BitSet}
+
+fn main() {
+  var prices: SortedMap[String, Int] = SortedMap()
+  prices.put("mocha", 600)
+  prices.put("latte", 525)
+  prices.put("croissant", 350)
+
+  print(prices.keys().join(", "))            // croissant, latte, mocha
+  print(prices.from("d").keys().join(", "))  // latte, mocha
+
+  var closed = BitSet()
+  closed.add(25)
+  print(closed.has(25))                      // true
 }`,
     "binx",
   );
@@ -1892,7 +1910,7 @@ fn main() -> ! {
                   Values that are slow to get, kept for a while for all the processes of a program, like Laravel&apos;s Cache. Tags, locks, counters and limits.
                 </p>
                 <p className="home-body mt-3">
-                  When 100 processes ask for the same missing value, one computes it and the others wait for the answer. Every line covered.
+                  When 100 processes ask for the same missing value, one computes it and the others wait for the answer. Reading a value takes 34 nanoseconds on an Apple M1. Every line covered.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-4">
                   <a href="https://github.com/binx-packages/cache" className="home-link inline-flex items-center gap-1">
@@ -1901,6 +1919,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cacheCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ArrowDownAZ className="text-brand size-5" />
+                  <h3 className="me-auto">collections</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/collections</span>
+                </div>
+                <p className="home-body mt-3">
+                  Thirteen ways to keep things: maps and sets always in order, queues, heaps, sets of bits, trees of texts. They work like BinX&apos;s own List and Map, and go in the fields of your types.
+                </p>
+                <p className="home-body mt-3">
+                  One change costs the same few steps among a thousand entries or a million, and a test keeps it so. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/collections" className="home-link inline-flex items-center gap-1">
+                    collections <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: collectionsCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
