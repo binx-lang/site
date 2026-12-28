@@ -1,4 +1,4 @@
-import { Activity, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
+import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, Sigma, SquareTerminal, Tags, Waypoints, Zap, Binary, Globe2 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -813,6 +813,75 @@ fn main() -> ! {
 
   // encoding: "0" at 0 isn't one of base58
   let _ = encoding.decode("0OIl", "base58")
+}`,
+    "binx",
+  );
+  const bignumCode = await highlight(
+    `import bignum
+
+fn main() -> ! {
+  let n = bignum.parse("123456789012345678901234567890")
+  print(n.add(1).text())     // 123456789012345678901234567891
+  print(n.divide(7).text())  // 17636684144620811271604938270
+
+  let third = bignum.fraction(1, 3)
+  print(third.add(third).add(third).text())  // 1
+
+  print(bignum.of(2).power(100).text())
+  // 1267650600228229401496703205376
+}`,
+    "binx",
+  );
+  const limitCode = await highlight(
+    `import http
+import limit
+
+fn login(req: http.Request, all: limit.Limiter) -> http.Response! {
+  let who = req.form("email").required()
+  if not all.allow(who) {
+    return Forbidden("too many tries: wait a little")
+  }
+  http.text("welcome")
+}
+
+fn main() -> ! {
+  let mail = limit.per_second(10).single()
+  mail.wait()                    // sleeps until its turn
+
+  let logins = limit.per_minute(5)
+  let a = logins.ask("ana@example.com")
+  print("{a.allowed} {a.left}")  // true 4
+}`,
+    "binx",
+  );
+  const globCode = await highlight(
+    `import glob
+
+fn main() -> ! {
+  print(glob.matches("src/**/*.bx", "src/a/b.bx"))  // true
+
+  let images = glob.patterns(['*.png', '*.{jpg,jpeg}'])
+  print(images.matches("bagel.jpg"))      // true
+
+  // The rules of a .gitignore, as git reads them.
+  let rules = glob.rules("*.log\\n!keep.log\\n/build/")
+  print(rules.ignores("storage/app.log"))  // true
+  print(rules.ignores("keep.log"))         // false
+}`,
+    "binx",
+  );
+  const filesCode = await highlight(
+    `import files
+
+fn main() -> ! {
+  for file in files.find("src").name("*.bx").all() {
+    print(file.path)
+  }
+
+  let photos = files.glob('public/*.{jpg,png}')
+  files.copy("public", "backup/public")
+  files.write("config.json", "[]")        // whole, or not at all
+  print("photos: {photos.len()}")
 }`,
     "binx",
   );
@@ -2012,6 +2081,94 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: idnaCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Calculator className="text-brand size-5" />
+                  <h3 className="me-auto">bignum</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/bignum</span>
+                </div>
+                <p className="home-body mt-3">
+                  Whole numbers of any size, exact fractions, and floats of any precision. PHP has <code>bcmath</code> and <code>gmp</code> for this.
+                </p>
+                <p className="home-body mt-3">
+                  Two numbers of 100,000 digits multiply in under a millisecond. Checked against Python and Go on every run of its tests. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/bignum" className="home-link inline-flex items-center gap-1">
+                    bignum <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: bignumCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Gauge className="text-brand size-5" />
+                  <h3 className="me-auto">limit</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/limit</span>
+                </div>
+                <p className="home-body mt-3">
+                  At most so many in a time: logins, requests, mails. If you know Laravel&apos;s <code>RateLimiter</code>, you know this one.
+                </p>
+                <p className="home-body mt-3">
+                  It says no, or waits for its turn, or counts how many run at once. One program keeps the count in memory, and several share it. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/limit" className="home-link inline-flex items-center gap-1">
+                    limit <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: limitCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Asterisk className="text-brand size-5" />
+                  <h3 className="me-auto">glob</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/glob</span>
+                </div>
+                <p className="home-body mt-3">
+                  Patterns for paths, like <code>src/**/*.bx</code>, and the rules of <code>.gitignore</code>, read as git reads them.
+                </p>
+                <p className="home-body mt-3">
+                  No pattern is slow, whoever wrote it, so one from a visitor is safe to use. It looks at no disk and asks for no permission. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/glob" className="home-link inline-flex items-center gap-1">
+                    glob <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: globCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FolderTree className="text-brand size-5" />
+                  <h3 className="me-auto">files</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/files</span>
+                </div>
+                <p className="home-body mt-3">
+                  Many files at once: find them, copy or move whole folders, compare, add up their sizes. Like Laravel&apos;s <code>File</code> and Symfony&apos;s <code>Finder</code>.
+                </p>
+                <p className="home-body mt-3">
+                  A copy never leaves half a file, and removing a folder never reaches what a link leads to. It knows your <code>.gitignore</code>. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/files" className="home-link inline-flex items-center gap-1">
+                    files <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: filesCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
