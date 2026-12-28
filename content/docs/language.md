@@ -272,6 +272,7 @@ fn main() {
 - **No `var` outside functions.** BinX runs many processes at once, and one value they all change would be a data race. For a value that changes, give it one owner: a process, or `process.put` for values that follow the work (see [concurrency.md](concurrency.md)).
 - **A constant's name can't be reused** for a variable, parameter or loop variable in the same file: `MAX` always means the constant. The compiler says so if you try.
 - **Constants cost nothing:** the compiler writes a number, a text or `true`/`false` in each place that uses it. A list, a map or a value of your own type is made once, at its first use, and every process reads the same one.
+- **A table is as quick as its numbers:** a function that looks things up in a constant list of numbers (`DAYS[month]`), or in the bytes of a text (`"0123456789".byte(n)`), gets the fastest code, where the compiler knows each item and the length. So a check that the index is inside the list often disappears.
 - By convention, constants are written in capitals: `MAX_LINES`, `DEFAULT_CITY`.
 
 ## Functions
@@ -527,6 +528,8 @@ The text is what the enum is everywhere outside the program: in [JSON](stdlib.md
 - **An enum with a case that has fields has no text**, since the fields would be lost: write a `match` that says what each case is. `dump` shows any enum.
 
 It costs nothing in a program that doesn't use it. Where it's used, reading the text of a case is one step, and JSON with an enum is a little faster than with a `String`: nothing is escaped or copied.
+
+**A program holds only the cases it uses.** With a package that knows many languages, `inflect.language("fr")` brings the French words, and no others: the compiler follows each case written in your code through the functions it's given to, and leaves out the arms of a `match` that none of them reaches. When a case is only known while the program runs (`Locale.from(text)`), or the function is used as a value, every arm stays.
 
 ## Types and functions for any type: `[T]`
 
@@ -897,7 +900,16 @@ print(["Montreal", "Quebec", "Laval"].join(", "))
 
 **Single-quoted strings** are taken literally, as in PHP. The only escapes are `\'` and `\\`. They're handy for JSON.
 
-A `"..."` or `'...'` string must start and end on the same line. Longer text goes between [`"""` lines](#text-over-several-lines-).
+Both kinds can go on over several lines, as in PHP. Everything between the quotes is kept as written, line breaks and spaces at the start of a line included:
+
+```binx
+let sql = "
+  select name
+  from cities
+"
+```
+
+To indent a text with the code around it without those spaces being part of it, write it between [`"""` lines](#text-over-several-lines-). When a quote was forgotten, the error points at the line where the text started.
 
 **Methods:**
 
@@ -1389,7 +1401,41 @@ They can't give names, since only one of them has the value: write `Card(_), Cas
 
 A `match` must handle every possible value. For an optional, that means `some(...)` and `none`. For a Bool, `true` and `false`. For an enum, every case. For an Int or String, finish with `_`. Like `if`, `match` can produce a value. Its arms go between braces, one per line: `pattern -> statement`, or `pattern -> { ... }` for several lines. Short arms may also share a line, separated by commas: `match n { 0 -> "none", 1 -> "one", _ -> "many" }`.
 
-**The first arm that fits is the one that runs**, so an arm after `_`, or the same case twice, is an error. And a name inside a pattern is a new variable: `err(e)` calls the error `e`. `err(NotFound)` would take every error and call it `NotFound`, so that's refused too: look at the kind with `match e.kind { NotFound -> ... }`, or use [`catch NotFound`](#errors-t-catch-and-failure-kinds).
+**The first arm that fits is the one that runs**, so an arm after `_`, or the same case twice, is an error. And a name inside a pattern is a new variable: `err(e)` calls the error `e`.
+
+**`some(...)` and `err(...)` can say what they must hold**: a text, a number, a Bool or a case in `some(...)`, and a [kind of failure](#errors-t-catch-and-failure-kinds) in `err(...)`. The arms below take the rest:
+
+```binx
+fn discount(code: String?) -> Int {
+  match code {
+    some("SUMMER"), some("ÉTÉ") -> 10
+    some(other) -> other.len() > 20 ? 1 : 0
+    none -> 0
+  }
+}
+
+fn find(id: Int) -> String! {
+  id == 1 ? "Laval" : NotFound("order {id} not found")
+}
+
+fn status(id: Int) -> Int {
+  match find(id) {
+    ok(_) -> 200
+    err(NotFound) -> 404
+    err(e) -> {
+      print(e.message)
+      500
+    }
+  }
+}
+
+fn main() {
+  print("{discount("ÉTÉ")} {discount("winter")} {discount(none)}")   // 10 0 0
+  print("{status(1)} {status(2)}")                                   // 200 404
+}
+```
+
+A name in lowercase is a new variable, and one with a capital is a case: `some(Paid)`. Inside another case only names go: for `Order(Paid)`, write `Order(s) -> match s { Paid -> ... }`.
 
 ## Operators
 

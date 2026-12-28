@@ -1484,6 +1484,78 @@ print("{s.processes} processes alive, {s.ready} waiting for a turn, {s.memory / 
 
 Each number is exact when read; together they're a snapshot taken over a few nanoseconds, so `started - crashed - stopped` can differ from `processes - 1` by a process that is just ending. Under a seed (`binx test --seeds`, `BINX_SEED`) there is one worker and `uptime_ms` follows the virtual clock, so the numbers are the same in every run except `memory`. In the playground's interpreter, `workers` is 1 and `memory` is 0. The [`observe` package](https://github.com/binx-packages/observe) turns them into Prometheus metrics.
 
+## `shared`: a table that every process reads
+
+```binx
+import shared
+
+fn main() {
+  let prices: shared.Table[String, Int] = shared.table()
+
+  prices.put("latte", 525)
+  prices.put_for("special", 495, 60_000)
+  print("{prices.get("latte") ?? 0}")
+}
+```
+
+A `Table[K, V]` has Int or String keys and any values. Give it to a `spawn` or send it on a channel: every copy leads to the same entries. When to use one, and when a channel: [A table that every process reads](concurrency.md#a-table-that-every-process-reads). Times are in milliseconds.
+
+| | |
+|---|---|
+| `shared.table() -> Table[K, V]` | A new one, empty. Write its type where you keep it. |
+| `t.get(key) -> V?` | A copy of the value. |
+| `t.peek(key) -> V?` | The same, without counting as a read. |
+| `t.has(key) -> Bool` | Is it there? |
+| `t.put(key, value)` | Writes it, over the one that's there. |
+| `t.put_for(key, value, ms)` | The same, gone after `ms`. |
+| `t.put_with(key, value, life)` | The same, with a `shared.Life(ms: 60_000, idle: 5_000)`: gone after a minute, or when nobody has read it for 5 seconds. |
+| `t.add(key, value) -> Bool` | Writes it only if there's none. Of several processes that try at once, one gets `true`. |
+| `t.update(key, change) -> V?` | Writes what `change(value)` gives, and gives it. `change` gets `none` when there's no value, and takes the entry out by giving `none`. No other process's change is lost: `change` may be asked again. The entry then has no end. |
+| `t.pull(key) -> V?` | Takes it out, and gives it. Only one process gets it. |
+| `t.forget(key) -> Bool` | Takes it out. Was it there? |
+| `t.clear()` | Takes everything out. |
+| `t.len() -> Int` | How many there are. It looks at all of them. |
+| `t.keys() -> List[K]` | Every key, in no order. What others write meanwhile may be missing. |
+| `t.clean() -> Int` | Frees the entries that have ended, and says how many. They are never given, and each write frees a few: this frees the rest now. |
+| `t.reads_of(key) -> Int` | How often it was read since this was last asked. |
+| `t.reads() -> Reads` | Reads since the table was made: `hits` and `misses`. |
+
+### For a cache or a pool of your own
+
+A process that remembers something about an entry needs to know later whether it's still the same one. Each write has a **version**: a number that is higher than the one of any earlier write of that key, also when the key was taken out in between. With it, a process never takes out or writes over a value that is newer than the one it knows:
+
+```binx
+import shared
+
+fn main() {
+  let rooms: shared.Table[Int, String] = shared.table()
+  let mine = rooms.write(12, "Zoé", shared.Life(), 0)    // only if nobody has it
+  rooms.put(12, "Noah")                                  // somebody writes over it
+
+  print(rooms.drop(12, mine))                            // false: it's not mine any more
+  print(rooms.get(12) ?? "")                             // Noah
+}
+```
+
+| | |
+|---|---|
+| `t.find(key) -> Found[V]?` | As `get`, with more: `value`, `version`, and `old` (older than its `Life.fresh`). |
+| `t.look(key) -> Found[V]?` | As `find`, without counting as a read. |
+| `t.version_of(key) -> Int` | The version, `0` when there's no entry. It copies nothing. |
+| `t.write(key, value, life, was) -> Int` | Writes only over the version `was` (`0`: only if there's none; `-1`: over anything). Gives the new version, or `0` when it wrote nothing. |
+| `t.swap(key, value, was) -> Int` | The same over an entry of version `was`, which then ends when it would have ended. |
+| `t.touch(key, life) -> Bool` | Gives an entry other ends, from now on. The value and the version stay. |
+| `t.expires_in(key) -> Int?` | The milliseconds it has left: `-1` without an end, `none` when it isn't there. |
+| `t.take(key, was) -> V?` | Takes out the version `was`, and gives it. Unlike the other functions, it also finds an entry that has ended and isn't freed yet. |
+| `t.drop(key, was) -> Bool` | The same, without giving the value. |
+| `t.follow()` | From now on, keeps the entries that writes take out: those they're written over, and those that had ended. |
+| `t.left() -> List[Left[K, V]]` | Those entries, the first one first: `key`, `value`, `version`, and `ended`. Each is given once, however many processes ask. |
+| `t.writes() -> Int` | Writes since the table was made. |
+| `t.bytes() -> Int` | What all entries take in memory. |
+
+- `shared.Life(fresh: 60_000)` marks a value as old after a minute. It's still given, and `find` says `old: true`: time to compute a new one, without making anybody wait.
+- **After `follow`, somebody has to call `left` from time to time.** The table keeps what left until then, or until the table itself is gone, and no limit stops it. What `pull`, `forget`, `take`, `drop`, `update` (giving `none`) and `clear` take out isn't in it: who calls those knows.
+
 ## `sim`: several machines in one test
 
 ```binx
