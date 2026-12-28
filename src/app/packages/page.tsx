@@ -1074,6 +1074,81 @@ fn test_the_price_of_a_latte() -> ! {
 }`,
     "binx",
   );
+  const tarCode = await highlight(
+    `import tar
+
+fn main() -> ! {
+  // An archive in memory, for an upload or a download.
+  var w = tar.writer()
+  w.add_text("menu.csv", "latte,525\\ncroissant,725\\n")
+  w.folder("photos")
+  let data = w.finish()
+
+  // And read back: any tar, .tar.gz too, with limits.
+  for e in tar.open(data).entries {
+    print("{e.name} {e.size}")
+  }
+}`,
+    "binx",
+  );
+  const tarballCode = await highlight(
+    `import tarball
+
+fn main() -> ! {
+  // A folder into an archive, without what .gitignore names.
+  let made = tarball.pack("site", "site.tar.gz")
+  print("{made.files} files")
+
+  // Somebody's archive into a folder, and never beside it:
+  // ../ and links that lead out are refused.
+  let out = tarball.extracting("upload.tar.gz", "public")
+    .strip(1)
+    .run()
+  print("{out.files} files went in")
+}`,
+    "binx",
+  );
+  const jsonpatchCode = await highlight(
+    `import jsonpatch
+import jsonvalue
+
+fn main() -> ! {
+  let order = jsonvalue.parse('{"city": "Montreal", "qty": 6}')
+
+  // What a phone sends: only what changed.
+  let patch = jsonpatch.parse('[
+    {"op": "test", "path": "/city", "value": "Montreal"},
+    {"op": "replace", "path": "/qty", "value": 12}
+  ]')
+  let after = patch.apply(order)
+  print(after.encode())  // {"city":"Montreal","qty":12}
+
+  // And the other way: what changed between the two?
+  print(jsonpatch.make(order, after).encode())
+}`,
+    "binx",
+  );
+  const graphCode = await highlight(
+    `import graph.{Graph}
+
+fn main() -> ! {
+  var roads: Graph[String] = graph.undirected()
+  roads.add_edge("Montreal", "Laval", 28)
+  roads.add_edge("Montreal", "Longueuil", 11)
+  roads.add_edge("Laval", "Quebec", 262)
+  roads.add_edge("Longueuil", "Quebec", 245)
+
+  let way = roads.shortest("Montreal", "Quebec")
+  print(way.nodes.join(", "))  // Montreal, Longueuil, Quebec
+
+  // Jobs that wait for others: in which order?
+  var jobs: Graph[String] = graph.directed()
+  jobs.link("build", "test")
+  jobs.link("test", "deploy")
+  print(jobs.order().join(", "))  // build, test, deploy
+}`,
+    "binx",
+  );
   const htmlCode = await highlight(
     `import html
 
@@ -2616,6 +2691,90 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: httpmockCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h3 className="me-auto">tar</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/tar</span>
+                </div>
+                <p className="home-body mt-3">
+                  Reads and writes tar archives, .tar.gz included, in memory or bigger than it.
+                </p>
+                <p className="home-body mt-3">
+                  Made for archives of strangers: limits are on by default, and damage is an error, never a crash. It lists 20,000 files as quickly as Rust, and three times as fast as Go. No permission needed. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/tar" className="home-link inline-flex items-center gap-1">
+                    tar <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tarCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FolderTree className="text-brand size-5" />
+                  <h3 className="me-auto">tarball</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/tarball</span>
+                </div>
+                <p className="home-body mt-3">
+                  Folders into archives, and archives into folders. Never beside them.
+                </p>
+                <p className="home-body mt-3">
+                  Names with ../ and links that lead out are refused, even when somebody swaps a folder for a link while it works. It extracts 5,000 small files a little faster than Go and Rust. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/tarball" className="home-link inline-flex items-center gap-1">
+                    tarball <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tarballCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileDiff className="text-brand size-5" />
+                  <h3 className="me-auto">jsonpatch</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/jsonpatch</span>
+                </div>
+                <p className="home-body mt-3">
+                  JSON Patch, merge patches and JSON Pointer: only what changed travels.
+                </p>
+                <p className="home-body mt-3">
+                  It also makes the patch from two documents, and sees when an item only moved along. Checked with 14,000 cases against Go and Rust. A small patch can&apos;t grow into a huge document. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jsonpatch" className="home-link inline-flex items-center gap-1">
+                    jsonpatch <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonpatchCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Waypoints className="text-brand size-5" />
+                  <h3 className="me-auto">graph</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/graph</span>
+                </div>
+                <p className="home-body mt-3">
+                  Things and the links between them: roads, jobs that wait for other jobs, who knows whom.
+                </p>
+                <p className="home-body mt-3">
+                  The shortest way, the order to do things in, groups, flows and who matters most, with your own names. Checked against networkx with thousands of random graphs, and faster than the Go libraries in every line we measured. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/graph" className="home-link inline-flex items-center gap-1">
+                    graph <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: graphCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
