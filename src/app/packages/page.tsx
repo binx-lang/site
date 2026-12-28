@@ -741,6 +741,26 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const parseCode = await highlight(
+    `import parse
+
+type Price {
+  amount: Decimal
+  unit: String
+}
+
+fn main() -> ! {
+  let prices = parse.grammar("""
+    prices = price+ by ","
+    price  = amount:number unit:("$" | "CAD")
+    skip   = blanks
+    """)
+
+  let all: List[Price] = prices.fill("12.50 $, 3 CAD")
+  print(all[0].amount)    // 12.50
+}`,
+    "binx",
+  );
   const terminalCode = await highlight(
     `import terminal
 
@@ -1887,6 +1907,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: msgpackCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h3 className="me-auto">parse</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/parse</span>
+                </div>
+                <p className="home-body mt-3">
+                  Reads text and bytes that have a shape: a price, a calculation, a config file, a binary header. Say what it looks like, and get your own type filled in.
+                </p>
+                <p className="home-body mt-3">
+                  When something doesn&apos;t fit, the message shows the place and what was expected. A text from a stranger can&apos;t crash it or keep it busy. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/parse" className="home-link inline-flex items-center gap-1">
+                    parse <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: parseCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">

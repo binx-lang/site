@@ -62,7 +62,10 @@ function useCheckWorker() {
 /** What the compiler suggests (LSP CompletionItemKind) as CodeMirror's icon names. */
 const KIND: Record<number, string> = { 2: "method", 3: "function", 5: "property", 6: "variable", 9: "namespace", 12: "text", 14: "keyword", 20: "enum", 22: "class" };
 
-type BxCompletions = { from: number; items: { label: string; kind: number; detail: string }[] };
+// `text`: what fits there and comes first (an expected enum's cases), with the
+// text it writes in place of what starts at `at`.
+type BxItem = { label: string; kind: number; detail: string; text?: string; at?: number };
+type BxCompletions = { from: number; items: BxItem[] };
 
 const editorTheme = EditorView.theme({
   "&": { height: "100%", fontSize: "13.5px", backgroundColor: "transparent", color: "var(--foreground)" },
@@ -230,11 +233,19 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
       if (!inText && !word && !afterDot && !ctx.explicit) return null;
       const r = await askRef.current<BxCompletions>("complete", ctx.state.doc.toString(), ctx.pos);
       if (ctx.aborted || r.items.length === 0) return null;
-      const options: Completion[] = r.items.map((i) => ({
+      const options: Completion[] = r.items.map((i, n) => ({
         label: i.label,
         type: KIND[i.kind] ?? "text",
         detail: i.detail || undefined,
-        boost: i.kind === 14 ? -1 : 0,
+        boost: i.text !== undefined ? Math.max(99 - n, 1) : i.kind === 14 ? -1 : 0,
+        apply:
+          i.text === undefined
+            ? undefined
+            : (view: EditorView, _c: Completion, _from: number, to: number) => {
+                const from = Math.min(i.at ?? to, to);
+                const text = i.text ?? "";
+                view.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length } });
+              },
       }));
       return { from: Math.min(r.from, ctx.pos), options, validFor: inText ? /^[A-Za-z0-9_/+-]*$/ : /^[A-Za-z0-9_]*$/ };
     };
