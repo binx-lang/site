@@ -703,6 +703,22 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const mimeCode = await highlight(
+    `import mime
+
+fn main() -> ! {
+  let photos = mime.only([mime.Jpg, mime.Png]).max(5_000_000)
+
+  // A script with the name of a photo
+  let script = "<?php echo 1;".to_bytes()
+
+  photos.check("photo.jpg", script) catch e {
+    print(e.message)
+    // it must be jpg or png, and it's a PHP script
+  }
+}`,
+    "binx",
+  );
   const msgpackCode = await highlight(
     `import msgpack
 
@@ -1871,6 +1887,28 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: msgpackCode }} />
+            </article>
+
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h3 className="me-auto">mime</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/mime</span>
+                </div>
+                <p className="home-body mt-3">
+                  What kind of file something is, by its name and by its content. Made for what visitors upload: it finds the script that calls itself a photo.
+                </p>
+                <p className="home-body mt-3">
+                  1,475 extensions, about 300 types known by their content, and the headers of a download. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/mime" className="home-link inline-flex items-center gap-1">
+                    mime <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mimeCode }} />
             </article>
 
             <article className="home-pkg" data-reveal="">
