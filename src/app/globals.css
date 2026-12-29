@@ -2130,6 +2130,15 @@ a.home-card:hover {
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+/* The name takes its whole row, so the command is below it on every card, and not
+   beside the short names only. */
+.home-pkg-text h4 {
+  flex: 1 1 calc(100% - 2.5rem);
+}
+.home-pkg-text h4 ~ .home-tag {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .home-pkg-code {
   overflow-x: auto;
   border-top: 1px solid var(--border);
