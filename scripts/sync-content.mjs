@@ -8,7 +8,9 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "no
 import path from "node:path";
 
 const site = path.join(import.meta.dirname, "..");
-const binx = path.join(site, "..", "binx");
+// BINX_FROM=../binx-voice shows the docs of another branch's folder, to read
+// them before they're merged.
+const binx = process.env.BINX_FROM ? path.resolve(process.env.BINX_FROM) : path.join(site, "..", "binx");
 const editors = path.join(site, "..", "editors");
 const out = path.join(site, "content");
 
