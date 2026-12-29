@@ -510,7 +510,7 @@ const QUESTIONS = [
   {
     ask: "Does it work in my editor?",
     answer:
-      "Yes: VS Code, Neovim, Helix, and any other editor that speaks the Language Server Protocol. Errors show as you type, and autocomplete knows your own types. Both come from the compiler itself, so your editor and your build always say the same.",
+      "Yes: VS Code, Cursor, PhpStorm and the other JetBrains IDEs, Sublime Text, Neovim and Helix. Errors show as you type, and autocomplete knows your own types. Both come from the compiler itself, so your editor and your build always say the same.",
     href: "/docs/editors#setting-it-up",
     more: "Setting up your editor",
   },
