@@ -107,9 +107,11 @@ export async function highlight(code: string, lang = "binx"): Promise<string> {
   return hl.codeToHtml(code, { lang, themes: { light: "github-light", dark: "github-dark-dimmed" }, defaultColor: false });
 }
 
-let shared: ReturnType<typeof createHighlighter> | null = null;
+// On `globalThis`: `next dev` loads this file again after each change, and each
+// time a highlighter of its own (with its grammars) stayed in memory.
+const kept = globalThis as unknown as { binxHighlighter?: ReturnType<typeof createHighlighter> };
 
 function highlighter() {
-  shared ??= createHighlighter({ themes: ["github-light", "github-dark-dimmed"], langs: [binxLanguage, "sh", "json", "proto", "php", "python", "ruby", "javascript", "typescript", "go", "rust", "java", "csharp", "kotlin", "swift", "elixir"] });
-  return shared;
+  kept.binxHighlighter ??= createHighlighter({ themes: ["github-light", "github-dark-dimmed"], langs: [binxLanguage, "sh", "json", "proto", "php", "python", "ruby", "javascript", "typescript", "go", "rust", "java", "csharp", "kotlin", "swift", "elixir"] });
+  return kept.binxHighlighter;
 }
