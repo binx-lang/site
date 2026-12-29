@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Banner, PageHero, stop } from "@/components/home/kit";
 import { HomeMotion } from "@/components/home/motion";
+import { PackageGroups } from "@/components/home/package-groups";
 import { type Exchange, Terminal } from "@/components/home/terminal";
 
 import { highlight } from "@/lib/markdown";
@@ -1622,440 +1623,21 @@ fn main() -> ! {
               Maintained with BinX and tested to 100% coverage. Add one with <code>binx add</code>, then <code>import</code> it.
             </p>
           </header>
-          <div className="mt-14">
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Dna className="text-brand size-5" />
-                  <h3 className="me-auto">bio</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/bio</span>
-                </div>
-                <p className="home-body mt-3">
-                  DNA sequencing files and the basics around them: FASTQ and FASTA readers (plain or gzip, one read at a time so memory stays flat), reverse
-                  complement, GC content, Phred qualities and 2-bit k-mer codes. Every malformed file is an error that names the read and what was wrong.
-                </p>
-                <p className="home-body mt-3">
-                  Statistics over one million reads (318 MB), in a checked BinX build: level with Rust&apos;s noodles library, 6% faster than Rust&apos;s
-                  standard library and within 5% of C, in the same 35 MB of memory.
-                </p>
-                <Link href="/science" className="home-link mt-5 inline-flex items-center gap-1">
-                  BinX for science <ArrowRight className="size-4" />
-                </Link>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: bioCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Landmark className="text-brand size-5" />
-                  <h3 className="me-auto">cobol</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/cobol</span>
-                </div>
-                <p className="home-body mt-3">
-                  Mainframe records as they are: copybooks (fields by name, fixed or free format), packed decimals (COMP-3), big-endian binary (COMP), zoned
-                  digits and EBCDIC text, read into exact <code className="font-mono">Decimal</code> values. Bad packed data stops the program with a message,
-                  as it stops a mainframe, instead of becoming a wrong total.
-                </p>
-                <p className="home-body mt-3">
-                  Totalling 2 GB of mainframe records (21.5 million): 0.28 s in a BinX build with every check on, 10.79 s in GnuCOBOL, with the same totals. 38
-                  times faster.
-                </p>
-                <Link href="/roadmap" className="home-link mt-5 inline-flex items-center gap-1">
-                  The COBOL replacement plan <ArrowRight className="size-4" />
-                </Link>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cobolCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Database className="text-brand size-5" />
-                  <h3 className="me-auto">postgres</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/postgres</span>
-                </div>
-                <p className="home-body mt-3">
-                  A PostgreSQL client written in BinX: a pool shared by many processes, transactions that can&apos;t be left open, prepared statements with
-                  binary results, COPY, LISTEN/NOTIFY, time limits and cancelling. Values travel apart from the SQL, so there&apos;s no SQL injection, and NULL
-                  is <code className="font-mono">none</code>.
-                </p>
-                <p className="home-body mt-3">
-                  Logs in with SCRAM-SHA-256 (the password never crosses the network), MD5 or a password, and TLS certificates are always checked. Failures have
-                  a kind (<code className="font-mono">Conflict</code> for a duplicate, <code className="font-mono">Unauthorized</code> for a wrong password).
-                  Several servers in one address follow a failover or send reads to standbys, and <code className="font-mono">postgres.shards</code> spreads
-                  rows over databases by a key. Tested against PostgreSQL 14 to 18, every line covered.
-                </p>
-                <a href="https://github.com/binx-packages/postgres" className="home-link mt-5 inline-flex items-center gap-1">
-                  The postgres package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: postgresCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Activity className="text-brand size-5" />
-                  <h3 className="me-auto">observe</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/observe</span>
-                </div>
-                <p className="home-body mt-3">
-                  Prometheus metrics, and OpenTelemetry traces, metrics and logs, written in BinX. Every request gets a span joined to the caller&apos;s trace
-                  (W3C <code className="font-mono">traceparent</code>) and request metrics by route, and the trace follows the request into every process it
-                  starts, with no parameter to pass along. Log lines written in a span carry its trace, and metrics reach backends that don&apos;t scrape
-                  (cumulative or delta).
-                </p>
-                <p className="home-body mt-3">
-                  The program&apos;s own health comes from the scheduler: processes alive, started, crashed and waiting for a turn. A collector that&apos;s down
-                  never slows the program: spans, metrics and log records are retried, then dropped and counted. Every line covered, tested under a failing
-                  network, then against a real OpenTelemetry Collector and Prometheus&apos;s <code className="font-mono">promtool</code>.
-                </p>
-                <a href="https://github.com/binx-packages/observe" className="home-link mt-5 inline-flex items-center gap-1">
-                  The observe package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: observeCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <ListChecks className="text-brand size-5" />
-                  <h3 className="me-auto">queue</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/queue</span>
-                </div>
-                <p className="home-body mt-3">
-                  Background jobs that survive restarts, stored in PostgreSQL, MySQL, SQLite or Redis, like Laravel&apos;s queues, Elixir&apos;s Oban and
-                  Go&apos;s River. A job pushed inside a transaction exists only if the transaction commits, workers wake the moment it&apos;s pushed, and two
-                  workers never take the same job.
-                </p>
-                <p className="home-body mt-3">
-                  Failed jobs are tried again, waiting longer each time, and set aside as dead after their last try, never lost. Unique jobs, delays,
-                  priorities, time limits and cron schedules that run once however many workers there are. Each job runs in its own process, and its trace joins
-                  the request that pushed it. Every line covered, against PostgreSQL 14 to 18.
-                </p>
-                <a href="https://github.com/binx-packages/queue" className="home-link mt-5 inline-flex items-center gap-1">
-                  The queue package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueCode }} />
-            </article>
-
+          <PackageGroups
+            groups={[
+              {
+                id: "web",
+                title: "Web and mail",
+                text: "What a website or an API needs around its routes.",
+                cards: [
+                  {
+                    names: ["grpc", "protobuf"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <Network className="text-brand size-5" />
-                  <h3 className="me-auto">cluster</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/cluster</span>
-                </div>
-                <p className="home-body mt-3">
-                  Several servers that work as one team, with nothing else to install: a job that runs on one server at a time, locks, and data that every server
-                  has. With three servers, one can die and the others go on.
-                </p>
-                <p className="home-body mt-3">
-                  A change counts once most of the servers have it on disk. Servers join and leave while the team works, and everything between them is
-                  encrypted. It&apos;s new: tested with simulated machines that crash, lose each other and have wrong clocks, not yet by years of use.
-                </p>
-                <a href="https://github.com/binx-packages/cluster" className="home-link mt-5 inline-flex items-center gap-1">
-                  The cluster package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: clusterCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Zap className="text-brand size-5" />
-                  <h3 className="me-auto">redis</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/redis</span>
-                </div>
-                <p className="home-body mt-3">
-                  A Redis and Valkey client written in BinX: RESP3, TLS and ACL users, every command through <code className="font-mono">do</code> and typed
-                  helpers for the common ones, pipelines, transactions with <code className="font-mono">watch</code>, scripts, streams with consumer groups, and
-                  pub/sub that reconnects by itself.
-                </p>
-                <p className="home-body mt-3">
-                  A pool shared by every process, Sentinel that follows failovers, and Cluster that follows slots as they move (MOVED, ASK, pipelines split
-                  between nodes, sharded channels, reads from replicas), a Ring for caches spread over servers, and client-side caching that answers repeated
-                  reads from memory, kept right by Redis. A connection that misses its time limit is closed, so a late answer can never be read as the next
-                  command&apos;s. Every line covered, against Redis 6.2 to 8 and Valkey 8.
-                </p>
-                <a href="https://github.com/binx-packages/redis" className="home-link mt-5 inline-flex items-center gap-1">
-                  The redis package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: redisCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Database className="text-brand size-5" />
-                  <h3 className="me-auto">mysql</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/mysql</span>
-                </div>
-                <p className="home-body mt-3">
-                  A MySQL and MariaDB client written in BinX, with the same API as <code className="font-mono">postgres</code>: every password login (MySQL
-                  8&apos;s fast login, and the server&apos;s RSA key when there&apos;s no TLS), TLS with certificates always checked, values sent apart from the
-                  SQL, transactions that can&apos;t be left open, prepared statements and failures with a kind.
-                </p>
-                <p className="home-body mt-3">
-                  A pool shared by every process, a primary and its replicas in one address, shards that spread rows over databases by a key, time limits that
-                  cancel the query on the server, and traces for OpenTelemetry. Every line covered, against MySQL 8.0 to 9 and MariaDB 10.6 to 11.8.
-                </p>
-                <a href="https://github.com/binx-packages/mysql" className="home-link mt-5 inline-flex items-center gap-1">
-                  The mysql package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mysqlCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Cloud className="text-brand size-5" />
-                  <h3 className="me-auto">sqs</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/sqs</span>
-                </div>
-                <p className="home-body mt-3">
-                  Amazon SQS, written in BinX: all 23 operations of its API, standard and FIFO queues, attributes, batches, long polling, dead-letter queues and
-                  moving their messages back. Every message&apos;s MD5 is checked, body and attributes, so a message changed on the way is never read.
-                </p>
-                <p className="home-body mt-3">
-                  Built on{" "}
-                  <a href="https://github.com/binx-packages/aws" className="text-foreground font-medium">
-                    aws
-                  </a>
-                  , which finds credentials and the region as the AWS SDKs do (environment, profiles, roles, web identity, SSO, ECS, EKS, EC2), keeps temporary
-                  credentials fresh, and signs requests, checked against AWS&apos;s own examples. Every line covered, against ElasticMQ 1.6 and 1.7.
-                </p>
-                <a href="https://github.com/binx-packages/sqs" className="home-link mt-5 inline-flex items-center gap-1">
-                  The sqs package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: sqsCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Inbox className="text-brand size-5" />
-                  <h3 className="me-auto">beanstalkd</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/beanstalkd</span>
-                </div>
-                <p className="home-body mt-3">
-                  A Beanstalkd client written in BinX: every command (put, reserve, release, bury, kick, peek, stats, pausing tubes), names checked so a tube
-                  can never add a second command, and failures with a kind.
-                </p>
-                <p className="home-body mt-3">
-                  A pool that every process shares for putting and looking, a worker&apos;s own connection for reserving, time limits, and traces for
-                  OpenTelemetry. Every line covered, against Beanstalkd 1.12 and 1.13.
-                </p>
-                <a href="https://github.com/binx-packages/beanstalkd" className="home-link mt-5 inline-flex items-center gap-1">
-                  The beanstalkd package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: beanstalkdCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Inbox className="text-brand size-5" />
-                  <h3 className="me-auto">rabbitmq</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/rabbitmq</span>
-                </div>
-                <p className="home-body mt-3">
-                  A RabbitMQ client written in BinX: AMQP 0-9-1 with exchanges, quorum queues and streams, publisher confirms, transactions, TLS with client
-                  certificates, and failures with a kind.
-                </p>
-                <p className="home-body mt-3">
-                  Automatic recovery: a lost connection opens again by itself, with its channels, queues, bindings and consumers set up as before. One
-                  connection shared by many processes, time limits, and traces for OpenTelemetry. Every line covered, against RabbitMQ 4.3 and 4.4.
-                </p>
-                <a href="https://github.com/binx-packages/rabbitmq" className="home-link mt-5 inline-flex items-center gap-1">
-                  The rabbitmq package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: rabbitmqCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Zap className="text-brand size-5" />
-                  <h3 className="me-auto">queue-redis</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/queue-redis</span>
-                </div>
-                <p className="home-body mt-3">
-                  The queue&apos;s jobs in Redis, Valkey or a Redis Cluster, with the same API as on PostgreSQL: switching is one line. Every change to a job is
-                  one Lua script, so two workers never take the same job, and workers wake the moment a job is pushed, through pub/sub.
-                </p>
-                <p className="home-body mt-3">
-                  Passes the queue&apos;s own store test, the one every backend must pass. Every line covered, against Redis 6.2, 7.2, 7.4 and 8, Valkey 8, and
-                  a three-node cluster.
-                </p>
-                <a href="https://github.com/binx-packages/queue-redis" className="home-link mt-5 inline-flex items-center gap-1">
-                  The queue-redis package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueRedisCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Database className="text-brand size-5" />
-                  <h3 className="me-auto">queue-mysql</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/queue-mysql</span>
-                </div>
-                <p className="home-body mt-3">
-                  The queue&apos;s jobs in MySQL or MariaDB: taken with <code>SKIP LOCKED</code>, so workers never wait on each other, and pushed inside your
-                  own transaction, so a job exists only if the order it belongs to was saved.
-                </p>
-                <p className="home-body mt-3">
-                  Passes the queue&apos;s own store test. Every line covered, against MySQL 8.0, 8.4 and 9, and MariaDB 10.6, 10.11, 11.4 and 11.8.
-                </p>
-                <a href="https://github.com/binx-packages/queue-mysql" className="home-link mt-5 inline-flex items-center gap-1">
-                  The queue-mysql package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueMysqlCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Network className="text-brand size-5" />
-                  <h3 className="me-auto">queue on a message broker</h3>
-                </div>
-                <p className="home-body mt-3">
-                  The same queue on{" "}
-                  <a href="https://github.com/binx-packages/queue-sqs" className="text-brand">
-                    Amazon SQS
-                  </a>
-                  ,{" "}
-                  <a href="https://github.com/binx-packages/queue-beanstalkd" className="text-brand">
-                    Beanstalkd
-                  </a>
-                  ,{" "}
-                  <a href="https://github.com/binx-packages/queue-rabbitmq" className="text-brand">
-                    RabbitMQ
-                  </a>{" "}
-                  or{" "}
-                  <a href="https://github.com/binx-packages/queue-nats" className="text-brand">
-                    NATS JetStream
-                  </a>
-                  , each its own package. Delays of any length (past SQS&apos;s 15 minutes, on RabbitMQ without plugins), retries with their count, dead jobs
-                  kept with their error, and a stuck job given back after its own time limit.
-                </p>
-                <p className="home-body mt-3">
-                  Each passes the queue&apos;s broker test, with every line covered, against ElasticMQ 1.6 and 1.7, Beanstalkd 1.12 and 1.13, RabbitMQ 4.3 and
-                  4.4, and NATS 2.10 to 2.12. What a broker can&apos;t do (looking a job up by id, listing jobs) is said plainly in its guide.
-                </p>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: brokersCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Database className="text-brand size-5" />
-                  <h3 className="me-auto">migrate</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/migrate</span>
-                </div>
-                <p className="home-body mt-3">
-                  Database migrations on PostgreSQL, MySQL, MariaDB and SQLite, like Laravel&apos;s migrations and Go&apos;s goose: SQL files or BinX functions,
-                  up, down, rollback by batch, fresh, status, seeders, schema dumps and squashing.
-                </p>
-                <p className="home-body mt-3">
-                  Each migration runs in a transaction where the database allows it, and a lock keeps two servers deploying at once from running the same one
-                  twice. Every line covered, against PostgreSQL 14 to 18, MySQL 8.0, 8.4 and 9, and MariaDB 10.6 to 11.8.
-                </p>
-                <a href="https://github.com/binx-packages/migrate" className="home-link mt-5 inline-flex items-center gap-1">
-                  The migrate package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: migrateCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Waypoints className="text-brand size-5" />
-                  <h3 className="me-auto">kafka</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/kafka</span>
-                </div>
-                <p className="home-body mt-3">
-                  A Kafka client written in BinX: a producer that never writes twice when it retries, consumer groups that share the work and take it over when one stops, topics and offsets to manage, and gzip, snappy, lz4 or zstd.
-                </p>
-                <p className="home-body mt-3">
-                  TLS, client certificates, SCRAM and OAuth. Tested against Redpanda and Apache Kafka; every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/kafka" className="home-link inline-flex items-center gap-1">
-                    kafka <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: kafkaCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Network className="text-brand size-5" />
-                  <h3 className="me-auto">nats</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/nats</span>
-                </div>
-                <p className="home-body mt-3">
-                  A NATS client written in BinX: publish and subscribe, request and reply, JetStream streams and consumers, ordered and push consumers, the
-                  key-value and object stores, and services. Logs in with a token, a user and password, NKeys or a <code className="font-mono">.creds</code>{" "}
-                  file, over TLS.
-                </p>
-                <p className="home-body mt-3">
-                  Reconnects on its own, keeping what was published meanwhile, and follows the servers its cluster announces, like the Go and Rust clients.
-                  Every line covered, against NATS 2.10, 2.11 and 2.12.
-                </p>
-                <a href="https://github.com/binx-packages/nats" className="home-link mt-5 inline-flex items-center gap-1">
-                  The nats package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: natsCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Inbox className="text-brand size-5" />
-                  <h3 className="me-auto">mail</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/mail</span>
-                </div>
-                <p className="home-body mt-3">
-                  Sending email, written in BinX: a message built once and sent by SMTP, Amazon SES, Mailgun, Postmark, Resend, SendGrid, Mailchimp
-                  Transactional, Brevo, Mailjet, SparkPost, MailerSend, Gmail or Microsoft 365, with failover between them, set up from{" "}
-                  <code className="font-mono">.env</code> with Laravel&apos;s variable names. Bodies from HTML, text or Markdown files with Blade-style
-                  placeholders, attachments, inline images, DKIM signatures (RSA and Ed25519).
-                </p>
-                <p className="home-body mt-3">
-                  Each provider&apos;s extras where it has them: its templates, sending later, open and click tracking, test mode, suppression lists, and
-                  webhooks read into one event type after checking each provider&apos;s signature. Messages can go through the queue, inside the same database
-                  transaction as your data, and a fake mailer records them in tests. Every line covered.
-                </p>
-                <a href="https://github.com/binx-packages/mail" className="home-link mt-5 inline-flex items-center gap-1">
-                  The mail package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mailCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Network className="text-brand size-5" />
-                  <h3 className="me-auto">grpc and protobuf</h3>
+                  <h4 className="me-auto">grpc and protobuf</h4>
                   <span className="home-tag">binx add github.com/binx-packages/grpc</span>
                 </div>
                 <p className="home-body mt-3">
@@ -2085,12 +1667,1414 @@ fn main() -> ! {
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: grpcCode }} />
             </article>
-
+                    ),
+                  },
+                  {
+                    names: ["cors"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ShieldCheck className="text-brand size-5" />
+                  <h4 className="me-auto">cors</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cors</span>
+                </div>
+                <p className="home-body mt-3">
+                  Which other sites may call your API from a browser. In Laravel this is config/cors.php.
+                </p>
+                <p className="home-body mt-3">
+                  What can&apos;t be safe is refused when the program starts, with the reason. Checked in a real Chrome. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cors" className="home-link inline-flex items-center gap-1">
+                    cors <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: corsCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["limit"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Gauge className="text-brand size-5" />
+                  <h4 className="me-auto">limit</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/limit</span>
+                </div>
+                <p className="home-body mt-3">
+                  At most so many in a time: logins, requests, mails. If you know Laravel&apos;s <code>RateLimiter</code>, you know this one.
+                </p>
+                <p className="home-body mt-3">
+                  It says no, or waits for its turn, or counts how many run at once. One program keeps the count in memory, and several share it. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/limit" className="home-link inline-flex items-center gap-1">
+                    limit <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: limitCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["throttle"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ShieldBan className="text-brand size-5" />
+                  <h4 className="me-auto">throttle</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/throttle</span>
+                </div>
+                <p className="home-body mt-3">
+                  Limits for the routes of a web server: who comes too often gets a 429. It&apos;s Laravel&apos;s <code>throttle</code> middleware.
+                </p>
+                <p className="home-body mt-3">
+                  It counts by address, by a header such as an API key, or by what your function says. The answer tells when to come back, in the headers browsers and tools know. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/throttle" className="home-link inline-flex items-center gap-1">
+                    throttle <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: throttleCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["retry"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <RotateCw className="text-brand size-5" />
+                  <h4 className="me-auto">retry</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/retry</span>
+                </div>
+                <p className="home-body mt-3">
+                  Tries again, with pauses, when a service is down for a moment. It starts where Laravel&apos;s retry() stops.
+                </p>
+                <p className="home-body mt-3">
+                  A budget keeps your new tries from making an outage worse, and a breaker stops asking for a while. Only failures that can pass are tried again. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/retry" className="home-link inline-flex items-center gap-1">
+                    retry <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: retryCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["httpmock"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FlaskConical className="text-brand size-5" />
+                  <h4 className="me-auto">httpmock</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/httpmock</span>
+                </div>
+                <p className="home-body mt-3">
+                  Pretends to be the servers your program calls, for its tests. In Laravel, this is Http::fake().
+                </p>
+                <p className="home-body mt-3">
+                  Your program doesn&apos;t change, and no request gets out by accident. It can also record a real server once and play it back, without the passwords. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/httpmock" className="home-link inline-flex items-center gap-1">
+                    httpmock <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: httpmockCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["template"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileCode className="text-brand size-5" />
+                  <h4 className="me-auto">template</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/template</span>
+                </div>
+                <p className="home-body mt-3">
+                  Blade templates, as Laravel writes them: layouts, components, loops, conditions and escaping, for pages, emails and SMS. A template can&apos;t run code or read files.
+                </p>
+                <p className="home-body mt-3">
+                  Money and dates the Quebec way by default, 80 functions and your own, and errors that name the line and the column. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/template" className="home-link inline-flex items-center gap-1">
+                    template <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: templateCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["html"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CodeXml className="text-brand size-5" />
+                  <h4 className="me-auto">html</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/html</span>
+                </div>
+                <p className="home-body mt-3">
+                  Pages read, searched with CSS, changed and written. And a visitor&apos;s text, cleaned.
+                </p>
+                <p className="home-body mt-3">
+                  It reads HTML as a browser does, and twice as fast as Go. 6,000 attacks opened in Chrome after cleaning: none ran. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/html" className="home-link inline-flex items-center gap-1">
+                    html <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: htmlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["mail"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Inbox className="text-brand size-5" />
+                  <h4 className="me-auto">mail</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/mail</span>
+                </div>
+                <p className="home-body mt-3">
+                  Sending email, written in BinX: a message built once and sent by SMTP, Amazon SES, Mailgun, Postmark, Resend, SendGrid, Mailchimp
+                  Transactional, Brevo, Mailjet, SparkPost, MailerSend, Gmail or Microsoft 365, with failover between them, set up from{" "}
+                  <code className="font-mono">.env</code> with Laravel&apos;s variable names. Bodies from HTML, text or Markdown files with Blade-style
+                  placeholders, attachments, inline images, DKIM signatures (RSA and Ed25519).
+                </p>
+                <p className="home-body mt-3">
+                  Each provider&apos;s extras where it has them: its templates, sending later, open and click tracking, test mode, suppression lists, and
+                  webhooks read into one event type after checking each provider&apos;s signature. Messages can go through the queue, inside the same database
+                  transaction as your data, and a fake mailer records them in tests. Every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/mail" className="home-link mt-5 inline-flex items-center gap-1">
+                  The mail package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mailCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["mime"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h4 className="me-auto">mime</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/mime</span>
+                </div>
+                <p className="home-body mt-3">
+                  What kind of file something is, by its name and by its content. Made for what visitors upload: it finds the script that calls itself a photo.
+                </p>
+                <p className="home-body mt-3">
+                  1,475 extensions, about 300 types known by their content, and the headers of a download. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/mime" className="home-link inline-flex items-center gap-1">
+                    mime <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mimeCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["dns"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Signpost className="text-brand size-5" />
+                  <h4 className="me-auto">dns</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/dns</span>
+                </div>
+                <p className="home-body mt-3">
+                  The names of the internet: find addresses and mail servers, ask any server, or run a name server of your own.
+                </p>
+                <p className="home-body mt-3">
+                  It asks over UDP, TCP, TLS and HTTPS, and can check signed answers from the root on (DNSSEC). It reads, changes and signs zones, and copies them to and from other servers. Compared with Go&apos;s library and BIND on thousands of cases. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/dns" className="home-link inline-flex items-center gap-1">
+                    dns <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: dnsCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["ip"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Network className="text-brand size-5" />
+                  <h4 className="me-auto">ip</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/ip</span>
+                </div>
+                <p className="home-body mt-3">
+                  Addresses, networks, and sets and tables of them. In Laravel, Symfony&apos;s IpUtils does part of this.
+                </p>
+                <p className="home-body mt-3">
+                  It sees through the ways to hide a private address, so a server doesn&apos;t fetch its own secrets for a visitor. Compared with Go, Python and Node. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/ip" className="home-link inline-flex items-center gap-1">
+                    ip <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: ipCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["idna"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Globe2 className="text-brand size-5" />
+                  <h4 className="me-auto">idna</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/idna</span>
+                </div>
+                <p className="home-body mt-3">
+                  Internet names in every alphabet: <code>café.ca</code> for people, <code>xn--caf-dma.ca</code> for machines. Also which part of a name somebody registered.
+                </p>
+                <p className="home-body mt-3">
+                  Some letters look the same and aren&apos;t, and people use them to copy a bank&apos;s name. <code>looks_like</code> finds such a name, and <code>display</code> shows it so that nobody is fooled. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/idna" className="home-link inline-flex items-center gap-1">
+                    idna <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: idnaCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "databases",
+                title: "Databases and cache",
+                text: "Where your data lives, and how it changes over time.",
+                cards: [
+                  {
+                    names: ["postgres"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Database className="text-brand size-5" />
+                  <h4 className="me-auto">postgres</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/postgres</span>
+                </div>
+                <p className="home-body mt-3">
+                  A PostgreSQL client written in BinX: a pool shared by many processes, transactions that can&apos;t be left open, prepared statements with
+                  binary results, COPY, LISTEN/NOTIFY, time limits and cancelling. Values travel apart from the SQL, so there&apos;s no SQL injection, and NULL
+                  is <code className="font-mono">none</code>.
+                </p>
+                <p className="home-body mt-3">
+                  Logs in with SCRAM-SHA-256 (the password never crosses the network), MD5 or a password, and TLS certificates are always checked. Failures have
+                  a kind (<code className="font-mono">Conflict</code> for a duplicate, <code className="font-mono">Unauthorized</code> for a wrong password).
+                  Several servers in one address follow a failover or send reads to standbys, and <code className="font-mono">postgres.shards</code> spreads
+                  rows over databases by a key. Tested against PostgreSQL 14 to 18, every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/postgres" className="home-link mt-5 inline-flex items-center gap-1">
+                  The postgres package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: postgresCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["mysql"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Database className="text-brand size-5" />
+                  <h4 className="me-auto">mysql</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/mysql</span>
+                </div>
+                <p className="home-body mt-3">
+                  A MySQL and MariaDB client written in BinX, with the same API as <code className="font-mono">postgres</code>: every password login (MySQL
+                  8&apos;s fast login, and the server&apos;s RSA key when there&apos;s no TLS), TLS with certificates always checked, values sent apart from the
+                  SQL, transactions that can&apos;t be left open, prepared statements and failures with a kind.
+                </p>
+                <p className="home-body mt-3">
+                  A pool shared by every process, a primary and its replicas in one address, shards that spread rows over databases by a key, time limits that
+                  cancel the query on the server, and traces for OpenTelemetry. Every line covered, against MySQL 8.0 to 9 and MariaDB 10.6 to 11.8.
+                </p>
+                <a href="https://github.com/binx-packages/mysql" className="home-link mt-5 inline-flex items-center gap-1">
+                  The mysql package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mysqlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["redis"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Zap className="text-brand size-5" />
+                  <h4 className="me-auto">redis</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/redis</span>
+                </div>
+                <p className="home-body mt-3">
+                  A Redis and Valkey client written in BinX: RESP3, TLS and ACL users, every command through <code className="font-mono">do</code> and typed
+                  helpers for the common ones, pipelines, transactions with <code className="font-mono">watch</code>, scripts, streams with consumer groups, and
+                  pub/sub that reconnects by itself.
+                </p>
+                <p className="home-body mt-3">
+                  A pool shared by every process, Sentinel that follows failovers, and Cluster that follows slots as they move (MOVED, ASK, pipelines split
+                  between nodes, sharded channels, reads from replicas), a Ring for caches spread over servers, and client-side caching that answers repeated
+                  reads from memory, kept right by Redis. A connection that misses its time limit is closed, so a late answer can never be read as the next
+                  command&apos;s. Every line covered, against Redis 6.2 to 8 and Valkey 8.
+                </p>
+                <a href="https://github.com/binx-packages/redis" className="home-link mt-5 inline-flex items-center gap-1">
+                  The redis package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: redisCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["migrate"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Database className="text-brand size-5" />
+                  <h4 className="me-auto">migrate</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/migrate</span>
+                </div>
+                <p className="home-body mt-3">
+                  Database migrations on PostgreSQL, MySQL, MariaDB and SQLite, like Laravel&apos;s migrations and Go&apos;s goose: SQL files or BinX functions,
+                  up, down, rollback by batch, fresh, status, seeders, schema dumps and squashing.
+                </p>
+                <p className="home-body mt-3">
+                  Each migration runs in a transaction where the database allows it, and a lock keeps two servers deploying at once from running the same one
+                  twice. Every line covered, against PostgreSQL 14 to 18, MySQL 8.0, 8.4 and 9, and MariaDB 10.6 to 11.8.
+                </p>
+                <a href="https://github.com/binx-packages/migrate" className="home-link mt-5 inline-flex items-center gap-1">
+                  The migrate package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: migrateCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["cache"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <MemoryStick className="text-brand size-5" />
+                  <h4 className="me-auto">cache</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cache</span>
+                </div>
+                <p className="home-body mt-3">
+                  Values that are slow to get, kept for a while for all the processes of a program, like Laravel&apos;s Cache. Tags, locks, counters and limits.
+                </p>
+                <p className="home-body mt-3">
+                  When 100 processes ask for the same missing value, one computes it and the others wait for the answer. Reading a value takes 34 nanoseconds on an Apple M1. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cache" className="home-link inline-flex items-center gap-1">
+                    cache <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cacheCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "queues",
+                title: "Queues and jobs",
+                text: "Work that happens later, on another machine, or every night at two.",
+                cards: [
+                  {
+                    names: ["queue"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ListChecks className="text-brand size-5" />
+                  <h4 className="me-auto">queue</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/queue</span>
+                </div>
+                <p className="home-body mt-3">
+                  Background jobs that survive restarts, stored in PostgreSQL, MySQL, SQLite or Redis, like Laravel&apos;s queues, Elixir&apos;s Oban and
+                  Go&apos;s River. A job pushed inside a transaction exists only if the transaction commits, workers wake the moment it&apos;s pushed, and two
+                  workers never take the same job.
+                </p>
+                <p className="home-body mt-3">
+                  Failed jobs are tried again, waiting longer each time, and set aside as dead after their last try, never lost. Unique jobs, delays,
+                  priorities, time limits and cron schedules that run once however many workers there are. Each job runs in its own process, and its trace joins
+                  the request that pushed it. Every line covered, against PostgreSQL 14 to 18.
+                </p>
+                <a href="https://github.com/binx-packages/queue" className="home-link mt-5 inline-flex items-center gap-1">
+                  The queue package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["queue-redis"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Zap className="text-brand size-5" />
+                  <h4 className="me-auto">queue-redis</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/queue-redis</span>
+                </div>
+                <p className="home-body mt-3">
+                  The queue&apos;s jobs in Redis, Valkey or a Redis Cluster, with the same API as on PostgreSQL: switching is one line. Every change to a job is
+                  one Lua script, so two workers never take the same job, and workers wake the moment a job is pushed, through pub/sub.
+                </p>
+                <p className="home-body mt-3">
+                  Passes the queue&apos;s own store test, the one every backend must pass. Every line covered, against Redis 6.2, 7.2, 7.4 and 8, Valkey 8, and
+                  a three-node cluster.
+                </p>
+                <a href="https://github.com/binx-packages/queue-redis" className="home-link mt-5 inline-flex items-center gap-1">
+                  The queue-redis package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueRedisCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["queue-mysql"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Database className="text-brand size-5" />
+                  <h4 className="me-auto">queue-mysql</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/queue-mysql</span>
+                </div>
+                <p className="home-body mt-3">
+                  The queue&apos;s jobs in MySQL or MariaDB: taken with <code>SKIP LOCKED</code>, so workers never wait on each other, and pushed inside your
+                  own transaction, so a job exists only if the order it belongs to was saved.
+                </p>
+                <p className="home-body mt-3">
+                  Passes the queue&apos;s own store test. Every line covered, against MySQL 8.0, 8.4 and 9, and MariaDB 10.6, 10.11, 11.4 and 11.8.
+                </p>
+                <a href="https://github.com/binx-packages/queue-mysql" className="home-link mt-5 inline-flex items-center gap-1">
+                  The queue-mysql package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: queueMysqlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["queue-beanstalkd", "queue-sqs", "queue-rabbitmq", "queue-nats"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Network className="text-brand size-5" />
+                  <h4 className="me-auto">queue on a message broker</h4>
+                </div>
+                <p className="home-body mt-3">
+                  The same queue on{" "}
+                  <a href="https://github.com/binx-packages/queue-sqs" className="text-brand">
+                    Amazon SQS
+                  </a>
+                  ,{" "}
+                  <a href="https://github.com/binx-packages/queue-beanstalkd" className="text-brand">
+                    Beanstalkd
+                  </a>
+                  ,{" "}
+                  <a href="https://github.com/binx-packages/queue-rabbitmq" className="text-brand">
+                    RabbitMQ
+                  </a>{" "}
+                  or{" "}
+                  <a href="https://github.com/binx-packages/queue-nats" className="text-brand">
+                    NATS JetStream
+                  </a>
+                  , each its own package. Delays of any length (past SQS&apos;s 15 minutes, on RabbitMQ without plugins), retries with their count, dead jobs
+                  kept with their error, and a stuck job given back after its own time limit.
+                </p>
+                <p className="home-body mt-3">
+                  Each passes the queue&apos;s broker test, with every line covered, against ElasticMQ 1.6 and 1.7, Beanstalkd 1.12 and 1.13, RabbitMQ 4.3 and
+                  4.4, and NATS 2.10 to 2.12. What a broker can&apos;t do (looking a job up by id, listing jobs) is said plainly in its guide.
+                </p>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: brokersCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["beanstalkd"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Inbox className="text-brand size-5" />
+                  <h4 className="me-auto">beanstalkd</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/beanstalkd</span>
+                </div>
+                <p className="home-body mt-3">
+                  A Beanstalkd client written in BinX: every command (put, reserve, release, bury, kick, peek, stats, pausing tubes), names checked so a tube
+                  can never add a second command, and failures with a kind.
+                </p>
+                <p className="home-body mt-3">
+                  A pool that every process shares for putting and looking, a worker&apos;s own connection for reserving, time limits, and traces for
+                  OpenTelemetry. Every line covered, against Beanstalkd 1.12 and 1.13.
+                </p>
+                <a href="https://github.com/binx-packages/beanstalkd" className="home-link mt-5 inline-flex items-center gap-1">
+                  The beanstalkd package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: beanstalkdCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["rabbitmq"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Inbox className="text-brand size-5" />
+                  <h4 className="me-auto">rabbitmq</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/rabbitmq</span>
+                </div>
+                <p className="home-body mt-3">
+                  A RabbitMQ client written in BinX: AMQP 0-9-1 with exchanges, quorum queues and streams, publisher confirms, transactions, TLS with client
+                  certificates, and failures with a kind.
+                </p>
+                <p className="home-body mt-3">
+                  Automatic recovery: a lost connection opens again by itself, with its channels, queues, bindings and consumers set up as before. One
+                  connection shared by many processes, time limits, and traces for OpenTelemetry. Every line covered, against RabbitMQ 4.3 and 4.4.
+                </p>
+                <a href="https://github.com/binx-packages/rabbitmq" className="home-link mt-5 inline-flex items-center gap-1">
+                  The rabbitmq package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: rabbitmqCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["sqs", "aws"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Cloud className="text-brand size-5" />
+                  <h4 className="me-auto">sqs</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/sqs</span>
+                </div>
+                <p className="home-body mt-3">
+                  Amazon SQS, written in BinX: all 23 operations of its API, standard and FIFO queues, attributes, batches, long polling, dead-letter queues and
+                  moving their messages back. Every message&apos;s MD5 is checked, body and attributes, so a message changed on the way is never read.
+                </p>
+                <p className="home-body mt-3">
+                  Built on{" "}
+                  <a href="https://github.com/binx-packages/aws" className="text-foreground font-medium">
+                    aws
+                  </a>
+                  , which finds credentials and the region as the AWS SDKs do (environment, profiles, roles, web identity, SSO, ECS, EKS, EC2), keeps temporary
+                  credentials fresh, and signs requests, checked against AWS&apos;s own examples. Every line covered, against ElasticMQ 1.6 and 1.7.
+                </p>
+                <a href="https://github.com/binx-packages/sqs" className="home-link mt-5 inline-flex items-center gap-1">
+                  The sqs package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: sqsCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["kafka"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Waypoints className="text-brand size-5" />
+                  <h4 className="me-auto">kafka</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/kafka</span>
+                </div>
+                <p className="home-body mt-3">
+                  A Kafka client written in BinX: a producer that never writes twice when it retries, consumer groups that share the work and take it over when one stops, topics and offsets to manage, and gzip, snappy, lz4 or zstd.
+                </p>
+                <p className="home-body mt-3">
+                  TLS, client certificates, SCRAM and OAuth. Tested against Redpanda and Apache Kafka; every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/kafka" className="home-link inline-flex items-center gap-1">
+                    kafka <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: kafkaCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["nats"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Network className="text-brand size-5" />
+                  <h4 className="me-auto">nats</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/nats</span>
+                </div>
+                <p className="home-body mt-3">
+                  A NATS client written in BinX: publish and subscribe, request and reply, JetStream streams and consumers, ordered and push consumers, the
+                  key-value and object stores, and services. Logs in with a token, a user and password, NKeys or a <code className="font-mono">.creds</code>{" "}
+                  file, over TLS.
+                </p>
+                <p className="home-body mt-3">
+                  Reconnects on its own, keeping what was published meanwhile, and follows the servers its cluster announces, like the Go and Rust clients.
+                  Every line covered, against NATS 2.10, 2.11 and 2.12.
+                </p>
+                <a href="https://github.com/binx-packages/nats" className="home-link mt-5 inline-flex items-center gap-1">
+                  The nats package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: natsCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["cron"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CalendarClock className="text-brand size-5" />
+                  <h4 className="me-auto">cron</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cron</span>
+                </div>
+                <p className="home-body mt-3">
+                  Work at certain hours, like Laravel&apos;s scheduler, inside your own program: no line in the server&apos;s crontab.
+                </p>
+                <p className="home-body mt-3">
+                  On the night when the clocks change, a job at 02:30 is neither lost nor run twice. It says a rule in words, and when it comes next. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cron" className="home-link inline-flex items-center gap-1">
+                    cron <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cronCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "security",
+                title: "Login and security",
+                text: "Who somebody is, and proof that nothing was changed.",
+                cards: [
+                  {
+                    names: ["webauthn", "x509", "cbor"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Fingerprint className="text-brand size-5" />
+                  <h4 className="me-auto">webauthn, x509 and cbor</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/webauthn</span>
+                </div>
+                <p className="home-body mt-3">
+                  Passkeys: your users sign up and sign in with their fingerprint, their face or a security key, with no password to steal. Every check of the specification, with ES256, RS256 and EdDSA keys.
+                </p>
+                <p className="home-body mt-3">
+                  It stands on two packages you can use alone: x509 reads, checks and makes certificates, and cbor reads and writes CBOR. Tested with the specification&apos;s examples and a real browser; every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/webauthn" className="home-link inline-flex items-center gap-1">
+                    webauthn <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/x509" className="home-link inline-flex items-center gap-1">
+                    x509 <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/cbor" className="home-link inline-flex items-center gap-1">
+                    cbor <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: webauthnCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["oauth"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <LogIn className="text-brand size-5" />
+                  <h4 className="me-auto">oauth</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/oauth</span>
+                </div>
+                <p className="home-body mt-3">
+                  Signing in with Google, GitHub, Microsoft, Apple or a company&apos;s account, like Laravel Socialite: two routes and a few lines. 15 providers by name.
+                </p>
+                <p className="home-body mt-3">
+                  The safe way is the default, and nothing has to be remembered. Tried with real servers, and with each attack that the standard describes. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/oauth" className="home-link inline-flex items-center gap-1">
+                    oauth <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: oauthCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["jwt", "jwks"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <KeyRound className="text-brand size-5" />
+                  <h4 className="me-auto">jwt and jwks</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/jwt</span>
+                </div>
+                <p className="home-body mt-3">
+                  Signed tokens for logins. The key decides the algorithm, never the token, so the known attacks have nothing to hold on to. It needs no permission: it reaches no network and no files.
+                </p>
+                <p className="home-body mt-3">
+                  jwks checks the tokens of Google, Auth0, Keycloak and other sign-in services, and keeps their public keys fresh. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jwt" className="home-link inline-flex items-center gap-1">
+                    jwt <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/jwks" className="home-link inline-flex items-center gap-1">
+                    jwks <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jwtCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["otp"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Smartphone className="text-brand size-5" />
+                  <h4 className="me-auto">otp</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/otp</span>
+                </div>
+                <p className="home-body mt-3">
+                  The 6-digit codes that a phone shows, for signing in. In Laravel, Fortify does this.
+                </p>
+                <p className="home-body mt-3">
+                  No code works twice, and no error message has a secret in it. Recovery codes on paper too. Checked with the standards&apos; own numbers. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/otp" className="home-link inline-flex items-center gap-1">
+                    otp <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: otpCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["hash"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Hash className="text-brand size-5" />
+                  <h4 className="me-auto">hash</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/hash</span>
+                </div>
+                <p className="home-body mt-3">
+                  Short names for things: a key for a cache, an ETag, which server has this key. XXH3, MurmurHash3, SipHash, and 112 kinds of CRC.
+                </p>
+                <p className="home-body mt-3">
+                  The same answers as Rust&apos;s and Go&apos;s for every length up to 4,300 bytes. For passwords and signatures, there&apos;s the standard library&apos;s crypto. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/hash" className="home-link inline-flex items-center gap-1">
+                    hash <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hashCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "formats",
+                title: "Data formats",
+                text: "Read and write what other programs give you.",
+                cards: [
+                  {
+                    names: ["jsonvalue", "jsonschema"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Braces className="text-brand size-5" />
+                  <h4 className="me-auto">jsonvalue and jsonschema</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/jsonvalue</span>
+                </div>
+                <p className="home-body mt-3">
+                  JSON whose shape you don&apos;t know beforehand: read it into a tree, walk it with simple paths, change it and write it back, with every number kept as it was written.
+                </p>
+                <p className="home-body mt-3">
+                  jsonschema checks documents against a JSON Schema (drafts 2020-12, 2019-09 and 7) and passes the official test suite of all three. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jsonvalue" className="home-link inline-flex items-center gap-1">
+                    jsonvalue <ArrowRight className="size-4" />
+                  </a>
+                  <a href="https://github.com/binx-packages/jsonschema" className="home-link inline-flex items-center gap-1">
+                    jsonschema <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["jsonpatch"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileDiff className="text-brand size-5" />
+                  <h4 className="me-auto">jsonpatch</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/jsonpatch</span>
+                </div>
+                <p className="home-body mt-3">
+                  JSON Patch, merge patches and JSON Pointer: only what changed travels.
+                </p>
+                <p className="home-body mt-3">
+                  It also makes the patch from two documents, and sees when an item only moved along. Checked with 14,000 cases against Go and Rust. A small patch can&apos;t grow into a huge document. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jsonpatch" className="home-link inline-flex items-center gap-1">
+                    jsonpatch <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonpatchCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["jmespath"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <TextSearch className="text-brand size-5" />
+                  <h4 className="me-auto">jmespath</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/jmespath</span>
+                </div>
+                <p className="home-body mt-3">
+                  Asks JSON a question: filters, sorting, sums and new objects, in one line of text.
+                </p>
+                <p className="home-body mt-3">
+                  The language that the AWS command line uses, with functions of your own beside its own. All 908 cases of the official test suite pass. A question from a stranger has limits on its size and its work. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/jmespath" className="home-link inline-flex items-center gap-1">
+                    jmespath <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jmespathCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["yaml"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileCog className="text-brand size-5" />
+                  <h4 className="me-auto">yaml</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/yaml</span>
+                </div>
+                <p className="home-body mt-3">
+                  Settings files: read one into your own type, or change a single value while every comment and space stays as it was.
+                </p>
+                <p className="home-body mt-3">
+                  It passes all 402 cases of the official YAML test suite. The word <code>no</code> stays a text, and hostile files run into limits. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/yaml" className="home-link inline-flex items-center gap-1">
+                    yaml <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: yamlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["toml"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileSliders className="text-brand size-5" />
+                  <h4 className="me-auto">toml</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/toml</span>
+                </div>
+                <p className="home-body mt-3">
+                  TOML settings files, like Cargo&apos;s: read one into your own type, or change a single value while every comment and space stays as it was.
+                </p>
+                <p className="home-body mt-3">
+                  It passes all 785 cases of the official TOML test suite, and names every wrong value at once, with its line. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/toml" className="home-link inline-flex items-center gap-1">
+                    toml <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tomlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["ini"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Settings2 className="text-brand size-5" />
+                  <h4 className="me-auto">ini</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/ini</span>
+                </div>
+                <p className="home-body mt-3">
+                  Simple settings files: .ini, .cfg, .gitconfig, .properties and php.ini. In PHP, parse_ini_string reads them.
+                </p>
+                <p className="home-body mt-3">
+                  They fill your own types, and a change keeps the comments and the order of the file. It reads as PHP, Python, Git and Java do, compared on more than 13,000 files. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/ini" className="home-link inline-flex items-center gap-1">
+                    ini <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: iniCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["hcl"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Blocks className="text-brand size-5" />
+                  <h4 className="me-auto">hcl</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/hcl</span>
+                </div>
+                <p className="home-body mt-3">
+                  The files of Terraform, Packer and Nomad: read into your own types, worked out, changed and written. Also for settings of your own that need a variable or a sum.
+                </p>
+                <p className="home-body mt-3">
+                  A change keeps the comments and the layout. The 102 usual functions are off until you allow them, and size, depth and work have limits, so a file from a stranger does no harm. A mistake says its line, its column and what to do. Every line covered by tests, on Linux and on a Mac.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/hcl" className="home-link inline-flex items-center gap-1">
+                    hcl <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hclCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["csv"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Table className="text-brand size-5" />
+                  <h4 className="me-auto">csv</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/csv</span>
+                </div>
+                <p className="home-body mt-3">
+                  Files of rows, as spreadsheets and banks give them, into your types and back. In PHP this is <code>league/csv</code> or Laravel Excel.
+                </p>
+                <p className="home-body mt-3">
+                  It says which line and column is wrong, guesses the format when asked, and reads files bigger than the memory. It reads over a gigabyte a second. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/csv" className="home-link inline-flex items-center gap-1">
+                    csv <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: csvCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["xml"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileCode className="text-brand size-5" />
+                  <h4 className="me-auto">xml</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/xml</span>
+                </div>
+                <p className="home-body mt-3">
+                  XML, written in BinX: a pull reader for documents of any size, one record at a time, and a tree with simple paths (<code>alert/info[language=&apos;fr-CA&apos;]/headline</code>) for those that fit in memory. Namespaces, entities, UTF-16 and Latin encodings, and a writer that refuses anything that wouldn&apos;t read back.
+                </p>
+                <p className="home-body mt-3">
+                  Safe by default: no external entities (no XXE), no billion laughs, limits on depth and size, and errors that give the line and column. Passes 1,143 of the W3C suite&apos;s 1,149 tests; every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/xml" className="home-link mt-5 inline-flex items-center gap-1">
+                  The xml package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: xmlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["msgpack"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h4 className="me-auto">msgpack</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/msgpack</span>
+                </div>
+                <p className="home-body mt-3">
+                  MessagePack, the binary cousin of JSON: smaller, with bytes and moments of its own. Your types go in and come back out.
+                </p>
+                <p className="home-body mt-3">
+                  The same bytes as Go and Rust on thousands of random values, and safe on hostile data. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/msgpack" className="home-link inline-flex items-center gap-1">
+                    msgpack <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: msgpackCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["encoding"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Binary className="text-brand size-5" />
+                  <h4 className="me-auto">encoding</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/encoding</span>
+                </div>
+                <p className="home-body mt-3">
+                  Bytes as text, and back: base32, base58, base85, base45 and 22 others, or your own alphabet. Also bech32, multibase, quoted-printable for mails, and a hexdump.
+                </p>
+                <p className="home-body mt-3">
+                  A wrong text says which character is wrong, and where. Big files go piece by piece. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/encoding" className="home-link inline-flex items-center gap-1">
+                    encoding <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: encodingCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["cobol"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Landmark className="text-brand size-5" />
+                  <h4 className="me-auto">cobol</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cobol</span>
+                </div>
+                <p className="home-body mt-3">
+                  Mainframe records as they are: copybooks (fields by name, fixed or free format), packed decimals (COMP-3), big-endian binary (COMP), zoned
+                  digits and EBCDIC text, read into exact <code className="font-mono">Decimal</code> values. Bad packed data stops the program with a message,
+                  as it stops a mainframe, instead of becoming a wrong total.
+                </p>
+                <p className="home-body mt-3">
+                  Totalling 2 GB of mainframe records (21.5 million): 0.28 s in a BinX build with every check on, 10.79 s in GnuCOBOL, with the same totals. 38
+                  times faster.
+                </p>
+                <Link href="/roadmap" className="home-link mt-5 inline-flex items-center gap-1">
+                  The COBOL replacement plan <ArrowRight className="size-4" />
+                </Link>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cobolCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "files",
+                title: "Files and compression",
+                text: "Find them, watch them, pack them, and keep them in the cloud.",
+                cards: [
+                  {
+                    names: ["files"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FolderTree className="text-brand size-5" />
+                  <h4 className="me-auto">files</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/files</span>
+                </div>
+                <p className="home-body mt-3">
+                  Many files at once: find them, copy or move whole folders, compare, add up their sizes. Like Laravel&apos;s <code>File</code> and Symfony&apos;s <code>Finder</code>.
+                </p>
+                <p className="home-body mt-3">
+                  A copy never leaves half a file, and removing a folder never reaches what a link leads to. It knows your <code>.gitignore</code>. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/files" className="home-link inline-flex items-center gap-1">
+                    files <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: filesCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["glob"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Asterisk className="text-brand size-5" />
+                  <h4 className="me-auto">glob</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/glob</span>
+                </div>
+                <p className="home-body mt-3">
+                  Patterns for paths, like <code>src/**/*.bx</code>, and the rules of <code>.gitignore</code>, read as git reads them.
+                </p>
+                <p className="home-body mt-3">
+                  No pattern is slow, whoever wrote it, so one from a visitor is safe to use. It looks at no disk and asks for no permission. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/glob" className="home-link inline-flex items-center gap-1">
+                    glob <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: globCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["watch"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Eye className="text-brand size-5" />
+                  <h4 className="me-auto">watch</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/watch</span>
+                </div>
+                <p className="home-body mt-3">
+                  Know when files change, and follow a log as it grows: for tools that rebuild, folders where orders arrive, and settings that are read again.
+                </p>
+                <p className="home-body mt-3">
+                  Whole folders, with patterns and .gitignore. A save, a rename or a hundred files at once are told as you would say it. A log goes on after it&apos;s rotated or emptied, and a folder that is removed is followed again when it comes back. Every line covered by tests, on Linux and on a Mac.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/watch" className="home-link inline-flex items-center gap-1">
+                    watch <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: watchCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["s3"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Archive className="text-brand size-5" />
+                  <h4 className="me-auto">s3</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/s3</span>
+                </div>
+                <p className="home-body mt-3">
+                  File storage on Amazon S3, MinIO, RustFS and whatever speaks the same language: upload, download, list, copy, delete, and links that expire. Files of any size go in parts, and a download cut half way goes on where it stopped.
+                </p>
+                <p className="home-body mt-3">
+                  Credentials and regions as Amazon&apos;s own tools find them. Tested against MinIO and RustFS, and on a network that breaks 200 different ways; every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/s3" className="home-link inline-flex items-center gap-1">
+                    s3 <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: s3Code }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["zip"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FileArchive className="text-brand size-5" />
+                  <h4 className="me-auto">zip</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/zip</span>
+                </div>
+                <p className="home-body mt-3">
+                  ZIP archives, written in BinX: read, list, extract and write the format of feed downloads, office files and every &ldquo;download all&rdquo; button. ZIP64 for archives over 4 GB, deflate, UTF-8 names, times, Unix modes and traditional encryption, read and written the way Python&apos;s zipfile and Info-ZIP expect.
+                </p>
+                <p className="home-body mt-3">
+                  Safe by default: no zip slip, no zip bombs, every CRC and offset checked before use, and big entries extracted to disk as they&apos;re decompressed. Tested on thousands of damaged archives; every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/zip" className="home-link mt-5 inline-flex items-center gap-1">
+                  The zip package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: zipCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["tar"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Package className="text-brand size-5" />
+                  <h4 className="me-auto">tar</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/tar</span>
+                </div>
+                <p className="home-body mt-3">
+                  Reads and writes tar archives, .tar.gz included, in memory or bigger than it.
+                </p>
+                <p className="home-body mt-3">
+                  Made for archives of strangers: limits are on by default, and damage is an error, never a crash. It lists 20,000 files as quickly as Rust, and three times as fast as Go. No permission needed. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/tar" className="home-link inline-flex items-center gap-1">
+                    tar <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tarCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["tarball"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <FolderTree className="text-brand size-5" />
+                  <h4 className="me-auto">tarball</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/tarball</span>
+                </div>
+                <p className="home-body mt-3">
+                  Folders into archives, and archives into folders. Never beside them.
+                </p>
+                <p className="home-body mt-3">
+                  Names with ../ and links that lead out are refused, even when somebody swaps a folder for a link while it works. It extracts 5,000 small files a little faster than Go and Rust. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/tarball" className="home-link inline-flex items-center gap-1">
+                    tarball <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tarballCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["zstd", "lz4", "snappy"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <Box className="text-brand size-5" />
-                  <h3 className="me-auto">zstd, lz4 and snappy</h3>
+                  <h4 className="me-auto">zstd, lz4 and snappy</h4>
                   <span className="home-tag">binx add github.com/binx-packages/zstd</span>
                 </div>
                 <p className="home-body mt-3">
@@ -2115,902 +3099,16 @@ fn main() -> ! {
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: zstdCode }} />
             </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Globe className="text-brand size-5" />
-                  <h3 className="me-auto">text</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/text</span>
-                </div>
-                <p className="home-body mt-3">
-                  Unicode text, written in BinX, from Unicode 18 and CLDR 49: the four normalization forms, case folding with Turkish and Lithuanian rules,
-                  accents removed for search so &ldquo;Montréal&rdquo; finds &ldquo;Montreal&rdquo;, and graphemes, words and sentences split as Unicode says.
-                </p>
-                <p className="home-body mt-3">
-                  Languages too: BCP 47 tags, the best language for an Accept-Language header (fr-CA gets fr), numbers and money as each locale writes them
-                  (&ldquo;1 234,56 $&rdquo; in Quebec), and plurals. Passes every one of Unicode&apos;s and CLDR&apos;s test files; every line covered.
-                </p>
-                <a href="https://github.com/binx-packages/text" className="home-link mt-5 inline-flex items-center gap-1">
-                  The text package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: textCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FileArchive className="text-brand size-5" />
-                  <h3 className="me-auto">zip</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/zip</span>
-                </div>
-                <p className="home-body mt-3">
-                  ZIP archives, written in BinX: read, list, extract and write the format of feed downloads, office files and every &ldquo;download all&rdquo; button. ZIP64 for archives over 4 GB, deflate, UTF-8 names, times, Unix modes and traditional encryption, read and written the way Python&apos;s zipfile and Info-ZIP expect.
-                </p>
-                <p className="home-body mt-3">
-                  Safe by default: no zip slip, no zip bombs, every CRC and offset checked before use, and big entries extracted to disk as they&apos;re decompressed. Tested on thousands of damaged archives; every line covered.
-                </p>
-                <a href="https://github.com/binx-packages/zip" className="home-link mt-5 inline-flex items-center gap-1">
-                  The zip package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: zipCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FileCode className="text-brand size-5" />
-                  <h3 className="me-auto">xml</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/xml</span>
-                </div>
-                <p className="home-body mt-3">
-                  XML, written in BinX: a pull reader for documents of any size, one record at a time, and a tree with simple paths (<code>alert/info[language=&apos;fr-CA&apos;]/headline</code>) for those that fit in memory. Namespaces, entities, UTF-16 and Latin encodings, and a writer that refuses anything that wouldn&apos;t read back.
-                </p>
-                <p className="home-body mt-3">
-                  Safe by default: no external entities (no XXE), no billion laughs, limits on depth and size, and errors that give the line and column. Passes 1,143 of the W3C suite&apos;s 1,149 tests; every line covered.
-                </p>
-                <a href="https://github.com/binx-packages/xml" className="home-link mt-5 inline-flex items-center gap-1">
-                  The xml package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: xmlCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Regex className="text-brand size-5" />
-                  <h3 className="me-auto">regex</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/regex</span>
-                </div>
-                <p className="home-body mt-3">
-                  Regular expressions, written in BinX: RE2&apos;s full syntax, Unicode included, named groups, replacing and splitting, on text or bytes. The search time grows only with the text, never exponentially, so patterns and text from users are safe to run.
-                </p>
-                <p className="home-body mt-3">
-                  Gives Go&apos;s answers: more than 120,000 cases are compared, match by match and group by group, with Go&apos;s regexp. A bad pattern fails with a message saying what&apos;s wrong and where; every line covered.
-                </p>
-                <a href="https://github.com/binx-packages/regex" className="home-link mt-5 inline-flex items-center gap-1">
-                  The regex package <ArrowRight className="size-4" />
-                </a>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: regexCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Archive className="text-brand size-5" />
-                  <h3 className="me-auto">s3</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/s3</span>
-                </div>
-                <p className="home-body mt-3">
-                  File storage on Amazon S3, MinIO, RustFS and whatever speaks the same language: upload, download, list, copy, delete, and links that expire. Files of any size go in parts, and a download cut half way goes on where it stopped.
-                </p>
-                <p className="home-body mt-3">
-                  Credentials and regions as Amazon&apos;s own tools find them. Tested against MinIO and RustFS, and on a network that breaks 200 different ways; every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/s3" className="home-link inline-flex items-center gap-1">
-                    s3 <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: s3Code }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Fingerprint className="text-brand size-5" />
-                  <h3 className="me-auto">webauthn, x509 and cbor</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/webauthn</span>
-                </div>
-                <p className="home-body mt-3">
-                  Passkeys: your users sign up and sign in with their fingerprint, their face or a security key, with no password to steal. Every check of the specification, with ES256, RS256 and EdDSA keys.
-                </p>
-                <p className="home-body mt-3">
-                  It stands on two packages you can use alone: x509 reads, checks and makes certificates, and cbor reads and writes CBOR. Tested with the specification&apos;s examples and a real browser; every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/webauthn" className="home-link inline-flex items-center gap-1">
-                    webauthn <ArrowRight className="size-4" />
-                  </a>
-                  <a href="https://github.com/binx-packages/x509" className="home-link inline-flex items-center gap-1">
-                    x509 <ArrowRight className="size-4" />
-                  </a>
-                  <a href="https://github.com/binx-packages/cbor" className="home-link inline-flex items-center gap-1">
-                    cbor <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: webauthnCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <ImageIcon className="text-brand size-5" />
-                  <h3 className="me-auto">image</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/image</span>
-                </div>
-                <p className="home-body mt-3">
-                  Reads PNG, JPEG, GIF and WebP, animations included; resizes, crops, rotates and draws; writes PNG and JPEG. Photos come out turned the way the camera was held.
-                </p>
-                <p className="home-body mt-3">
-                  Damaged and hostile files give an error, never a crash, and a tiny file that claims to be a huge picture is refused before it&apos;s unpacked. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/image" className="home-link inline-flex items-center gap-1">
-                    image <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: imageCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Globe className="text-brand size-5" />
-                  <h3 className="me-auto">tzgeo</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/tzgeo</span>
-                </div>
-                <p className="home-body mt-3">
-                  The time zone of any place on Earth, from its latitude and longitude, seas included. No network and no file to ship: the borders are part of your program.
-                </p>
-                <p className="home-body mt-3">
-                  Of 1.8 million random places at least 50 metres from a border, none was wrong. The borders come from OpenStreetMap: © OpenStreetMap contributors, under the ODbL.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/tzgeo" className="home-link inline-flex items-center gap-1">
-                    tzgeo <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tzgeoCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FileCode className="text-brand size-5" />
-                  <h3 className="me-auto">template</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/template</span>
-                </div>
-                <p className="home-body mt-3">
-                  Blade templates, as Laravel writes them: layouts, components, loops, conditions and escaping, for pages, emails and SMS. A template can&apos;t run code or read files.
-                </p>
-                <p className="home-body mt-3">
-                  Money and dates the Quebec way by default, 80 functions and your own, and errors that name the line and the column. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/template" className="home-link inline-flex items-center gap-1">
-                    template <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: templateCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Braces className="text-brand size-5" />
-                  <h3 className="me-auto">jsonvalue and jsonschema</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/jsonvalue</span>
-                </div>
-                <p className="home-body mt-3">
-                  JSON whose shape you don&apos;t know beforehand: read it into a tree, walk it with simple paths, change it and write it back, with every number kept as it was written.
-                </p>
-                <p className="home-body mt-3">
-                  jsonschema checks documents against a JSON Schema (drafts 2020-12, 2019-09 and 7) and passes the official test suite of all three. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/jsonvalue" className="home-link inline-flex items-center gap-1">
-                    jsonvalue <ArrowRight className="size-4" />
-                  </a>
-                  <a href="https://github.com/binx-packages/jsonschema" className="home-link inline-flex items-center gap-1">
-                    jsonschema <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FileCog className="text-brand size-5" />
-                  <h3 className="me-auto">yaml</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/yaml</span>
-                </div>
-                <p className="home-body mt-3">
-                  Settings files: read one into your own type, or change a single value while every comment and space stays as it was.
-                </p>
-                <p className="home-body mt-3">
-                  It passes all 402 cases of the official YAML test suite. The word <code>no</code> stays a text, and hostile files run into limits. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/yaml" className="home-link inline-flex items-center gap-1">
-                    yaml <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: yamlCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <KeyRound className="text-brand size-5" />
-                  <h3 className="me-auto">jwt and jwks</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/jwt</span>
-                </div>
-                <p className="home-body mt-3">
-                  Signed tokens for logins. The key decides the algorithm, never the token, so the known attacks have nothing to hold on to. It needs no permission: it reaches no network and no files.
-                </p>
-                <p className="home-body mt-3">
-                  jwks checks the tokens of Google, Auth0, Keycloak and other sign-in services, and keeps their public keys fresh. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/jwt" className="home-link inline-flex items-center gap-1">
-                    jwt <ArrowRight className="size-4" />
-                  </a>
-                  <a href="https://github.com/binx-packages/jwks" className="home-link inline-flex items-center gap-1">
-                    jwks <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jwtCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Fingerprint className="text-brand size-5" />
-                  <h3 className="me-auto">uuid</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/uuid</span>
-                </div>
-                <p className="home-body mt-3">
-                  Identifiers any computer can make without asking a database: every version of UUID, and ULID, KSUID, XID and Nano ID.
-                </p>
-                <p className="home-body mt-3">
-                  Version 7 sorts by the moment it was made, which keeps a table&apos;s index quick. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/uuid" className="home-link inline-flex items-center gap-1">
-                    uuid <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: uuidCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <SquareTerminal className="text-brand size-5" />
-                  <h3 className="me-auto">cli</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/cli</span>
-                </div>
-                <p className="home-body mt-3">
-                  Command-line programs: write a type, and get its options, its help, clear errors, completion with the Tab key and a man page.
-                </p>
-                <p className="home-body mt-3">
-                  A misspelled option gets the right one back: <code>did you mean --limit?</code> Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/cli" className="home-link inline-flex items-center gap-1">
-                    cli <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cliCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Tags className="text-brand size-5" />
-                  <h3 className="me-auto">semver</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/semver</span>
-                </div>
-                <p className="home-body mt-3">
-                  Versions: which one is newer, what comes next, and which ones a rule like <code>^1.4</code> lets in, with the reason when it doesn&apos;t.
-                </p>
-                <p className="home-body mt-3">
-                  The same answers as npm, Cargo and Composer in 35,000 random cases. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/semver" className="home-link inline-flex items-center gap-1">
-                    semver <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <LogIn className="text-brand size-5" />
-                  <h3 className="me-auto">oauth</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/oauth</span>
-                </div>
-                <p className="home-body mt-3">
-                  Signing in with Google, GitHub, Microsoft, Apple or a company&apos;s account, like Laravel Socialite: two routes and a few lines. 15 providers by name.
-                </p>
-                <p className="home-body mt-3">
-                  The safe way is the default, and nothing has to be remembered. Tried with real servers, and with each attack that the standard describes. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/oauth" className="home-link inline-flex items-center gap-1">
-                    oauth <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: oauthCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <MemoryStick className="text-brand size-5" />
-                  <h3 className="me-auto">cache</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/cache</span>
-                </div>
-                <p className="home-body mt-3">
-                  Values that are slow to get, kept for a while for all the processes of a program, like Laravel&apos;s Cache. Tags, locks, counters and limits.
-                </p>
-                <p className="home-body mt-3">
-                  When 100 processes ask for the same missing value, one computes it and the others wait for the answer. Reading a value takes 34 nanoseconds on an Apple M1. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/cache" className="home-link inline-flex items-center gap-1">
-                    cache <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cacheCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <ArrowDownAZ className="text-brand size-5" />
-                  <h3 className="me-auto">collections</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/collections</span>
-                </div>
-                <p className="home-body mt-3">
-                  Thirteen ways to keep things: maps and sets always in order, queues, heaps, sets of bits, trees of texts. They work like BinX&apos;s own List and Map, and go in the fields of your types.
-                </p>
-                <p className="home-body mt-3">
-                  One change costs the same few steps among a thousand entries or a million, and a test keeps it so. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/collections" className="home-link inline-flex items-center gap-1">
-                    collections <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: collectionsCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Binary className="text-brand size-5" />
-                  <h3 className="me-auto">encoding</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/encoding</span>
-                </div>
-                <p className="home-body mt-3">
-                  Bytes as text, and back: base32, base58, base85, base45 and 22 others, or your own alphabet. Also bech32, multibase, quoted-printable for mails, and a hexdump.
-                </p>
-                <p className="home-body mt-3">
-                  A wrong text says which character is wrong, and where. Big files go piece by piece. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/encoding" className="home-link inline-flex items-center gap-1">
-                    encoding <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: encodingCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Globe2 className="text-brand size-5" />
-                  <h3 className="me-auto">idna</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/idna</span>
-                </div>
-                <p className="home-body mt-3">
-                  Internet names in every alphabet: <code>café.ca</code> for people, <code>xn--caf-dma.ca</code> for machines. Also which part of a name somebody registered.
-                </p>
-                <p className="home-body mt-3">
-                  Some letters look the same and aren&apos;t, and people use them to copy a bank&apos;s name. <code>looks_like</code> finds such a name, and <code>display</code> shows it so that nobody is fooled. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/idna" className="home-link inline-flex items-center gap-1">
-                    idna <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: idnaCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Calculator className="text-brand size-5" />
-                  <h3 className="me-auto">bignum</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/bignum</span>
-                </div>
-                <p className="home-body mt-3">
-                  Whole numbers of any size, exact fractions, and floats of any precision. PHP has <code>bcmath</code> and <code>gmp</code> for this.
-                </p>
-                <p className="home-body mt-3">
-                  Two numbers of 100,000 digits multiply in under a millisecond. Checked against Python and Go on every run of its tests. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/bignum" className="home-link inline-flex items-center gap-1">
-                    bignum <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: bignumCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Gauge className="text-brand size-5" />
-                  <h3 className="me-auto">limit</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/limit</span>
-                </div>
-                <p className="home-body mt-3">
-                  At most so many in a time: logins, requests, mails. If you know Laravel&apos;s <code>RateLimiter</code>, you know this one.
-                </p>
-                <p className="home-body mt-3">
-                  It says no, or waits for its turn, or counts how many run at once. One program keeps the count in memory, and several share it. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/limit" className="home-link inline-flex items-center gap-1">
-                    limit <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: limitCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <ShieldBan className="text-brand size-5" />
-                  <h3 className="me-auto">throttle</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/throttle</span>
-                </div>
-                <p className="home-body mt-3">
-                  Limits for the routes of a web server: who comes too often gets a 429. It&apos;s Laravel&apos;s <code>throttle</code> middleware.
-                </p>
-                <p className="home-body mt-3">
-                  It counts by address, by a header such as an API key, or by what your function says. The answer tells when to come back, in the headers browsers and tools know. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/throttle" className="home-link inline-flex items-center gap-1">
-                    throttle <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: throttleCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Asterisk className="text-brand size-5" />
-                  <h3 className="me-auto">glob</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/glob</span>
-                </div>
-                <p className="home-body mt-3">
-                  Patterns for paths, like <code>src/**/*.bx</code>, and the rules of <code>.gitignore</code>, read as git reads them.
-                </p>
-                <p className="home-body mt-3">
-                  No pattern is slow, whoever wrote it, so one from a visitor is safe to use. It looks at no disk and asks for no permission. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/glob" className="home-link inline-flex items-center gap-1">
-                    glob <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: globCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FolderTree className="text-brand size-5" />
-                  <h3 className="me-auto">files</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/files</span>
-                </div>
-                <p className="home-body mt-3">
-                  Many files at once: find them, copy or move whole folders, compare, add up their sizes. Like Laravel&apos;s <code>File</code> and Symfony&apos;s <code>Finder</code>.
-                </p>
-                <p className="home-body mt-3">
-                  A copy never leaves half a file, and removing a folder never reaches what a link leads to. It knows your <code>.gitignore</code>. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/files" className="home-link inline-flex items-center gap-1">
-                    files <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: filesCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Table className="text-brand size-5" />
-                  <h3 className="me-auto">csv</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/csv</span>
-                </div>
-                <p className="home-body mt-3">
-                  Files of rows, as spreadsheets and banks give them, into your types and back. In PHP this is <code>league/csv</code> or Laravel Excel.
-                </p>
-                <p className="home-body mt-3">
-                  It says which line and column is wrong, guesses the format when asked, and reads files bigger than the memory. It reads over a gigabyte a second. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/csv" className="home-link inline-flex items-center gap-1">
-                    csv <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: csvCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <CalendarClock className="text-brand size-5" />
-                  <h3 className="me-auto">cron</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/cron</span>
-                </div>
-                <p className="home-body mt-3">
-                  Work at certain hours, like Laravel&apos;s scheduler, inside your own program: no line in the server&apos;s crontab.
-                </p>
-                <p className="home-body mt-3">
-                  On the night when the clocks change, a job at 02:30 is neither lost nor run twice. It says a rule in words, and when it comes next. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/cron" className="home-link inline-flex items-center gap-1">
-                    cron <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cronCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Smartphone className="text-brand size-5" />
-                  <h3 className="me-auto">otp</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/otp</span>
-                </div>
-                <p className="home-body mt-3">
-                  The 6-digit codes that a phone shows, for signing in. In Laravel, Fortify does this.
-                </p>
-                <p className="home-body mt-3">
-                  No code works twice, and no error message has a secret in it. Recovery codes on paper too. Checked with the standards&apos; own numbers. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/otp" className="home-link inline-flex items-center gap-1">
-                    otp <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: otpCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Network className="text-brand size-5" />
-                  <h3 className="me-auto">ip</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/ip</span>
-                </div>
-                <p className="home-body mt-3">
-                  Addresses, networks, and sets and tables of them. In Laravel, Symfony&apos;s IpUtils does part of this.
-                </p>
-                <p className="home-body mt-3">
-                  It sees through the ways to hide a private address, so a server doesn&apos;t fetch its own secrets for a visitor. Compared with Go, Python and Node. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/ip" className="home-link inline-flex items-center gap-1">
-                    ip <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: ipCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <QrCode className="text-brand size-5" />
-                  <h3 className="me-auto">qr</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/qr</span>
-                </div>
-                <p className="home-body mt-3">
-                  QR codes for a page, a poster or a terminal. In Laravel, simple-qrcode does this.
-                </p>
-                <p className="home-body mt-3">
-                  SVG, PNG and EPS, with your colors and a logo that can&apos;t hide too much. A link takes 11 microseconds, 7 times faster than in Rust. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/qr" className="home-link inline-flex items-center gap-1">
-                    qr <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: qrCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <ShieldCheck className="text-brand size-5" />
-                  <h3 className="me-auto">cors</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/cors</span>
-                </div>
-                <p className="home-body mt-3">
-                  Which other sites may call your API from a browser. In Laravel this is config/cors.php.
-                </p>
-                <p className="home-body mt-3">
-                  What can&apos;t be safe is refused when the program starts, with the reason. Checked in a real Chrome. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/cors" className="home-link inline-flex items-center gap-1">
-                    cors <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: corsCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Settings2 className="text-brand size-5" />
-                  <h3 className="me-auto">ini</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/ini</span>
-                </div>
-                <p className="home-body mt-3">
-                  Simple settings files: .ini, .cfg, .gitconfig, .properties and php.ini. In PHP, parse_ini_string reads them.
-                </p>
-                <p className="home-body mt-3">
-                  They fill your own types, and a change keeps the comments and the order of the file. It reads as PHP, Python, Git and Java do, compared on more than 13,000 files. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/ini" className="home-link inline-flex items-center gap-1">
-                    ini <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: iniCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <RotateCw className="text-brand size-5" />
-                  <h3 className="me-auto">retry</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/retry</span>
-                </div>
-                <p className="home-body mt-3">
-                  Tries again, with pauses, when a service is down for a moment. It starts where Laravel&apos;s retry() stops.
-                </p>
-                <p className="home-body mt-3">
-                  A budget keeps your new tries from making an outage worse, and a breaker stops asking for a while. Only failures that can pass are tried again. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/retry" className="home-link inline-flex items-center gap-1">
-                    retry <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: retryCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FlaskConical className="text-brand size-5" />
-                  <h3 className="me-auto">httpmock</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/httpmock</span>
-                </div>
-                <p className="home-body mt-3">
-                  Pretends to be the servers your program calls, for its tests. In Laravel, this is Http::fake().
-                </p>
-                <p className="home-body mt-3">
-                  Your program doesn&apos;t change, and no request gets out by accident. It can also record a real server once and play it back, without the passwords. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/httpmock" className="home-link inline-flex items-center gap-1">
-                    httpmock <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: httpmockCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Package className="text-brand size-5" />
-                  <h3 className="me-auto">tar</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/tar</span>
-                </div>
-                <p className="home-body mt-3">
-                  Reads and writes tar archives, .tar.gz included, in memory or bigger than it.
-                </p>
-                <p className="home-body mt-3">
-                  Made for archives of strangers: limits are on by default, and damage is an error, never a crash. It lists 20,000 files as quickly as Rust, and three times as fast as Go. No permission needed. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/tar" className="home-link inline-flex items-center gap-1">
-                    tar <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tarCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FolderTree className="text-brand size-5" />
-                  <h3 className="me-auto">tarball</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/tarball</span>
-                </div>
-                <p className="home-body mt-3">
-                  Folders into archives, and archives into folders. Never beside them.
-                </p>
-                <p className="home-body mt-3">
-                  Names with ../ and links that lead out are refused, even when somebody swaps a folder for a link while it works. It extracts 5,000 small files a little faster than Go and Rust. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/tarball" className="home-link inline-flex items-center gap-1">
-                    tarball <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tarballCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FileDiff className="text-brand size-5" />
-                  <h3 className="me-auto">jsonpatch</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/jsonpatch</span>
-                </div>
-                <p className="home-body mt-3">
-                  JSON Patch, merge patches and JSON Pointer: only what changed travels.
-                </p>
-                <p className="home-body mt-3">
-                  It also makes the patch from two documents, and sees when an item only moved along. Checked with 14,000 cases against Go and Rust. A small patch can&apos;t grow into a huge document. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/jsonpatch" className="home-link inline-flex items-center gap-1">
-                    jsonpatch <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jsonpatchCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <TextSearch className="text-brand size-5" />
-                  <h3 className="me-auto">jmespath</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/jmespath</span>
-                </div>
-                <p className="home-body mt-3">
-                  Asks JSON a question: filters, sorting, sums and new objects, in one line of text.
-                </p>
-                <p className="home-body mt-3">
-                  The language that the AWS command line uses, with functions of your own beside its own. All 908 cases of the official test suite pass. A question from a stranger has limits on its size and its work. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/jmespath" className="home-link inline-flex items-center gap-1">
-                    jmespath <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: jmespathCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Signpost className="text-brand size-5" />
-                  <h3 className="me-auto">dns</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/dns</span>
-                </div>
-                <p className="home-body mt-3">
-                  The names of the internet: find addresses and mail servers, ask any server, or run a name server of your own.
-                </p>
-                <p className="home-body mt-3">
-                  It asks over UDP, TCP, TLS and HTTPS, and can check signed answers from the root on (DNSSEC). It reads, changes and signs zones, and copies them to and from other servers. Compared with Go&apos;s library and BIND on thousands of cases. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/dns" className="home-link inline-flex items-center gap-1">
-                    dns <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: dnsCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Blocks className="text-brand size-5" />
-                  <h3 className="me-auto">hcl</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/hcl</span>
-                </div>
-                <p className="home-body mt-3">
-                  The files of Terraform, Packer and Nomad: read into your own types, worked out, changed and written. Also for settings of your own that need a variable or a sum.
-                </p>
-                <p className="home-body mt-3">
-                  A change keeps the comments and the layout. The 102 usual functions are off until you allow them, and size, depth and work have limits, so a file from a stranger does no harm. A mistake says its line, its column and what to do. Every line covered by tests, on Linux and on a Mac.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/hcl" className="home-link inline-flex items-center gap-1">
-                    hcl <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hclCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Highlighter className="text-brand size-5" />
-                  <h3 className="me-auto">search</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/search</span>
-                </div>
-                <p className="home-body mt-3">
-                  Finds one word or thousands of them in a single pass over the text. Then it replaces them, splits on them, hides them or marks them for a results page. Also on streams and on files too big for memory.
-                </p>
-                <p className="home-body mt-3">
-                  5,000 words are found in 10 MB of text in 20 milliseconds, and no text, however nasty, makes it slow. Replacing never cuts an é in half. The answers are checked against other libraries on thousands of random texts. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/search" className="home-link inline-flex items-center gap-1">
-                    search <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: searchCode }} />
-            </article>
+                    ),
+                  },
+                  {
+                    names: ["brotli"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <Shrink className="text-brand size-5" />
-                  <h3 className="me-auto">brotli</h3>
+                  <h4 className="me-auto">brotli</h4>
                   <span className="home-tag">binx add github.com/binx-packages/brotli</span>
                 </div>
                 <p className="home-body mt-3">
@@ -3027,139 +3125,99 @@ fn main() -> ! {
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: brotliCode }} />
             </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "text",
+                title: "Text and languages",
+                text: "Search it, compare it, and write it the way people do.",
+                cards: [
+                  {
+                    names: ["text"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Grid3x3 className="text-brand size-5" />
-                  <h3 className="me-auto">matrix</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/matrix</span>
+                  <Globe className="text-brand size-5" />
+                  <h4 className="me-auto">text</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/text</span>
                 </div>
                 <p className="home-body mt-3">
-                  Tables of numbers that you calculate with as a whole: add them, multiply them, find the prices behind a few totals, or what goes together in your data. For statistics, pictures, sound, games and machine learning.
+                  Unicode text, written in BinX, from Unicode 18 and CLDR 49: the four normalization forms, case folding with Turkish and Lithuanian rules,
+                  accents removed for search so &ldquo;Montréal&rdquo; finds &ldquo;Montreal&rdquo;, and graphemes, words and sentences split as Unicode says.
                 </p>
                 <p className="home-body mt-3">
-                  Big products use several cores by themselves, and huge tables that are mostly empty keep only what is there. 502 answers were compared with those of Go&apos;s and Rust&apos;s libraries. The README begins with what a matrix is. Every line covered by tests.
+                  Languages too: BCP 47 tags, the best language for an Accept-Language header (fr-CA gets fr), numbers and money as each locale writes them
+                  (&ldquo;1 234,56 $&rdquo; in Quebec), and plurals. Passes every one of Unicode&apos;s and CLDR&apos;s test files; every line covered.
                 </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/matrix" className="home-link inline-flex items-center gap-1">
-                    matrix <ArrowRight className="size-4" />
-                  </a>
-                </div>
+                <a href="https://github.com/binx-packages/text" className="home-link mt-5 inline-flex items-center gap-1">
+                  The text package <ArrowRight className="size-4" />
+                </a>
               </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: matrixCode }} />
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: textCode }} />
             </article>
+                    ),
+                  },
+                  {
+                    names: ["regex"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Eye className="text-brand size-5" />
-                  <h3 className="me-auto">watch</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/watch</span>
+                  <Regex className="text-brand size-5" />
+                  <h4 className="me-auto">regex</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/regex</span>
                 </div>
                 <p className="home-body mt-3">
-                  Know when files change, and follow a log as it grows: for tools that rebuild, folders where orders arrive, and settings that are read again.
+                  Regular expressions, written in BinX: RE2&apos;s full syntax, Unicode included, named groups, replacing and splitting, on text or bytes. The search time grows only with the text, never exponentially, so patterns and text from users are safe to run.
                 </p>
                 <p className="home-body mt-3">
-                  Whole folders, with patterns and .gitignore. A save, a rename or a hundred files at once are told as you would say it. A log goes on after it&apos;s rotated or emptied, and a folder that is removed is followed again when it comes back. Every line covered by tests, on Linux and on a Mac.
+                  Gives Go&apos;s answers: more than 120,000 cases are compared, match by match and group by group, with Go&apos;s regexp. A bad pattern fails with a message saying what&apos;s wrong and where; every line covered.
                 </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/watch" className="home-link inline-flex items-center gap-1">
-                    watch <ArrowRight className="size-4" />
-                  </a>
-                </div>
+                <a href="https://github.com/binx-packages/regex" className="home-link mt-5 inline-flex items-center gap-1">
+                  The regex package <ArrowRight className="size-4" />
+                </a>
               </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: watchCode }} />
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: regexCode }} />
             </article>
+                    ),
+                  },
+                  {
+                    names: ["search"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <MapPin className="text-brand size-5" />
-                  <h3 className="me-auto">geo</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/geo</span>
+                  <Highlighter className="text-brand size-5" />
+                  <h4 className="me-auto">search</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/search</span>
                 </div>
                 <p className="home-body mt-3">
-                  Places on the Earth: how far, in which direction, inside which area, and what is near.
+                  Finds one word or thousands of them in a single pass over the text. Then it replaces them, splits on them, hides them or marks them for a results page. Also on streams and on files too big for memory.
                 </p>
                 <p className="home-body mt-3">
-                  Distances as exact as those of surveyors. It joins and cuts areas, follows a route, and reads and writes GeoJSON, WKT, map tiles and the columns of PostGIS and MySQL. Shapes from strangers have limits. Every line covered by tests.
+                  5,000 words are found in 10 MB of text in 20 milliseconds, and no text, however nasty, makes it slow. Replacing never cuts an é in half. The answers are checked against other libraries on thousands of random texts. Every line covered by tests.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/geo" className="home-link inline-flex items-center gap-1">
-                    geo <ArrowRight className="size-4" />
+                  <a href="https://github.com/binx-packages/search" className="home-link inline-flex items-center gap-1">
+                    search <ArrowRight className="size-4" />
                   </a>
                 </div>
               </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: geoCode }} />
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: searchCode }} />
             </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Waypoints className="text-brand size-5" />
-                  <h3 className="me-auto">graph</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/graph</span>
-                </div>
-                <p className="home-body mt-3">
-                  Things and the links between them: roads, jobs that wait for other jobs, who knows whom.
-                </p>
-                <p className="home-body mt-3">
-                  The shortest way, the order to do things in, groups, flows and who matters most, with your own names. Checked against networkx with thousands of random graphs, and faster than the Go libraries in every line we measured. Every line covered by tests.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/graph" className="home-link inline-flex items-center gap-1">
-                    graph <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: graphCode }} />
-            </article>
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <CodeXml className="text-brand size-5" />
-                  <h3 className="me-auto">html</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/html</span>
-                </div>
-                <p className="home-body mt-3">
-                  Pages read, searched with CSS, changed and written. And a visitor&apos;s text, cleaned.
-                </p>
-                <p className="home-body mt-3">
-                  It reads HTML as a browser does, and twice as fast as Go. 6,000 attacks opened in Chrome after cleaning: none ran. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/html" className="home-link inline-flex items-center gap-1">
-                    html <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: htmlCode }} />
-            </article>
-
+                    ),
+                  },
+                  {
+                    names: ["parse"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <Package className="text-brand size-5" />
-                  <h3 className="me-auto">msgpack</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/msgpack</span>
-                </div>
-                <p className="home-body mt-3">
-                  MessagePack, the binary cousin of JSON: smaller, with bytes and moments of its own. Your types go in and come back out.
-                </p>
-                <p className="home-body mt-3">
-                  The same bytes as Go and Rust on thousands of random values, and safe on hostile data. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/msgpack" className="home-link inline-flex items-center gap-1">
-                    msgpack <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: msgpackCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Package className="text-brand size-5" />
-                  <h3 className="me-auto">parse</h3>
+                  <h4 className="me-auto">parse</h4>
                   <span className="home-tag">binx add github.com/binx-packages/parse</span>
                 </div>
                 <p className="home-body mt-3">
@@ -3176,144 +3234,16 @@ fn main() -> ! {
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: parseCode }} />
             </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Package className="text-brand size-5" />
-                  <h3 className="me-auto">mime</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/mime</span>
-                </div>
-                <p className="home-body mt-3">
-                  What kind of file something is, by its name and by its content. Made for what visitors upload: it finds the script that calls itself a photo.
-                </p>
-                <p className="home-body mt-3">
-                  1,475 extensions, about 300 types known by their content, and the headers of a download. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/mime" className="home-link inline-flex items-center gap-1">
-                    mime <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mimeCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Palette className="text-brand size-5" />
-                  <h3 className="me-auto">terminal</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/terminal</span>
-                </div>
-                <p className="home-body mt-3">
-                  Colors, tables, progress bars and questions, like Laravel Prompts. Menus with a search, forms with a way back, and tables that grow while they show.
-                </p>
-                <p className="home-body mt-3">
-                  Tested in real terminals, with real keys. Text from a visitor can&apos;t send codes to your screen. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/terminal" className="home-link inline-flex items-center gap-1">
-                    terminal <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: terminalCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Hash className="text-brand size-5" />
-                  <h3 className="me-auto">hash</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/hash</span>
-                </div>
-                <p className="home-body mt-3">
-                  Short names for things: a key for a cache, an ETag, which server has this key. XXH3, MurmurHash3, SipHash, and 112 kinds of CRC.
-                </p>
-                <p className="home-body mt-3">
-                  The same answers as Rust&apos;s and Go&apos;s for every length up to 4,300 bytes. For passwords and signatures, there&apos;s the standard library&apos;s crypto. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/hash" className="home-link inline-flex items-center gap-1">
-                    hash <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hashCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <CaseSensitive className="text-brand size-5" />
-                  <h3 className="me-auto">inflect</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/inflect</span>
-                </div>
-                <p className="home-body mt-3">
-                  Words, like Laravel&apos;s Str: plurals and singulars in 16 languages, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
-                </p>
-                <p className="home-body mt-3">
-                  Tested on 4,699 nouns, and on 1,500 names against Rust&apos;s heck. You can add your own words, or a whole language. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/inflect" className="home-link inline-flex items-center gap-1">
-                    inflect <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: inflectCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Languages className="text-brand size-5" />
-                  <h3 className="me-auto">humanize</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/humanize</span>
-                </div>
-                <p className="home-body mt-3">
-                  Values the way people say them, like Carbon&apos;s diffForHumans and Laravel&apos;s Number: sizes, times, numbers, money and lists, in 6 languages and 16 regions. It reads sizes, lengths of time and numbers back too.
-                </p>
-                <p className="home-body mt-3">
-                  Whole numbers and Decimals are written exactly, never through a float. Compared with ICU, go-humanize and Carbon on values taken at random. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/humanize" className="home-link inline-flex items-center gap-1">
-                    humanize <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: humanizeCode }} />
-            </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <ScrollText className="text-brand size-5" />
-                  <h3 className="me-auto">log</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/log</span>
-                </div>
-                <p className="home-body mt-3">
-                  The log of a program, as you know it from Laravel: levels, values on a line, a new file each day, old files packed and removed. For people, as JSON or as logfmt.
-                </p>
-                <p className="home-body mt-3">
-                  Passwords and keys are hidden by themselves, a visitor&apos;s text can&apos;t fake a line, and a full disk doesn&apos;t stop the program. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/log" className="home-link inline-flex items-center gap-1">
-                    log <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: logCode }} />
-            </article>
-
+                    ),
+                  },
+                  {
+                    names: ["markdown"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <FileText className="text-brand size-5" />
-                  <h3 className="me-auto">markdown</h3>
+                  <h4 className="me-auto">markdown</h4>
                   <span className="home-tag">binx add github.com/binx-packages/markdown</span>
                 </div>
                 <p className="home-body mt-3">
@@ -3330,34 +3260,16 @@ fn main() -> ! {
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: markdownCode }} />
             </article>
-
-            <article className="home-pkg" data-reveal="">
-              <div className="home-pkg-text">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <FileSliders className="text-brand size-5" />
-                  <h3 className="me-auto">toml</h3>
-                  <span className="home-tag">binx add github.com/binx-packages/toml</span>
-                </div>
-                <p className="home-body mt-3">
-                  TOML settings files, like Cargo&apos;s: read one into your own type, or change a single value while every comment and space stays as it was.
-                </p>
-                <p className="home-body mt-3">
-                  It passes all 785 cases of the official TOML test suite, and names every wrong value at once, with its line. Every line covered.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <a href="https://github.com/binx-packages/toml" className="home-link inline-flex items-center gap-1">
-                    toml <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </div>
-              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tomlCode }} />
-            </article>
-
+                    ),
+                  },
+                  {
+                    names: ["diff"],
+                    card: (
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <FileDiff className="text-brand size-5" />
-                  <h3 className="me-auto">diff</h3>
+                  <h4 className="me-auto">diff</h4>
                   <span className="home-tag">binx add github.com/binx-packages/diff</span>
                 </div>
                 <p className="home-body mt-3">
@@ -3374,7 +3286,497 @@ fn main() -> ! {
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: diffCode }} />
             </article>
-          </div>
+                    ),
+                  },
+                  {
+                    names: ["inflect"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CaseSensitive className="text-brand size-5" />
+                  <h4 className="me-auto">inflect</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/inflect</span>
+                </div>
+                <p className="home-body mt-3">
+                  Words, like Laravel&apos;s Str: plurals and singulars in 16 languages, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
+                </p>
+                <p className="home-body mt-3">
+                  Tested on 4,699 nouns, and on 1,500 names against Rust&apos;s heck. You can add your own words, or a whole language. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/inflect" className="home-link inline-flex items-center gap-1">
+                    inflect <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: inflectCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["humanize"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Languages className="text-brand size-5" />
+                  <h4 className="me-auto">humanize</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/humanize</span>
+                </div>
+                <p className="home-body mt-3">
+                  Values the way people say them, like Carbon&apos;s diffForHumans and Laravel&apos;s Number: sizes, times, numbers, money and lists, in 6 languages and 16 regions. It reads sizes, lengths of time and numbers back too.
+                </p>
+                <p className="home-body mt-3">
+                  Whole numbers and Decimals are written exactly, never through a float. Compared with ICU, go-humanize and Carbon on values taken at random. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/humanize" className="home-link inline-flex items-center gap-1">
+                    humanize <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: humanizeCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "science",
+                title: "Numbers, images and maps",
+                text: "Calculate, draw, and know where things are.",
+                cards: [
+                  {
+                    names: ["bignum"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Calculator className="text-brand size-5" />
+                  <h4 className="me-auto">bignum</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/bignum</span>
+                </div>
+                <p className="home-body mt-3">
+                  Whole numbers of any size, exact fractions, and floats of any precision. PHP has <code>bcmath</code> and <code>gmp</code> for this.
+                </p>
+                <p className="home-body mt-3">
+                  Two numbers of 100,000 digits multiply in under a millisecond. Checked against Python and Go on every run of its tests. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/bignum" className="home-link inline-flex items-center gap-1">
+                    bignum <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: bignumCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["matrix"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Grid3x3 className="text-brand size-5" />
+                  <h4 className="me-auto">matrix</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/matrix</span>
+                </div>
+                <p className="home-body mt-3">
+                  Tables of numbers that you calculate with as a whole: add them, multiply them, find the prices behind a few totals, or what goes together in your data. For statistics, pictures, sound, games and machine learning.
+                </p>
+                <p className="home-body mt-3">
+                  Big products use several cores by themselves, and huge tables that are mostly empty keep only what is there. 502 answers were compared with those of Go&apos;s and Rust&apos;s libraries. The README begins with what a matrix is. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/matrix" className="home-link inline-flex items-center gap-1">
+                    matrix <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: matrixCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["graph"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Waypoints className="text-brand size-5" />
+                  <h4 className="me-auto">graph</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/graph</span>
+                </div>
+                <p className="home-body mt-3">
+                  Things and the links between them: roads, jobs that wait for other jobs, who knows whom.
+                </p>
+                <p className="home-body mt-3">
+                  The shortest way, the order to do things in, groups, flows and who matters most, with your own names. Checked against networkx with thousands of random graphs, and faster than the Go libraries in every line we measured. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/graph" className="home-link inline-flex items-center gap-1">
+                    graph <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: graphCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["geo"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <MapPin className="text-brand size-5" />
+                  <h4 className="me-auto">geo</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/geo</span>
+                </div>
+                <p className="home-body mt-3">
+                  Places on the Earth: how far, in which direction, inside which area, and what is near.
+                </p>
+                <p className="home-body mt-3">
+                  Distances as exact as those of surveyors. It joins and cuts areas, follows a route, and reads and writes GeoJSON, WKT, map tiles and the columns of PostGIS and MySQL. Shapes from strangers have limits. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/geo" className="home-link inline-flex items-center gap-1">
+                    geo <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: geoCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["tzgeo"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Globe className="text-brand size-5" />
+                  <h4 className="me-auto">tzgeo</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/tzgeo</span>
+                </div>
+                <p className="home-body mt-3">
+                  The time zone of any place on Earth, from its latitude and longitude, seas included. No network and no file to ship: the borders are part of your program.
+                </p>
+                <p className="home-body mt-3">
+                  Of 1.8 million random places at least 50 metres from a border, none was wrong. The borders come from OpenStreetMap: © OpenStreetMap contributors, under the ODbL.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/tzgeo" className="home-link inline-flex items-center gap-1">
+                    tzgeo <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tzgeoCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["image"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ImageIcon className="text-brand size-5" />
+                  <h4 className="me-auto">image</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/image</span>
+                </div>
+                <p className="home-body mt-3">
+                  Reads PNG, JPEG, GIF and WebP, animations included; resizes, crops, rotates and draws; writes PNG and JPEG. Photos come out turned the way the camera was held.
+                </p>
+                <p className="home-body mt-3">
+                  Damaged and hostile files give an error, never a crash, and a tiny file that claims to be a huge picture is refused before it&apos;s unpacked. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/image" className="home-link inline-flex items-center gap-1">
+                    image <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: imageCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["qr"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <QrCode className="text-brand size-5" />
+                  <h4 className="me-auto">qr</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/qr</span>
+                </div>
+                <p className="home-body mt-3">
+                  QR codes for a page, a poster or a terminal. In Laravel, simple-qrcode does this.
+                </p>
+                <p className="home-body mt-3">
+                  SVG, PNG and EPS, with your colors and a logo that can&apos;t hide too much. A link takes 11 microseconds, 7 times faster than in Rust. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/qr" className="home-link inline-flex items-center gap-1">
+                    qr <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: qrCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["bio"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Dna className="text-brand size-5" />
+                  <h4 className="me-auto">bio</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/bio</span>
+                </div>
+                <p className="home-body mt-3">
+                  DNA sequencing files and the basics around them: FASTQ and FASTA readers (plain or gzip, one read at a time so memory stays flat), reverse
+                  complement, GC content, Phred qualities and 2-bit k-mer codes. Every malformed file is an error that names the read and what was wrong.
+                </p>
+                <p className="home-body mt-3">
+                  Statistics over one million reads (318 MB), in a checked BinX build: level with Rust&apos;s noodles library, 6% faster than Rust&apos;s
+                  standard library and within 5% of C, in the same 35 MB of memory.
+                </p>
+                <Link href="/science" className="home-link mt-5 inline-flex items-center gap-1">
+                  BinX for science <ArrowRight className="size-4" />
+                </Link>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: bioCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "tools",
+                title: "Tools and operations",
+                text: "Programs for the terminal, and knowing how they do once they run.",
+                cards: [
+                  {
+                    names: ["cli"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <SquareTerminal className="text-brand size-5" />
+                  <h4 className="me-auto">cli</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cli</span>
+                </div>
+                <p className="home-body mt-3">
+                  Command-line programs: write a type, and get its options, its help, clear errors, completion with the Tab key and a man page.
+                </p>
+                <p className="home-body mt-3">
+                  A misspelled option gets the right one back: <code>did you mean --limit?</code> Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cli" className="home-link inline-flex items-center gap-1">
+                    cli <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cliCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["terminal"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Palette className="text-brand size-5" />
+                  <h4 className="me-auto">terminal</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/terminal</span>
+                </div>
+                <p className="home-body mt-3">
+                  Colors, tables, progress bars and questions, like Laravel Prompts. Menus with a search, forms with a way back, and tables that grow while they show.
+                </p>
+                <p className="home-body mt-3">
+                  Tested in real terminals, with real keys. Text from a visitor can&apos;t send codes to your screen. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/terminal" className="home-link inline-flex items-center gap-1">
+                    terminal <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: terminalCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["log"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ScrollText className="text-brand size-5" />
+                  <h4 className="me-auto">log</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/log</span>
+                </div>
+                <p className="home-body mt-3">
+                  The log of a program, as you know it from Laravel: levels, values on a line, a new file each day, old files packed and removed. For people, as JSON or as logfmt.
+                </p>
+                <p className="home-body mt-3">
+                  Passwords and keys are hidden by themselves, a visitor&apos;s text can&apos;t fake a line, and a full disk doesn&apos;t stop the program. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/log" className="home-link inline-flex items-center gap-1">
+                    log <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: logCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["observe"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Activity className="text-brand size-5" />
+                  <h4 className="me-auto">observe</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/observe</span>
+                </div>
+                <p className="home-body mt-3">
+                  Prometheus metrics, and OpenTelemetry traces, metrics and logs, written in BinX. Every request gets a span joined to the caller&apos;s trace
+                  (W3C <code className="font-mono">traceparent</code>) and request metrics by route, and the trace follows the request into every process it
+                  starts, with no parameter to pass along. Log lines written in a span carry its trace, and metrics reach backends that don&apos;t scrape
+                  (cumulative or delta).
+                </p>
+                <p className="home-body mt-3">
+                  The program&apos;s own health comes from the scheduler: processes alive, started, crashed and waiting for a turn. A collector that&apos;s down
+                  never slows the program: spans, metrics and log records are retried, then dropped and counted. Every line covered, tested under a failing
+                  network, then against a real OpenTelemetry Collector and Prometheus&apos;s <code className="font-mono">promtool</code>.
+                </p>
+                <a href="https://github.com/binx-packages/observe" className="home-link mt-5 inline-flex items-center gap-1">
+                  The observe package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: observeCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["cluster"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Network className="text-brand size-5" />
+                  <h4 className="me-auto">cluster</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cluster</span>
+                </div>
+                <p className="home-body mt-3">
+                  Several servers that work as one team, with nothing else to install: a job that runs on one server at a time, locks, and data that every server
+                  has. With three servers, one can die and the others go on.
+                </p>
+                <p className="home-body mt-3">
+                  A change counts once most of the servers have it on disk. Servers join and leave while the team works, and everything between them is
+                  encrypted. It&apos;s new: tested with simulated machines that crash, lose each other and have wrong clocks, not yet by years of use.
+                </p>
+                <a href="https://github.com/binx-packages/cluster" className="home-link mt-5 inline-flex items-center gap-1">
+                  The cluster package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: clusterCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["uuid"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Fingerprint className="text-brand size-5" />
+                  <h4 className="me-auto">uuid</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/uuid</span>
+                </div>
+                <p className="home-body mt-3">
+                  Identifiers any computer can make without asking a database: every version of UUID, and ULID, KSUID, XID and Nano ID.
+                </p>
+                <p className="home-body mt-3">
+                  Version 7 sorts by the moment it was made, which keeps a table&apos;s index quick. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/uuid" className="home-link inline-flex items-center gap-1">
+                    uuid <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: uuidCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["semver"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Tags className="text-brand size-5" />
+                  <h4 className="me-auto">semver</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/semver</span>
+                </div>
+                <p className="home-body mt-3">
+                  Versions: which one is newer, what comes next, and which ones a rule like <code>^1.4</code> lets in, with the reason when it doesn&apos;t.
+                </p>
+                <p className="home-body mt-3">
+                  The same answers as npm, Cargo and Composer in 35,000 random cases. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/semver" className="home-link inline-flex items-center gap-1">
+                    semver <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: semverCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["collections"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ArrowDownAZ className="text-brand size-5" />
+                  <h4 className="me-auto">collections</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/collections</span>
+                </div>
+                <p className="home-body mt-3">
+                  Thirteen ways to keep things: maps and sets always in order, queues, heaps, sets of bits, trees of texts. They work like BinX&apos;s own List and Map, and go in the fields of your types.
+                </p>
+                <p className="home-body mt-3">
+                  One change costs the same few steps among a thousand entries or a million, and a test keeps it so. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/collections" className="home-link inline-flex items-center gap-1">
+                    collections <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: collectionsCode }} />
+            </article>
+                    ),
+                  },
+                ],
+              },
+            ]}
+          />
         </div>
       </section>
 

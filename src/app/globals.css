@@ -2044,10 +2044,87 @@ a.home-card:hover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   }
 }
+/* The groups of the packages page, and the bar that chooses among them. */
+.home-pkg-list {
+  margin-top: 3rem;
+  scroll-margin-top: 4.5rem;
+}
+.home-pkg-filter {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+  margin-inline: -0.75rem;
+  padding: 0.9rem 0.75rem;
+  background: var(--home-soft);
+}
+.home-pkg-filter input {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto 0.9rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 0.55rem 0.95rem;
+  font-size: 0.95rem;
+}
+.home-pkg-filter .home-chips {
+  max-width: none;
+}
+.home-pkg-count {
+  margin-inline-start: 0.25rem;
+  font-size: 0.8em;
+  opacity: 0.65;
+}
+.home-pkg-group {
+  padding-top: clamp(2.5rem, 6vw, 4rem);
+}
+.home-pkg-group > header h3 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.home-pkg-group > header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 1.5rem;
+}
+.home-pkg-group > header a:hover {
+  color: var(--foreground);
+}
+.home-pkg-cards {
+  display: grid;
+  gap: 1.25rem;
+}
+.home-pkg-cards > div {
+  min-width: 0;
+  scroll-margin-top: 13rem;
+}
+.home-pkg-none {
+  padding: 4rem 0;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  /* One row that moves sideways: the bar stays small on a phone. */
+  .home-pkg-filter .home-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .home-pkg-filter .home-chips button {
+    flex: none;
+  }
+  .home-pkg-cards > div {
+    scroll-margin-top: 11rem;
+  }
+}
+
 .home-pkg-text {
   padding: clamp(1.5rem, 3.5vw, 2.5rem);
 }
-.home-pkg-text h3 {
+.home-pkg-text :is(h3, h4) {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: var(--page-h3);
   font-weight: 600;
