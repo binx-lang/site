@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1185,6 +1185,36 @@ fn main() -> ! {
 
   // Does this browser take brotli?
   print(brotli.accepted("gzip, deflate, br"))  // true
+}`,
+    "binx",
+  );
+  const gcpCode = await highlight(
+    `import gcp
+
+type Menu {
+  name: String
+  size: String = "0"
+}
+
+type Menus {
+  items: List[Menu] = []
+}
+
+fn main() -> ! {
+  let session = gcp.session()  // finds the credentials, as Google's own tools do
+  let storage = session.service(gcp.Storage)
+
+  let sent: Menu = storage
+    .upload('/upload/storage/v1/b/menus-montreal/o')
+    .query("name", "hiver/brunch.txt")
+    .data("Crêpes 12.50 $".to_bytes())
+    .read()
+  print("sent {sent.name}")
+
+  let menus: Menus = storage.get('/storage/v1/b/menus-montreal/o')
+  for m in menus.items {
+    print("{m.name}: {m.size} bytes")
+  }
 }`,
     "binx",
   );
@@ -3615,6 +3645,32 @@ fn main() -> ! {
                 title: "Tools and operations",
                 text: "Programs for the terminal, and knowing how they do once they run.",
                 cards: [
+                  {
+                    names: ["gcp"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CloudCog className="text-brand size-5" />
+                  <h4 className="me-auto">gcp</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/gcp</span>
+                </div>
+                <p className="home-body mt-3">
+                  Call Google Cloud&apos;s services. It finds the credentials where Google&apos;s own tools do, keeps them fresh, tries again when that is safe, and reads long lists page by page.
+                </p>
+                <p className="home-body mt-3">
+                  Large files go up in pieces and continue after a cut. It was written from Google&apos;s documentation and is tested against pretend servers, not yet with a real account. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/gcp" className="home-link inline-flex items-center gap-1">
+                    gcp <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: gcpCode }} />
+            </article>
+                    ),
+                  },
                   {
                     names: ["cli"],
                     card: (
