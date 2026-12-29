@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1188,6 +1188,33 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const openapiCode = await highlight(
+    `import http
+import openapi.{Property, Schema}
+
+#[Schema]
+type NewOrder {
+  #[Property(min_length: 1, example: "Camille")]
+  name: String
+  shop: String = "Plateau"
+}
+
+fn store(req: http.Request) -> http.Response! {
+  let order: NewOrder = req.validated()
+  http.json(order).status(201)
+}
+
+fn main() -> ! {
+  let api = openapi.api(openapi.document("Bakery orders", "1.0.0"))
+    .post("/orders", store, openapi.does("Take an order")
+      .takes(NewOrder.schema())
+      .gives(201, NewOrder.schema()))
+    .guarded(openapi.GuardOptions())?  // a wrong request stops here
+    .with_page("/docs")                // the page for people
+  api.routes.serve(8080)
+}`,
+    "binx",
+  );
   const matrixCode = await highlight(
     `import matrix
 
@@ -1770,6 +1797,32 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: retryCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["openapi"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <BookOpenCheck className="text-brand size-5" />
+                  <h4 className="me-auto">openapi</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/openapi</span>
+                </div>
+                <p className="home-body mt-3">
+                  Your API describes itself, as with Swagger. Each route says what it takes and gives, and the package makes the OpenAPI document and a page where people read it.
+                </p>
+                <p className="home-body mt-3">
+                  The same description guards the API: a request that doesn&apos;t fit it is refused before your code runs, with the reason for each field. It also reads and checks documents that others wrote. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/openapi" className="home-link inline-flex items-center gap-1">
+                    openapi <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: openapiCode }} />
             </article>
                     ),
                   },
