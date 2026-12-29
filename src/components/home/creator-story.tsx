@@ -7,10 +7,13 @@
 export function StoryTeaser() {
   return (
     <div className="home-story-text">
-      <p className="home-reveal">I&apos;ve been a PHP developer for basically my whole life, and I love it. Laravel made coding feel good.</p>
       <p className="home-reveal">
-        Over the years I also built services in other languages, to run on a small, not-so-powerful machine. They worked, but I always missed that feeling.
-        So I started wondering: <strong>why can&apos;t I have both?</strong>
+        I&apos;ve spent my whole career working with tools that make coding feel good. There is nothing quite like sitting down to write expressive, readable
+        code that just flows out of your head.
+      </p>
+      <p className="home-reveal">
+        Whenever I needed serious speed or heavy concurrency, though, I had to leave that behind for lower-level systems tools. They got the job done, but I
+        always missed the joy of writing clean, effortless code. Eventually, I started wondering: <strong>why can&apos;t I have both?</strong>
       </p>
     </div>
   );
@@ -20,20 +23,19 @@ export function StoryRest() {
   return (
     <div className="home-story-text">
       <p className="home-reveal">
-        Code you can read like a sentence. A tool that seems to know what you need. And a program light enough to fly on that little machine. I didn&apos;t
-        want to choose.
+        I wanted code you can read like a sentence, backed by an engine built for real scale. A language engineered to handle millions of concurrent processes
+        using a fraction of the memory. Something so efficient that it tears through heavy workloads while staying lean enough to run happily even on the
+        smallest machines. I didn&apos;t want to choose.
       </p>
       <p className="home-reveal">
-        So I started playing with the idea of a language of my own. Then I couldn&apos;t stop. I tuned things down to a level I never imagined I&apos;d care
-        about, measured everything, and threw away a lot of what I tried.
+        So I started playing around with the idea of building a language of my own, and I couldn&apos;t stop. I tuned things down to a level I never imagined
+        I&apos;d care about, measured everything, and threw away a lot of what I tried.
       </p>
       <p className="home-reveal">
-        And here we are. BinX is what came out of it: a language that tries to be as pleasant as the stack I love, and light enough to run happily on a tiny
-        machine.
+        And here we are. BinX is what came out of it. It&apos;s a language built to feel great in your hands, with raw power behind it.
       </p>
       <p className="home-reveal">
-        It&apos;s not finished, and it&apos;s not perfect. But if you love your language the way I love PHP, I think you&apos;ll feel at home here. Come try
-        it.
+        If you care deeply about how your code feels and how fast it runs, I think you&apos;ll feel right at home here. Come try it out.
       </p>
     </div>
   );

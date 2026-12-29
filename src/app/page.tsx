@@ -452,10 +452,10 @@ function setupLines(p: (typeof PACKAGES)[number]) {
 // ================================================================ in the box
 
 const BOX = [
-  { name: "A web server", text: "HTTP and HTTPS, and a client that reads like Laravel's. Each connection is its own process.", href: "/docs/stdlib#http-an-http11-server" },
+  { name: "A web server", text: "HTTP and HTTPS, and a client whose calls read like sentences. Each connection is its own process.", href: "/docs/stdlib#http-an-http11-server" },
   { name: "SQLite", text: "A whole database inside your program. Nothing to install, nothing to run beside it.", href: "/docs/sqlite" },
   { name: "Money that adds up", text: "Exact Decimal numbers: 0.1 + 0.2 is 0.3, and a cent is never lost.", href: "/docs/language#decimal" },
-  { name: ".env settings", text: "Read the way you know from Laravel, and checked when the program starts.", href: "/docs/stdlib#env-environment-variables-and-env-files" },
+  { name: ".env settings", text: "Passwords and addresses stay out of the code, and are checked when the program starts.", href: "/docs/stdlib#env-environment-variables-and-env-files" },
   { name: "Tests", text: "binx test, with coverage and benchmarks. The formatter is in the same tool.", href: "/docs/testing" },
   { name: "One file to deploy", text: "Build on your Mac for Linux. Copy one file to a $5 server and run it.", href: "/docs/deploying" },
 ];
@@ -541,10 +541,11 @@ const QUESTIONS = [
     more: "Package permissions",
   },
   {
-    ask: "Why not Go, Rust or Elixir?",
-    answer: "They're excellent, and older, with far more packages. BinX is for you if you want simple code, processes that can't hurt each other, and one small, fast file to deploy.",
-    href: "/faq#why-not-just-use-go-rust-or-elixir",
-    more: "The longer answer",
+    ask: "When is BinX a good choice?",
+    answer:
+      "When you want code that's easy to read, many things happening at once, and one small file to deploy: APIs, real-time servers, workers, command-line tools. It isn't yet for Windows or phone apps, or for a project that needs a library nobody has written for BinX.",
+    href: "/docs/use-cases",
+    more: "What it's good for, and what it isn't",
   },
   {
     ask: "Is it free?",
@@ -612,10 +613,10 @@ export default async function Home() {
           <h1 id="hero-title" className="home-display home-in" style={{ "--d": "80ms" } as React.CSSProperties}>
             {stop("Joyful to write.")}
             <br />
-            {stop("Fast on small machines.")}
+            {stop("Seriously fast.")}
           </h1>
           <p className="home-lede home-in mx-auto" style={{ "--d": "180ms" } as React.CSSProperties}>
-            BinX reads like the languages you love, and compiles to one small, fast program that&apos;s happy on a $5 server.
+            BinX is a language that&apos;s a pleasure to write, with the power to run millions of processes in very little memory.
           </p>
           <div className="home-in mt-10 flex flex-wrap justify-center gap-3" style={{ "--d": "260ms" } as React.CSSProperties}>
             <Link href="/playground" className="home-button home-button-primary">
@@ -681,21 +682,15 @@ export default async function Home() {
           <div className="mt-14" data-reveal="">
             <Compare samples={samples} binx={greet} />
           </div>
-          <Banner
-            title="Coming from PHP or Laravel?"
-            text="Bring what you love with you. A guide that puts the PHP you write today beside its BinX: classes and types, exceptions and failures, routes, validation, queues and Eloquent."
-            href="/docs/from-php"
-            action="Read BinX for PHP developers"
-          />
         </div>
       </section>
 
-      {/* =============================================== fast on small machines */}
+      {/* ============================================================== fast */}
       <section className="home-section home-band" aria-labelledby="fast-title">
         <div className="home-wrap">
           <header className="home-head" data-reveal="">
             <h2 id="fast-title" className="home-title">
-              {stop("Fast, even on a small machine.")}
+              {stop("Fast, with room to spare.")}
             </h2>
             <p className="home-sub">Measured on one Apple M1 laptop, with BinX&apos;s safety checks on. The code and the method are public, so you can run them yourself.</p>
           </header>
@@ -742,7 +737,7 @@ export default async function Home() {
             <h2 id="memory-title" className="home-title">
               {stop("Memory looks after itself.")}
             </h2>
-            <p className="home-sub">No garbage collector, nothing to free by hand, and no borrow checker to argue with.</p>
+            <p className="home-sub">No garbage collector, and nothing to free by hand.</p>
           </header>
           <div className="home-calm" data-reveal="">
             {MEMORY.map((m) => (
@@ -757,7 +752,7 @@ export default async function Home() {
           </div>
           <Banner
             title="How BinX manages memory"
-            text="What is guaranteed, what it costs, and how it compares with Rust, Go, Swift and Erlang."
+            text="What is guaranteed, what it costs, and when each value is freed."
             href="/docs/memory"
             action="Read the details"
           />
@@ -1053,7 +1048,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
   },
   {
     title: "Maps",
-    text: "A million Int keys and 200,000 String keys. BinX's Map keeps a compact list of entries, as Python's dict does; C has no map, so its version carries a typical hand-written one.",
+    text: "A million Int keys and 200,000 String keys. BinX's Map keeps a compact list of entries; C has no map, so its version carries a typical hand-written one.",
     unit: "seconds",
     source: "compute",
     lower: true,
@@ -1104,7 +1099,7 @@ function AllBenchmarks() {
         );
       })}
       <p className="home-tables-foot">
-        Want another language&apos;s trade-offs? <code>&quot;profile&quot;: &quot;rust&quot;</code> in <code>binx.json</code> turns off the same checks Rust skips, in
+        Want more speed and fewer checks? <code>&quot;profile&quot;: &quot;rust&quot;</code> in <code>binx.json</code> turns off the same checks Rust skips, in
         your code only.{" "}
         <Link href="/docs/settings" className="home-link">
           Every setting

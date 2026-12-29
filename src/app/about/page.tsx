@@ -13,7 +13,7 @@ import creator from "../../../public/images/creator.webp";
 export const metadata: Metadata = { title: "About", description: "Why BinX exists, and the cat behind the name." };
 
 const AIMS = [
-  { name: "Simple.", text: "It reads like the languages people start with: fewer symbols, and a compiler that explains what it wants." },
+  { name: "Simple.", text: "Few symbols, words that mean what they say, and a compiler that explains what it wants." },
   { name: "Safe.", text: "No null, no memory corruption, no silent overflow. And one crash never takes the rest down with it." },
   { name: "Light.", text: "One small native program, easy on memory, happy on a $5 server or a Raspberry Pi." },
   { name: "Concurrent.", text: "Millions of lightweight processes that share nothing, and no async/await to learn." },
@@ -105,7 +105,7 @@ export default function AboutPage() {
     <main id="main" className="home">
       <HomeMotion />
 
-      <PageHero eyebrow="About" title="Why BinX exists." lede="A PHP developer who loves his craft, a small machine, and a black cat named Binx." />
+      <PageHero eyebrow="About" title="Why BinX exists." lede="A lot of power, very little weight, and a black cat named Binx." />
 
       {/* ================================================================ story */}
       <section className="home-story" aria-labelledby="story-title">
@@ -159,7 +159,7 @@ export default function AboutPage() {
             <h2 id="aims-title" className="home-title">
               {stop("All of it, at once.")}
             </h2>
-            <p className="home-sub">Easy languages tend to be heavy, and light ones tend to be hard. BinX tries not to make you choose.</p>
+            <p className="home-sub">Pleasure and power often pull in different directions. BinX is built so that you don&apos;t have to choose.</p>
           </header>
           <div className="home-calm home-calm-4" data-reveal="">
             {AIMS.map((a) => (

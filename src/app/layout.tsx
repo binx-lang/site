@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   // The public address: links shared from the site (previews, canonical
   // addresses) point here, whichever server renders the page.
   metadataBase: new URL("https://binx-lang.org"),
-  title: { default: "BinX: joyful to write, fast on small machines", template: "%s · BinX" },
+  title: { default: "BinX: joyful to write, seriously fast", template: "%s · BinX" },
   description:
-    "BinX is a simple, friendly programming language that reads like PHP or Python and compiles to one small, fast program. Millions of lightweight processes, no garbage collector, no null.",
+    "BinX is a language that's a pleasure to write, with the power to run millions of processes in very little memory. No garbage collector, no null, and one small file to deploy.",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
