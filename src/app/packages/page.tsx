@@ -101,7 +101,7 @@ fn main() {
   {
     name: "crypto",
     icon: Lock,
-    text: "Passwords with Argon2id (the same text as PHP's password_hash), SHA-2 and HMAC, AES-GCM, Ed25519 and P-256 signatures, and random bytes from the system.",
+    text: "Passwords with Argon2id, SHA-2 and HMAC, AES-GCM, Ed25519 and P-256 signatures, and random bytes from the system.",
     use: bx`import crypto
 
 fn main() -> ! {
@@ -1737,7 +1737,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/cors</span>
                 </div>
                 <p className="home-body mt-3">
-                  Which other sites may call your API from a browser. In Laravel this is config/cors.php.
+                  Which other sites may call your API from a browser.
                 </p>
                 <p className="home-body mt-3">
                   What can&apos;t be safe is refused when the program starts, with the reason. Checked in a real Chrome. Every line covered.
@@ -1763,7 +1763,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/limit</span>
                 </div>
                 <p className="home-body mt-3">
-                  At most so many in a time: logins, requests, mails. If you know Laravel&apos;s <code>RateLimiter</code>, you know this one.
+                  At most so many in a time: logins, requests, mails. It says who may go on, and how long the others have to wait.
                 </p>
                 <p className="home-body mt-3">
                   It says no, or waits for its turn, or counts how many run at once. One program keeps the count in memory, and several share it. Every line covered.
@@ -1789,7 +1789,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/throttle</span>
                 </div>
                 <p className="home-body mt-3">
-                  Limits for the routes of a web server: who comes too often gets a 429. It&apos;s Laravel&apos;s <code>throttle</code> middleware.
+                  Limits for the routes of a web server: who comes too often gets a 429.
                 </p>
                 <p className="home-body mt-3">
                   It counts by address, by a header such as an API key, or by what your function says. The answer tells when to come back, in the headers browsers and tools know. Every line covered.
@@ -1815,7 +1815,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/retry</span>
                 </div>
                 <p className="home-body mt-3">
-                  Tries again, with pauses, when a service is down for a moment. It starts where Laravel&apos;s retry() stops.
+                  Tries again, with pauses, when a service is down for a moment. The pauses can grow, and are spread so that a thousand programs don&apos;t come back at once.
                 </p>
                 <p className="home-body mt-3">
                   A budget keeps your new tries from making an outage worse, and a breaker stops asking for a while. Only failures that can pass are tried again. Every line covered by tests.
@@ -1867,7 +1867,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/httpmock</span>
                 </div>
                 <p className="home-body mt-3">
-                  Pretends to be the servers your program calls, for its tests. In Laravel, this is Http::fake().
+                  Pretends to be the servers your program calls, for its tests. No network, and no real server to start.
                 </p>
                 <p className="home-body mt-3">
                   Your program doesn&apos;t change, and no request gets out by accident. It can also record a real server once and play it back, without the passwords. Every line covered by tests.
@@ -1893,7 +1893,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/template</span>
                 </div>
                 <p className="home-body mt-3">
-                  Blade templates, as Laravel writes them: layouts, components, loops, conditions and escaping, for pages, emails and SMS. A template can&apos;t run code or read files.
+                  Templates in the Blade style: layouts, components, loops, conditions and escaping, for pages, emails and SMS. A template can&apos;t run code or read files.
                 </p>
                 <p className="home-body mt-3">
                   Money and dates the Quebec way by default, 80 functions and your own, and errors that name the line and the column. Every line covered.
@@ -1947,7 +1947,7 @@ fn main() -> ! {
                 <p className="home-body mt-3">
                   Sending email, written in BinX: a message built once and sent by SMTP, Amazon SES, Mailgun, Postmark, Resend, SendGrid, Mailchimp
                   Transactional, Brevo, Mailjet, SparkPost, MailerSend, Gmail or Microsoft 365, with failover between them, set up from{" "}
-                  <code className="font-mono">.env</code> with Laravel&apos;s variable names. Bodies from HTML, text or Markdown files with Blade-style
+                  <code className="font-mono">.env</code>. Bodies from HTML, text or Markdown files with Blade-style
                   placeholders, attachments, inline images, DKIM signatures (RSA and Ed25519).
                 </p>
                 <p className="home-body mt-3">
@@ -2026,7 +2026,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/ip</span>
                 </div>
                 <p className="home-body mt-3">
-                  Addresses, networks, and sets and tables of them. In Laravel, Symfony&apos;s IpUtils does part of this.
+                  Addresses, networks, and sets and tables of them.
                 </p>
                 <p className="home-body mt-3">
                   It sees through the ways to hide a private address, so a server doesn&apos;t fetch its own secrets for a visitor. Compared with Go, Python and Node. Every line covered.
@@ -2170,7 +2170,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/migrate</span>
                 </div>
                 <p className="home-body mt-3">
-                  Database migrations on PostgreSQL, MySQL, MariaDB and SQLite, like Laravel&apos;s migrations and Go&apos;s goose: SQL files or BinX functions,
+                  Database migrations on PostgreSQL, MySQL, MariaDB and SQLite: SQL files or BinX functions,
                   up, down, rollback by batch, fresh, status, seeders, schema dumps and squashing.
                 </p>
                 <p className="home-body mt-3">
@@ -2196,7 +2196,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/cache</span>
                 </div>
                 <p className="home-body mt-3">
-                  Values that are slow to get, kept for a while for all the processes of a program, like Laravel&apos;s Cache. Tags, locks, counters and limits.
+                  Values that are slow to get, kept for a while for all the processes of a program. Tags, locks, counters and limits.
                 </p>
                 <p className="home-body mt-3">
                   When 100 processes ask for the same missing value, one computes it and the others wait for the answer. Reading a value takes 34 nanoseconds on an Apple M1. Every line covered.
@@ -2229,8 +2229,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/queue</span>
                 </div>
                 <p className="home-body mt-3">
-                  Background jobs that survive restarts, stored in PostgreSQL, MySQL, SQLite or Redis, like Laravel&apos;s queues, Elixir&apos;s Oban and
-                  Go&apos;s River. A job pushed inside a transaction exists only if the transaction commits, workers wake the moment it&apos;s pushed, and two
+                  Background jobs that survive restarts, stored in PostgreSQL, MySQL, SQLite or Redis. A job pushed inside a transaction exists only if the transaction commits, workers wake the moment it&apos;s pushed, and two
                   workers never take the same job.
                 </p>
                 <p className="home-body mt-3">
@@ -2459,7 +2458,7 @@ fn main() -> ! {
                   file, over TLS.
                 </p>
                 <p className="home-body mt-3">
-                  Reconnects on its own, keeping what was published meanwhile, and follows the servers its cluster announces, like the Go and Rust clients.
+                  Reconnects on its own, keeping what was published meanwhile, and follows the servers its cluster announces.
                   Every line covered, against NATS 2.10, 2.11 and 2.12.
                 </p>
                 <a href="https://github.com/binx-packages/nats" className="home-link mt-5 inline-flex items-center gap-1">
@@ -2481,7 +2480,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/cron</span>
                 </div>
                 <p className="home-body mt-3">
-                  Work at certain hours, like Laravel&apos;s scheduler, inside your own program: no line in the server&apos;s crontab.
+                  Work at certain hours, inside your own program: no line in the server&apos;s crontab.
                 </p>
                 <p className="home-body mt-3">
                   On the night when the clocks change, a job at 02:30 is neither lost nor run twice. It says a rule in words, and when it comes next. Every line covered.
@@ -2546,7 +2545,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/oauth</span>
                 </div>
                 <p className="home-body mt-3">
-                  Signing in with Google, GitHub, Microsoft, Apple or a company&apos;s account, like Laravel Socialite: two routes and a few lines. 15 providers by name.
+                  Signing in with Google, GitHub, Microsoft, Apple or a company&apos;s account: two routes and a few lines. 15 providers by name.
                 </p>
                 <p className="home-body mt-3">
                   The safe way is the default, and nothing has to be remembered. Tried with real servers, and with each attack that the standard describes. Every line covered.
@@ -2601,7 +2600,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/otp</span>
                 </div>
                 <p className="home-body mt-3">
-                  The 6-digit codes that a phone shows, for signing in. In Laravel, Fortify does this.
+                  The 6-digit codes that a phone shows, for signing in. It makes the secret, its link for a QR code, and refuses a code that was already used.
                 </p>
                 <p className="home-body mt-3">
                   No code works twice, and no error message has a secret in it. Recovery codes on paper too. Checked with the standards&apos; own numbers. Every line covered.
@@ -2767,7 +2766,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/toml</span>
                 </div>
                 <p className="home-body mt-3">
-                  TOML settings files, like Cargo&apos;s: read one into your own type, or change a single value while every comment and space stays as it was.
+                  TOML settings files: read one into your own type, or change a single value while every comment and space stays as it was.
                 </p>
                 <p className="home-body mt-3">
                   It passes all 785 cases of the official TOML test suite, and names every wrong value at once, with its line. Every line covered.
@@ -2793,10 +2792,10 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/ini</span>
                 </div>
                 <p className="home-body mt-3">
-                  Simple settings files: .ini, .cfg, .gitconfig, .properties and php.ini. In PHP, parse_ini_string reads them.
+                  Simple settings files: .ini, .cfg, .gitconfig, .properties and php.ini.
                 </p>
                 <p className="home-body mt-3">
-                  They fill your own types, and a change keeps the comments and the order of the file. It reads as PHP, Python, Git and Java do, compared on more than 13,000 files. Every line covered by tests.
+                  They fill your own types, and a change keeps the comments and the order of the file. Each dialect is read as the program that owns it reads it, compared on more than 13,000 files. Every line covered by tests.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-4">
                   <a href="https://github.com/binx-packages/ini" className="home-link inline-flex items-center gap-1">
@@ -2845,7 +2844,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/csv</span>
                 </div>
                 <p className="home-body mt-3">
-                  Files of rows, as spreadsheets and banks give them, into your types and back. In PHP this is <code>league/csv</code> or Laravel Excel.
+                  Files of rows, as spreadsheets and banks give them, into your types and back.
                 </p>
                 <p className="home-body mt-3">
                   It says which line and column is wrong, guesses the format when asked, and reads files bigger than the memory. It reads over a gigabyte a second. Every line covered.
@@ -2981,7 +2980,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/files</span>
                 </div>
                 <p className="home-body mt-3">
-                  Many files at once: find them, copy or move whole folders, compare, add up their sizes. Like Laravel&apos;s <code>File</code> and Symfony&apos;s <code>Finder</code>.
+                  Many files at once: find them, copy or move whole folders, compare, add up their sizes.
                 </p>
                 <p className="home-body mt-3">
                   A copy never leaves half a file, and removing a folder never reaches what a link leads to. It knows your <code>.gitignore</code>. Every line covered.
@@ -3085,7 +3084,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/zip</span>
                 </div>
                 <p className="home-body mt-3">
-                  ZIP archives, written in BinX: read, list, extract and write the format of feed downloads, office files and every &ldquo;download all&rdquo; button. ZIP64 for archives over 4 GB, deflate, UTF-8 names, times, Unix modes and traditional encryption, read and written the way Python&apos;s zipfile and Info-ZIP expect.
+                  ZIP archives, written in BinX: read, list, extract and write the format of feed downloads, office files and every &ldquo;download all&rdquo; button. ZIP64 for archives over 4 GB, deflate, UTF-8 names, times, Unix modes and traditional encryption. What it writes, the usual tools open.
                 </p>
                 <p className="home-body mt-3">
                   Safe by default: no zip slip, no zip bombs, every CRC and offset checked before use, and big entries extracted to disk as they&apos;re decompressed. Tested on thousands of damaged archives; every line covered.
@@ -3382,7 +3381,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/inflect</span>
                 </div>
                 <p className="home-body mt-3">
-                  Words, like Laravel&apos;s Str: plurals and singulars in 16 languages, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
+                  Words in the shape you need: plurals and singulars in 16 languages, snake_case and its cousins, a type&apos;s table, slugs, and slugs nobody has yet.
                 </p>
                 <p className="home-body mt-3">
                   Tested on 4,699 nouns, and on 1,500 names against Rust&apos;s heck. You can add your own words, or a whole language. Every line covered.
@@ -3408,7 +3407,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/humanize</span>
                 </div>
                 <p className="home-body mt-3">
-                  Values the way people say them, like Carbon&apos;s diffForHumans and Laravel&apos;s Number: sizes, times, numbers, money and lists, in 6 languages and 16 regions. It reads sizes, lengths of time and numbers back too.
+                  Values the way people say them: sizes, times, numbers, money and lists, in 6 languages and 16 regions. It reads sizes, lengths of time and numbers back too.
                 </p>
                 <p className="home-body mt-3">
                   Whole numbers and Decimals are written exactly, never through a float. Compared with ICU, go-humanize and Carbon on values taken at random. Every line covered.
@@ -3441,7 +3440,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/bignum</span>
                 </div>
                 <p className="home-body mt-3">
-                  Whole numbers of any size, exact fractions, and floats of any precision. PHP has <code>bcmath</code> and <code>gmp</code> for this.
+                  Whole numbers of any size, exact fractions, and floats of any precision.
                 </p>
                 <p className="home-body mt-3">
                   Two numbers of 100,000 digits multiply in under a millisecond. Checked against Python and Go on every run of its tests. Every line covered.
@@ -3597,7 +3596,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/qr</span>
                 </div>
                 <p className="home-body mt-3">
-                  QR codes for a page, a poster or a terminal. In Laravel, simple-qrcode does this.
+                  QR codes for a page, a poster or a terminal.
                 </p>
                 <p className="home-body mt-3">
                   SVG, PNG and EPS, with your colors and a logo that can&apos;t hide too much. A link takes 11 microseconds, 7 times faster than in Rust. Every line covered.
@@ -3708,7 +3707,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/terminal</span>
                 </div>
                 <p className="home-body mt-3">
-                  Colors, tables, progress bars and questions, like Laravel Prompts. Menus with a search, forms with a way back, and tables that grow while they show.
+                  Colors, tables, progress bars and questions. Menus with a search, forms with a way back, and tables that grow while they show.
                 </p>
                 <p className="home-body mt-3">
                   Tested in real terminals, with real keys. Text from a visitor can&apos;t send codes to your screen. Every line covered.
@@ -3734,7 +3733,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/log</span>
                 </div>
                 <p className="home-body mt-3">
-                  The log of a program, as you know it from Laravel: levels, values on a line, a new file each day, old files packed and removed. For people, as JSON or as logfmt.
+                  The log of a program: levels, values on a line, a new file each day, old files packed and removed. For people, as JSON or as logfmt.
                 </p>
                 <p className="home-body mt-3">
                   Passwords and keys are hidden by themselves, a visitor&apos;s text can&apos;t fake a line, and a full disk doesn&apos;t stop the program. Every line covered.

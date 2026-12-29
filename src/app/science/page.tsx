@@ -16,17 +16,17 @@ import microscopeCells from "../../../public/images/microscope-cells.webp";
 
 export const metadata: Metadata = {
   title: "Science",
-  description: "BinX for research: DNA, epidemiology, simulations. As readable as Python, as fast as C, and safe.",
+  description: "BinX for research: DNA, epidemiology, simulations. Code a researcher can read, at the speed research needs, and safe.",
 };
 
 const WHY = [
   {
-    title: "C speed, Python readability",
-    text: "Scientists write the slow part in Python and wait for someone to rewrite it in C. BinX code is the fast version: it compiles to native code, and number-crunching goes through LLVM, the optimizer behind C and Rust.",
+    title: "The readable version is the fast one",
+    text: "The code you write to explore an idea is the code that runs on all the data: nobody has to rewrite it later. BinX compiles to native code, and number-crunching goes through LLVM, one of the best optimizers there is.",
   },
   {
     title: "Wrong answers can't hide",
-    text: "In C, an overflow or a read past the end of an array silently produces results that look right. BinX stops at the exact line instead, so a bug can't end up in a paper.",
+    text: "An overflow, or a read past the end of an array, can silently produce results that look right. BinX stops at the exact line instead, so a bug can't end up in a paper.",
   },
   {
     title: "Every core, without threads",
@@ -109,7 +109,7 @@ export default async function SciencePage() {
 
       <PageHero
         eyebrow="BinX for research"
-        title="Reads like Python. Runs like C."
+        title="Easy to read. Fast to run."
         lede="Genomics, epidemiology, statistics and simulations are mostly loops over numbers and text. That is exactly what BinX does fast, safely, and on every core."
         actions={
           <>
