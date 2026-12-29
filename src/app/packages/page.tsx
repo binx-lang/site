@@ -1,4 +1,4 @@
-import { Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost } from "lucide-react";
+import { Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1148,6 +1148,33 @@ fn main() -> ! {
   let best = 'max_by(orders, &total).{to: city, paid: total}'
   let top = jmespath.search(best, shop)
   print(top.encode())  // {"to":"Laval","paid":41.75}
+}`,
+    "binx",
+  );
+  const hclCode = await highlight(
+    `import fs
+import hcl
+
+type Cafe {
+  name: String
+  seats: Int = 20
+  street: String
+}
+
+type Settings {
+  city: String
+  cafe: List[Cafe]
+}
+
+fn main() -> ! {
+  // cafe "plateau" { seats = 24 ... }
+  let text = fs.read("cafes.hcl")
+  let settings: Settings = hcl.decode(text)
+  print(settings.cafe[0].seats)  // 24
+
+  // Changed, with its comments and its layout.
+  let doc = hcl.open(text).set("cafe.plateau.seats", 30)
+  fs.write("cafes.hcl", doc.text())
 }`,
     "binx",
   );
@@ -2881,6 +2908,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: dnsCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Blocks className="text-brand size-5" />
+                  <h3 className="me-auto">hcl</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/hcl</span>
+                </div>
+                <p className="home-body mt-3">
+                  The files of Terraform, Packer and Nomad: read into your own types, worked out, changed and written. Also for settings of your own that need a variable or a sum.
+                </p>
+                <p className="home-body mt-3">
+                  A change keeps the comments and the layout. The 102 usual functions are off until you allow them, and size, depth and work have limits, so a file from a stranger does no harm. A mistake says its line, its column and what to do. Every line covered by tests, on Linux and on a Mac.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/hcl" className="home-link inline-flex items-center gap-1">
+                    hcl <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hclCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
