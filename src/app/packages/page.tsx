@@ -3706,7 +3706,7 @@ fn main() -> ! {
                   <span className="home-tag">binx add github.com/binx-packages/kubernetes</span>
                 </div>
                 <p className="home-body mt-3">
-                  Talk to a Kubernetes cluster: read and change what is in it, follow what happens, run a command in a pod, and write controllers that keep things as they should be. What client-go and controller-runtime are for Go.
+                  Talk to a Kubernetes cluster: read and change what is in it, follow what happens, run a command in a pod, and write controllers that keep things as they should be.
                 </p>
                 <p className="home-body mt-3">
                   It comes with the 337 types of Kubernetes 1.38, and with a pretend cluster for your tests. It hasn&apos;t been tried against a real cluster yet: start with one that may break.
