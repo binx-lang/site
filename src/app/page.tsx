@@ -502,12 +502,6 @@ const MEMORY = [
 // What people ask before they trust a new language. "Not yet" is an answer too.
 const QUESTIONS = [
   {
-    ask: "Is it ready for production?",
-    answer: "Not yet. The first release, 0.1.0, is planned for January 2027. From then on, code that compiles keeps compiling.",
-    href: "/docs/stability",
-    more: "What is promised",
-  },
-  {
     ask: "Where does it run?",
     answer: "On Macs with Apple Silicon, and on Linux with ARM, Intel or AMD processors. Windows and Intel Macs come later.",
     href: "/docs/deploying",
