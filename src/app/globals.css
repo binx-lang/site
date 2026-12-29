@@ -673,12 +673,19 @@
 }
 .home-story-text {
   display: grid;
-  gap: 0.9em;
+  gap: 1.4em;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.55;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+/* The one paragraph that says why: it stands out from the others. */
+.home-story-lead {
   font-size: clamp(1.6rem, 4vw, 2.75rem);
   line-height: 1.22;
   font-weight: 600;
   letter-spacing: -0.03em;
-  text-wrap: pretty;
 }
 /* Each sentence lights up as it reaches the middle of the screen (browsers
    with scroll-driven animations; the others show it lit). */
@@ -1626,10 +1633,7 @@
   padding-bottom: 0;
 }
 .home-story-body > div + div .home-story-text {
-  padding-top: 1.2em;
-  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-  line-height: 1.35;
-  font-weight: 500;
+  padding-top: 1.4em;
   color: color-mix(in oklch, var(--foreground) 82%, var(--background));
 }
 .home-story-cut {

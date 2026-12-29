@@ -11,7 +11,7 @@ export function StoryTeaser() {
         I&apos;ve spent my whole career working with tools that make coding feel good. There is nothing quite like sitting down to write expressive, readable
         code that just flows out of your head.
       </p>
-      <p className="home-reveal">
+      <p className="home-reveal home-story-lead">
         Whenever I needed serious speed or heavy concurrency, though, I had to leave that behind for lower-level systems tools. They got the job done, but I
         always missed the joy of writing clean, effortless code. Eventually, I started wondering: <strong>why can&apos;t I have both?</strong>
       </p>
