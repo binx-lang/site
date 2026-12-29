@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, ShipWheel } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1214,6 +1214,31 @@ fn main() -> ! {
   let menus: Menus = storage.get('/storage/v1/b/menus-montreal/o')
   for m in menus.items {
     print("{m.name}: {m.size} bytes")
+  }
+}`,
+    "binx",
+  );
+  const kubernetesCode = await highlight(
+    `import kubernetes
+
+fn main() -> ! {
+  let cluster = kubernetes.connect()  // as kubectl finds it, or the pod it runs in
+
+  for pod in cluster.pods().labels({"app": "orders"}).list() {
+    print("{pod.metadata.name} on {pod.spec.nodeName ?? "no node yet"}")
+  }
+
+  // Three copies, and wait until they are ready.
+  let _ = cluster.deployments().scale_to("orders", 3)
+  let _ = cluster.deployments().wait_for("orders", 60_000, kubernetes.deployment_is_ready)
+
+  // Every change from now on, also after the connection was lost.
+  let changes = cluster.deployments().watch()
+  for change in changes.changes {
+    match change {
+      Applied(d) -> print("{d.metadata.name}: {d.status.readyReplicas ?? 0} ready")
+      _ -> {}
+    }
   }
 }`,
     "binx",
@@ -3667,6 +3692,32 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: gcpCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["kubernetes"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <ShipWheel className="text-brand size-5" />
+                  <h4 className="me-auto">kubernetes</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/kubernetes</span>
+                </div>
+                <p className="home-body mt-3">
+                  Talk to a Kubernetes cluster: read and change what is in it, follow what happens, run a command in a pod, and write controllers that keep things as they should be. What client-go and controller-runtime are for Go.
+                </p>
+                <p className="home-body mt-3">
+                  It comes with the 337 types of Kubernetes 1.38, and with a pretend cluster for your tests. It hasn&apos;t been tried against a real cluster yet: start with one that may break.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/kubernetes" className="home-link inline-flex items-center gap-1">
+                    kubernetes <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: kubernetesCode }} />
             </article>
                     ),
                   },
