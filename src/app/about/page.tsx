@@ -145,8 +145,8 @@ export default function AboutPage() {
             </p>
             <p className="home-sub">
               Decades later, that kid, now a developer, started writing it as <strong className="text-foreground">BinX</strong>, with a capital X, just to make
-              it a little more fun. When it was time to name a programming language, the name was already there. And since every language seems to pick an
-              animal, BinX&apos;s is a cat.
+              it a little more fun. When it was time to name a programming language, the name was already there. It fits, too:
+              quick, quiet, light on its feet, and it lands well when it falls.
             </p>
           </header>
         </div>
