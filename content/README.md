@@ -1,6 +1,6 @@
 # BinX
 
-**A simple, safe, fast programming language that compiles to native code.** As easy to read as a scripting language, as fast as C and Rust, and as good at concurrency as Erlang.
+**BinX is a language that's a pleasure to write, with the power to run millions of processes in very little memory.**
 
 ```
 import http
@@ -24,10 +24,10 @@ fn main() -> ! {
 
 `binx build server.bx` turns that into a single native program of a few hundred KB. It serves about 140,000 JSON requests per second on a laptop, using 2 to 7 MB of memory.
 
-- **Simple**: reads almost like English. Blocks use curly braces as in PHP, C, Rust and Go, types are inferred, and there's no `$` and no semicolons.
+- **Simple**: reads almost like English. Blocks use curly braces, types are inferred, and there's no `$` and no semicolons.
 - **Safe**: no null (only `T?` can be `none`, and the compiler makes you handle it), no SQL built from a visitor's text, no implicit conversions, values that never change behind your back, and overflow, division by zero and bad indexes caught. Your code can't touch raw memory, unless you turn the index checks off yourself.
-- **Fast and lean**: native machine code, with no garbage collector and no virtual machine. Code that only computes goes through LLVM, the optimizer behind C's clang and Rust.
-- **Massively concurrent**: millions of lightweight processes, as in Erlang and Go. A crash stops only its own process, so one bad request can't take a server down.
+- **Fast and lean**: native machine code, with no garbage collector and no virtual machine. Code that only computes goes through LLVM, one of the best optimizers there is.
+- **Massively concurrent**: millions of lightweight processes. A crash stops only its own process, so one bad request can't take a server down.
 
 ## How it compares
 
@@ -103,7 +103,7 @@ BinX is licensed under the [Apache License, Version 2.0](LICENSE): free to use, 
 
 ## Third-party code
 
-BinX's TLS (HTTPS) is [Mbed TLS](https://www.trustedfirmware.org/projects/mbed-tls/) 3.6, under the Apache-2.0 license: see [`runtime/mbedtls`](runtime/mbedtls) for its license, version and checksum, and the few lines BinX adds. It's compiled only into programs that use TLS. Ed25519 signatures come from [Monocypher](https://monocypher.org) 4.0.3, unchanged, under the BSD-2-Clause or CC0 license: see [`runtime/monocypher`](runtime/monocypher). What holds against quantum computers comes from [mlkem-native](https://github.com/pq-code-package/mlkem-native) and [mldsa-native](https://github.com/pq-code-package/mldsa-native) 2.1.0, unchanged, under the Apache-2.0 license: see [`runtime/mlkem`](runtime/mlkem) and [`runtime/mldsa`](runtime/mldsa). The [`sqlite` module](docs/sqlite.md) is [SQLite](https://sqlite.org) 3.55.0, unchanged and public domain, compiled only into programs that import it: see [`runtime/sqlite`](runtime/sqlite).
+BinX's TLS (HTTPS) is [Mbed TLS](https://www.trustedfirmware.org/projects/mbed-tls/) 3.6, under the Apache-2.0 license: see [`runtime/mbedtls`](runtime/mbedtls) for its license, version and checksum, and the few lines BinX adds. It's compiled only into programs that use TLS. Ed25519 signatures come from [Monocypher](https://monocypher.org) 4.0.3, unchanged, under the BSD-2-Clause or CC0 license: see [`runtime/monocypher`](runtime/monocypher). AES-GCM and ChaCha20-Poly1305 use assembler from [BoringSSL](https://boringssl.googlesource.com/boringssl), and X25519 from [s2n-bignum](https://github.com/awslabs/s2n-bignum), both under the Apache-2.0 license: see [`runtime/aead`](runtime/aead) and [`runtime/x25519`](runtime/x25519). What holds against quantum computers comes from [mlkem-native](https://github.com/pq-code-package/mlkem-native) and [mldsa-native](https://github.com/pq-code-package/mldsa-native) 2.1.0, unchanged, under the Apache-2.0 license: see [`runtime/mlkem`](runtime/mlkem) and [`runtime/mldsa`](runtime/mldsa). The [`sqlite` module](docs/sqlite.md) is [SQLite](https://sqlite.org) 3.55.0, unchanged and public domain, compiled only into programs that import it: see [`runtime/sqlite`](runtime/sqlite).
 
 ## Security
 

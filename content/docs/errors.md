@@ -1200,13 +1200,13 @@ error: `select` is a reserved word in edition 2027
   |
 2 |   let select = 1
   |       ^^^^^^
-  = help: edition 2027 keeps `select` for a feature to come (waiting on several channels at once, as in Go); rename it, for example to `select_` (`binx upgrade --fix` renames it everywhere)
+  = help: edition 2027 keeps `select` for a feature to come (waiting on several channels at once); rename it, for example to `select_` (`binx upgrade --fix` renames it everywhere)
 error: `select` is a reserved word in edition 2027
  --> app.bx:3:9
   |
 3 |   print(select)
   |         ^^^^^^
-  = help: edition 2027 keeps `select` for a feature to come (waiting on several channels at once, as in Go); rename it, for example to `select_` (`binx upgrade --fix` renames it everywhere)
+  = help: edition 2027 keeps `select` for a feature to come (waiting on several channels at once); rename it, for example to `select_` (`binx upgrade --fix` renames it everywhere)
 
 2 names use a word reserved in edition 2027: `binx upgrade --fix` renames them
 ```
@@ -1229,13 +1229,13 @@ error: `unsafe` is a reserved word in edition 2027
   |
 1 | fn copy(unsafe: Int) -> Int {
   |         ^^^^^^
-  = help: edition 2027 keeps `unsafe` for a feature to come (direct memory access for hardware, as in Rust and Go); rename it, for example to `unsafe_` (`binx upgrade --fix` renames it everywhere)
+  = help: edition 2027 keeps `unsafe` for a feature to come (direct memory access for hardware); rename it, for example to `unsafe_` (`binx upgrade --fix` renames it everywhere)
 error: `unsafe` is a reserved word in edition 2027
  --> app.bx:2:3
   |
 2 |   unsafe
   |   ^^^^^^
-  = help: edition 2027 keeps `unsafe` for a feature to come (direct memory access for hardware, as in Rust and Go); rename it, for example to `unsafe_` (`binx upgrade --fix` renames it everywhere)
+  = help: edition 2027 keeps `unsafe` for a feature to come (direct memory access for hardware); rename it, for example to `unsafe_` (`binx upgrade --fix` renames it everywhere)
 
 2 names use a word reserved in edition 2027: `binx upgrade --fix` renames them
 ```
@@ -11502,6 +11502,72 @@ error: this has text that the program didn't write, and `Conn.query` reads it as
    = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
 ```
 
+### this has text that the program didn't write, and `find` reads it as code
+
+```binx
+// A function that calls itself, and one day gives the text as it came.
+import os
+
+@code(query)
+fn find(query: String) {
+  print(query)
+}
+
+fn dots(n: Int, text: String) -> String {
+  n == 0 ? text : dots(n - 1, "{text}.")
+}
+
+fn main() {
+  find(dots(2, os.args().join(" ")))
+}
+```
+
+```text
+error: this has text that the program didn't write, and `find` reads it as code
+  --> app.bx:14:8
+   |
+14 |   find(dots(2, os.args().join(" ")))
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: give it apart from the code, as a value. If you know this text is safe (a file you wrote), a function marked `@trusted(code)` says so
+```
+
+### this has text that the program didn't write, and `find` reads it as code
+
+```binx
+// Two that call each other: the text passes through both, and through a third.
+import os
+
+@code(query)
+fn find(query: String) {
+  print(query)
+}
+
+fn odd(n: Int, a: String, b: String) -> String {
+  n == 0 ? "x" : even(n - 1, b, a)
+}
+
+fn even(n: Int, a: String, b: String) -> String {
+  n == 0 ? last(n, a, b) : odd(n - 1, b, a)
+}
+
+fn last(n: Int, a: String, b: String) -> String {
+  n > 5 ? odd(n, a, b) : b
+}
+
+fn main() {
+  find(odd(3, "mine", os.args().join(" ")))
+}
+```
+
+```text
+error: this has text that the program didn't write, and `find` reads it as code
+  --> app.bx:22:8
+   |
+22 |   find(odd(3, "mine", os.args().join(" ")))
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: give it apart from the code, as a value. If you know this text is safe (a file you wrote), a function marked `@trusted(code)` says so
+```
+
 ## Code structure
 
 ### expected `)` to close the argument list, found `}`
@@ -14995,6 +15061,38 @@ error: `slug` is not declared
 6 |   show("/posts/{slug}")
   |                 ^^^^
   = help: a route's path goes in single quotes, where `{slug}` stays as written: `'/posts/{slug}'`; in double quotes it's the value of a variable
+```
+
+### a part of `order` can't change while it may be a failure
+
+```binx
+type Order {
+  city: String
+}
+
+fn find(id: Int) -> Order! {
+  Order("Montreal")
+}
+
+fn moved() -> Order! {
+  var order: Order! = Order("Quebec")
+  order = find(1)
+  order.city = "Laval"
+  order
+}
+
+fn main() -> ! {
+  print(moved()?.city)
+}
+```
+
+```text
+error: a part of `order` can't change while it may be a failure
+  --> app.bx:12:3
+   |
+12 |   order.city = "Laval"
+   |   ^^^^^^^^^^
+   = help: take the value out into a `var`, which passes a failure up, change that one, and put it back
 ```
 
 ## tags

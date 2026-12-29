@@ -2954,8 +2954,8 @@ fn main() -> ! {
                   Totalling 2 GB of mainframe records (21.5 million): 0.28 s in a BinX build with every check on, 10.79 s in GnuCOBOL, with the same totals. 38
                   times faster.
                 </p>
-                <Link href="/roadmap" className="home-link mt-5 inline-flex items-center gap-1">
-                  The COBOL replacement plan <ArrowRight className="size-4" />
+                <Link href="/docs/use-cases#a-modern-replacement-for-cobol" className="home-link mt-5 inline-flex items-center gap-1">
+                  Replacing COBOL with BinX <ArrowRight className="size-4" />
                 </Link>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cobolCode }} />

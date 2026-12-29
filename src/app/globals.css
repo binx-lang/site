@@ -2195,6 +2195,72 @@ a.home-card:hover {
   color: var(--foreground);
 }
 
+/* The roadmap: one heading per stage beside its entries, two to a row. */
+.home-road-stage {
+  display: grid;
+  gap: 2rem 3.5rem;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--border);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  scroll-margin-top: 5rem;
+}
+.home-road-stage[hidden] {
+  display: none;
+}
+.home-road-stage > header h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.home-road-stage > header p {
+  margin-top: 0.6rem;
+}
+.home-road-stage > ul {
+  display: grid;
+  align-content: start;
+  gap: 2rem 2.5rem;
+}
+.home-road-stage h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.home-road-text {
+  margin-top: 0.4rem;
+  line-height: var(--page-leading);
+  color: var(--muted-foreground);
+}
+.home-road-text a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.home-road-text a:hover {
+  color: var(--foreground);
+}
+.home-road-rest {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+@media (min-width: 640px) {
+  .home-road-stage > ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .home-road-stage {
+    grid-template-columns: 15rem 1fr;
+  }
+  .home-road-stage > header {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+  }
+}
+
 /* The playground: its title above the editor, kept short so the editor
    keeps the screen. */
 .home-playground-head {
