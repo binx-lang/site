@@ -508,6 +508,13 @@ const QUESTIONS = [
     more: "Deploying",
   },
   {
+    ask: "Does it work in my editor?",
+    answer:
+      "Yes: VS Code, Neovim, Helix, and any other editor that speaks the Language Server Protocol. Errors show as you type, and autocomplete knows your own types. Both come from the compiler itself, so your editor and your build always say the same.",
+    href: "/docs/editors#setting-it-up",
+    more: "Setting up your editor",
+  },
+  {
     ask: "How do I work with a database?",
     answer:
       "You write SQL, and the rows fill your own types. A value written inside the SQL travels apart from it, which is what stops SQL injection. BinX reads your migrations when it compiles, so a misspelled column stops the build. SQLite is built in; PostgreSQL and MySQL are packages, with pools and transactions. There is no ORM yet.",
