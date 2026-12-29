@@ -1218,6 +1218,35 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const mongodbCode = await highlight(
+    `import mongodb.{Document, Id}
+
+#[Document(collection: "cafes")]
+type Cafe {
+  #[Id]
+  id: String = ""
+  name: String = ""
+  seats: Int = 0
+  tags: List[String] = []
+}
+
+fn main() -> ! {
+  let shop = mongodb.connect("mongodb://localhost:27017").database("shop")
+  let cafes = Cafe.on(shop)
+
+  let _ = cafes.insert(Cafe(name: "Café Olimpico", seats: 40))
+
+  // What a visitor types is always a value, never a command.
+  let big = mongodb.all().at_least("seats", 30)
+  for cafe in cafes.find(big).sort("name").limit(10).all() {
+    print("{cafe.name}: {cafe.seats} seats")
+  }
+
+  let more = mongodb.change().add("seats", 5).push("tags", "patio")
+  let _ = cafes.update(mongodb.equals("name", "Café Olimpico"), more)
+}`,
+    "binx",
+  );
   const kubernetesCode = await highlight(
     `import kubernetes
 
@@ -2152,6 +2181,32 @@ fn main() -> ! {
                 </a>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mysqlCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["mongodb"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Database className="text-brand size-5" />
+                  <h4 className="me-auto">mongodb</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/mongodb</span>
+                </div>
+                <p className="home-body mt-3">
+                  Your own types as MongoDB documents. Filters, changes and pipelines have a function for each operator, and what a visitor types is always a
+                  value, so it can&apos;t become a command.
+                </p>
+                <p className="home-body mt-3">
+                  It follows replica sets and sharded clusters by itself, and tries again when a server steps down, without writing twice. Transactions, streams
+                  of changes and files of any size are here too. Tested against MongoDB 6, 7 and 8, every line covered.
+                </p>
+                <a href="https://github.com/binx-packages/mongodb" className="home-link mt-5 inline-flex items-center gap-1">
+                  The mongodb package <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mongodbCode }} />
             </article>
                     ),
                   },
