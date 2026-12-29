@@ -1,4 +1,4 @@
-import { Activity, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost } from "lucide-react";
+import { Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1148,6 +1148,29 @@ fn main() -> ! {
   let best = 'max_by(orders, &total).{to: city, paid: total}'
   let top = jmespath.search(best, shop)
   print(top.encode())  // {"to":"Laval","paid":41.75}
+}`,
+    "binx",
+  );
+  const watchCode = await highlight(
+    `import watch
+
+fn main() -> ! {
+  let changes = watch.tree("orders").only(["*.json"]).start()
+  spawn follow("app.log")
+
+  for batch in changes.batches {
+    for change in batch.changes {
+      print(change.text())
+      // made: orders/montreal.json
+    }
+  }
+}
+
+// The lines of a log as it grows, also after it's rotated.
+fn follow(path: String) -> ! {
+  for line in watch.tail(path).start().lines {
+    print(line?.text)
+  }
 }`,
     "binx",
   );
@@ -2858,6 +2881,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: dnsCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Eye className="text-brand size-5" />
+                  <h3 className="me-auto">watch</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/watch</span>
+                </div>
+                <p className="home-body mt-3">
+                  Know when files change, and follow a log as it grows: for tools that rebuild, folders where orders arrive, and settings that are read again.
+                </p>
+                <p className="home-body mt-3">
+                  Whole folders, with patterns and .gitignore. A save, a rename or a hundred files at once are told as you would say it. A log goes on after it&apos;s rotated or emptied, and a folder that is removed is followed again when it comes back. Every line covered by tests, on Linux and on a Mac.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/watch" className="home-link inline-flex items-center gap-1">
+                    watch <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: watchCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
