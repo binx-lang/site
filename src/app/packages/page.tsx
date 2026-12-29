@@ -1,4 +1,4 @@
-import { Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter } from "lucide-react";
+import { Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1167,6 +1167,23 @@ fn main() -> ! {
   let filter = search.words_with(["casino", "loterie"], how)
   print(filter.mask("Un CASINO à Laval", "*"))
   // Un ****** à Laval
+}`,
+    "binx",
+  );
+  const brotliCode = await highlight(
+    `import brotli
+
+fn main() -> ! {
+  let page = "<li>Poutine, 12.50 $</li>\\n".repeat(500).to_bytes()
+  let small = brotli.compress(page)
+  print("{page.len()} bytes, {small.len()} sent")  // 13000 bytes, 41 sent
+
+  // Data from a stranger never grows past the limit you give.
+  let back = brotli.decompress_up_to(small, 5 * brotli.MB)?
+  assert_eq(back, page)
+
+  // Does this browser take brotli?
+  print(brotli.accepted("gzip, deflate, br"))  // true
 }`,
     "binx",
   );
@@ -2969,6 +2986,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: searchCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Shrink className="text-brand size-5" />
+                  <h3 className="me-auto">brotli</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/brotli</span>
+                </div>
+                <p className="home-body mt-3">
+                  The compression every browser reads: web pages and files come out smaller than with gzip. Whole or in pieces, from the quickest quality to the smallest, and with an older version of a file as the dictionary, so only what changed is sent.
+                </p>
+                <p className="home-body mt-3">
+                  A few bytes from a stranger can hold gigabytes, so there is a limit from the start. What it writes and reads was compared with the libraries of Google, Go and Rust, also on hundreds of thousands of damaged pieces. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/brotli" className="home-link inline-flex items-center gap-1">
+                    brotli <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: brotliCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
