@@ -1,4 +1,4 @@
-import { Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1184,6 +1184,25 @@ fn main() -> ! {
 
   // Does this browser take brotli?
   print(brotli.accepted("gzip, deflate, br"))  // true
+}`,
+    "binx",
+  );
+  const matrixCode = await highlight(
+    `import matrix
+
+fn main() -> ! {
+  // Three receipts, only their totals. What does each thing cost?
+  let bought = matrix.rows([
+    [2, 1, 0],  // 2 lattes, 1 croissant
+    [1, 0, 3],  // 1 latte, 3 bagels
+    [0, 2, 2],
+  ])
+  let prices = bought.solve_list([14.25, 12.75, 12.5])?
+  dump(prices)  // [5.25, 3.75, 2.5]
+
+  // A big product takes several cores by itself.
+  let a = matrix.random(1000, 1000, 7)
+  print(a.multiply(a).row_count())  // 1000
 }`,
     "binx",
   );
@@ -3007,6 +3026,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: brotliCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Grid3x3 className="text-brand size-5" />
+                  <h3 className="me-auto">matrix</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/matrix</span>
+                </div>
+                <p className="home-body mt-3">
+                  Tables of numbers that you calculate with as a whole: add them, multiply them, find the prices behind a few totals, or what goes together in your data. For statistics, pictures, sound, games and machine learning.
+                </p>
+                <p className="home-body mt-3">
+                  Big products use several cores by themselves, and huge tables that are mostly empty keep only what is there. 502 answers were compared with those of Go&apos;s and Rust&apos;s libraries. The README begins with what a matrix is. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/matrix" className="home-link inline-flex items-center gap-1">
+                    matrix <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: matrixCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
