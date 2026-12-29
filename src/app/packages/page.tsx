@@ -1,4 +1,4 @@
-import { Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks } from "lucide-react";
+import { Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1148,6 +1148,25 @@ fn main() -> ! {
   let best = 'max_by(orders, &total).{to: city, paid: total}'
   let top = jmespath.search(best, shop)
   print(top.encode())  // {"to":"Laval","paid":41.75}
+}`,
+    "binx",
+  );
+  const searchCode = await highlight(
+    `import search
+
+fn main() -> ! {
+  let says = "Poutine & café à Laval"
+  print(search.highlight(says, ["laval", "café"]))
+  // Poutine &amp; <mark>café</mark> à <mark>Laval</mark>
+
+  let names = {"Mtl": "Montréal", "Qc": "Québec"}
+  print(search.replace("Mtl, Qc", names))  // Montréal, Québec
+
+  // Thousands of words, built once, found in one pass.
+  let how = search.Options(ignore_case: true, whole_words: true)
+  let filter = search.words_with(["casino", "loterie"], how)
+  print(filter.mask("Un CASINO à Laval", "*"))
+  // Un ****** à Laval
 }`,
     "binx",
   );
@@ -2929,6 +2948,27 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: hclCode }} />
+            </article>
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Highlighter className="text-brand size-5" />
+                  <h3 className="me-auto">search</h3>
+                  <span className="home-tag">binx add github.com/binx-packages/search</span>
+                </div>
+                <p className="home-body mt-3">
+                  Finds one word or thousands of them in a single pass over the text. Then it replaces them, splits on them, hides them or marks them for a results page. Also on streams and on files too big for memory.
+                </p>
+                <p className="home-body mt-3">
+                  5,000 words are found in 10 MB of text in 20 milliseconds, and no text, however nasty, makes it slow. Replacing never cuts an é in half. The answers are checked against other libraries on thousands of random texts. Every line covered by tests.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/search" className="home-link inline-flex items-center gap-1">
+                    search <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: searchCode }} />
             </article>
             <article className="home-pkg" data-reveal="">
               <div className="home-pkg-text">
