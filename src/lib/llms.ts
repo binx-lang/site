@@ -36,7 +36,7 @@ export function llms(origin: string): string {
 
   return `# BinX
 
-> BinX is a compiled programming language (.bx files) with PHP-like syntax, no null, no exceptions and Erlang-style processes. It compiles to one native executable. This file is for AI assistants: read it before writing BinX. The rules below are the ones code written from habit (PHP, JavaScript, Go, Rust, Python) gets wrong; follow them and the code compiles on the first try.
+> BinX is a compiled programming language (.bx files) with curly braces, no semicolons, no null, no exceptions, and lightweight processes that share nothing. It compiles to one native executable. This file is for AI assistants: read it before writing BinX. The rules below are the ones code written from habit (PHP, JavaScript, Go, Rust, Python) gets wrong; follow them and the code compiles on the first try.
 
 Everything in one file: ${origin}/llms-full.txt
 Try code in the browser: ${origin}/playground
