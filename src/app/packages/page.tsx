@@ -1312,6 +1312,22 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const quicCode = await highlight(
+    `import http
+import quic
+
+fn menu(_req: http.Request) -> http.Response {
+  http.json(["poutine", "bagel", "smoked meat"])
+}
+
+fn main() -> ! {
+  let app = http.routes().get('/menu', menu)
+
+  // HTTPS and HTTP/3, on the same port, with the same routes.
+  quic.serve(443, "cert.pem", "key.pem", app.answer)
+}`,
+    "binx",
+  );
   const openapiCode = await highlight(
     `import http
 import openapi.{Property, Schema}
@@ -1817,6 +1833,34 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: grpcCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["quic"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Zap className="text-brand size-5" />
+                  <h4 className="me-auto">quic</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/quic</span>
+                </div>
+                <p className="home-body mt-3">
+                  HTTP/3 for the web server you already have: one line, the same port and the same routes. A lost packet holds up only its own request, and a phone
+                  that moves from Wi-Fi to mobile data keeps its connection.
+                </p>
+                <p className="home-body mt-3">
+                  QUIC itself is here too, for clients, servers and protocols of your own. Always encrypted, with limits on what each visitor may take. Every line
+                  covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/quic" className="home-link inline-flex items-center gap-1">
+                    quic <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: quicCode }} />
             </article>
                     ),
                   },
