@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, ShipWheel } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1269,6 +1269,27 @@ fn main() -> ! {
       _ -> {}
     }
   }
+}`,
+    "binx",
+  );
+  const sshCode = await highlight(
+    `import ssh
+
+fn main() -> ! {
+  // Your keys, and the server's own checked against known_hosts.
+  let web = ssh.connect("deploy@web1.example.ca")
+
+  let space = web.run("df -h /srv")
+  print(space.output())
+
+  // Each file appears there only when all of it has arrived.
+  let sent = web.files().upload_folder("menus", "/srv/cafe/menus")
+  print("{sent.files} files, {sent.bytes} bytes")
+
+  // A database that only that server can reach, here on port 5433.
+  let tunnel = web.tunnel("5433", "db.example.ca:5432")
+  tunnel.close()
+  web.close()
 }`,
     "binx",
   );
@@ -3773,6 +3794,34 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: kubernetesCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["ssh"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <PlugZap className="text-brand size-5" />
+                  <h4 className="me-auto">ssh</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/ssh</span>
+                </div>
+                <p className="home-body mt-3">
+                  Work on other computers over SSH: run programs there, move files and whole folders, and reach what only that computer can reach. The server&apos;s
+                  key is always checked before anything is sent.
+                </p>
+                <p className="home-body mt-3">
+                  Write SSH servers of your own too, with the rules for who may come in and what they may do. Tested against OpenSSH in both directions, every line
+                  covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/ssh" className="home-link inline-flex items-center gap-1">
+                    ssh <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: sshCode }} />
             </article>
                     ),
                   },
