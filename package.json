@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "sync": "node scripts/sync-content.mjs",
+    "packages": "node scripts/packages.mjs",
     "predev": "node scripts/sync-content.mjs",
     "dev": "next dev -p 2999",
     "prebuild": "node scripts/sync-content.mjs",
