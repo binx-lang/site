@@ -86,6 +86,9 @@ function read(source) {
   return all;
 }
 
+// The methods of a type that the short list shows.
+const MOST = 12;
+
 const quoted = (list) => list.map((one) => `\`${one}\``).join(", ");
 
 // Every name in a signature or a field: "Map[String, Store]!" has Map, String and Store.
@@ -158,6 +161,21 @@ function section(name, dir, tag) {
     if (plain(v) && v.fields?.length) parts.push(`${v.kind === "enum" ? "cases" : "fields"} ${quoted(v.fields)}`);
     if (v.members.length) parts.push(`methods ${quoted([...new Set(v.members)])}`);
     all.push(`- \`${as}.${k}\`${parts.length ? `: ${parts.join("; ")}` : ""}`);
+  }
+  // The types a person holds after the first line (what most functions give),
+  // with their methods: /llms-packages.txt shows them without opening another
+  // page. A pretend one for tests isn't what the package is about.
+  const given = new Map();
+  for (const [, v] of functions) {
+    const type = v.text.match(/-> (?:List\[)?(\w+)[^>]*$/)?.[1];
+    if (type) given.set(type, (given.get(type) ?? 0) + 1);
+  }
+  const weight = ([k, v]) => given.get(k) * 100 + v.members.length;
+  const held = types.filter(([k, v]) => given.has(k) && v.members.length && !plain(v) && !/^(Pretend|Fake|Mock)/.test(k)).sort((x, y) => weight(y) - weight(x));
+  for (const [k, v] of held.slice(0, 2)) {
+    const methods = [...new Set(v.members)];
+    const more = methods.length > MOST ? ` and ${methods.length - MOST} more` : "";
+    start.push(`Methods of \`${as}.${k}\`: ${quoted(methods.slice(0, MOST))}${more}`, "");
   }
   return { about: firstSentence(about), short: start.join("\n"), types: all.join("\n") };
 }
