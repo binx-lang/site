@@ -10,8 +10,8 @@
 // Exit code 1 when one fails, with the compiler's message.
 //
 // Packages: a sample that imports a module outside the standard library
-// gets a binx.json with github.com/binx-packages/<name>@main, exactly what
-// the page's `binx add` lines say (so it needs the network, as `binx add`
+// gets a binx.json with the newest version of that package, exactly what
+// the page's `binx add` lines bring (so it needs the network, as `binx add`
 // does). BINX_PACKAGES=/path/to/folders uses local checkouts instead
 // (/path/to/folders/<name>), offline. A sample importing `<name>_pb` gets
 // its .proto from the page's proto`...` literal, through `binx protoc`.
@@ -33,7 +33,11 @@ for (const dir of ["src/app", "src/components/home"]) {
 
 // `= bx\`...\`` (or as an argument): a template literal holds no backtick,
 // and these samples use no ${}. A bx`` named in a comment isn't a sample.
-const STD = new Set(["base64", "command", "crypto", "env", "fs", "gzip", "http", "json", "math", "net", "os", "process", "sim", "sqlite", "testing", "time", "tls"]);
+const STD = new Set(["base64", "command", "crypto", "env", "fs", "gzip", "http", "json", "math", "net", "os", "process", "sim", "sqlite", "testing", "time", "tls", "io", "shared", "traps", "url", "websocket"]);
+
+// The newest version of each package (npm run packages).
+const listed = JSON.parse(readFileSync(path.join(root, "data", "packages.json"), "utf8"));
+const newest = Object.fromEntries((Array.isArray(listed) ? listed : listed.packages).map((p) => [p.name.replaceAll("-", "_"), p.version?.replace(/^v/, "")]));
 
 const samples = [];
 const protos = [];
@@ -75,7 +79,9 @@ function project(code) {
     }
   }
   const from = (n) => `github.com/binx-packages/${n.replaceAll("_", "-")}`;
-  const dependencies = Object.fromEntries(Object.keys(deps).map((n) => [n, `${from(n)}@main`]));
+  // The newest version, as `binx add` takes it: packages ask for versions of one
+  // another, and `main` of one doesn't go with 0.1.0 of the same.
+  const dependencies = Object.fromEntries(Object.keys(deps).map((n) => [n, `${from(n)}@${newest[n] ?? "main"}`]));
   // The local checkouts instead, for the packages these ones use too.
   const local = process.env.BINX_PACKAGES;
   const replace = {};
@@ -119,7 +125,7 @@ try {
     // and writes it in binx.json; here everything they use is allowed.
     if (Object.keys(dependencies).length) steps.push(["allow"]);
     steps.push(["check", file]);
-    if (/^fn main\(/m.test(s.code)) steps.push(["build", file, "-o", path.join(here, "program")]);
+    if (/^fn main\(/m.test(s.code) && !/^\s*dump\(/m.test(s.code)) steps.push(["build", file, "-o", path.join(here, "program")]);
     for (const args of steps) {
       try {
         execFileSync(binx, args, { cwd: here, stdio: "pipe" });

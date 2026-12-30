@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -713,8 +713,9 @@ fn main() -> ! {
   // A script with the name of a photo
   let script = "<?php echo 1;".to_bytes()
 
-  photos.check("photo.jpg", script) catch e {
-    print(e.message)
+  match photos.check("photo.jpg", script) {
+    ok(kind) -> print("a real {kind.name()}")
+    err(e) -> print(e.message)
     // it must be jpg or png, and it's a PHP script
   }
 }`,
@@ -1269,6 +1270,24 @@ fn main() -> ! {
       _ -> {}
     }
   }
+}`,
+    "binx",
+  );
+  const dockerCode = await highlight(
+    `import docker.{Port, Run, Running}
+
+fn main() -> ! {
+  let engine = docker.connect()
+
+  // One program in a container, what it wrote, and nothing left behind.
+  print(engine.run(Run("alpine:3.22", ["date"]))?.output())
+
+  // A server for as long as it's needed. Only this computer reaches its port.
+  let menu = Run("nginx:1.29-alpine", ports: [Port(80)], memory: 64 * docker.MB)
+  engine.using(menu, fn(c: Running) -> ! {
+    c.wait_http(80, "/", 10_000)
+    print("the menu is at {c.port(80)?.text()}")
+  })
 }`,
     "binx",
   );
@@ -3794,6 +3813,34 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: kubernetesCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["docker"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Container className="text-brand size-5" />
+                  <h4 className="me-auto">docker</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/docker</span>
+                </div>
+                <p className="home-body mt-3">
+                  Start containers, talk with them, and take them away. Run one program and get what it wrote, or have a real database for as long as a test
+                  needs it. No <code>docker</code> command involved.
+                </p>
+                <p className="home-body mt-3">
+                  Images, builds, networks, volumes and live logs too, and a pretend engine for your tests. Ports are open for your computer only, unless you
+                  say otherwise. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/docker" className="home-link inline-flex items-center gap-1">
+                    docker <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: dockerCode }} />
             </article>
                     ),
                   },

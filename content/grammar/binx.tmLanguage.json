@@ -108,6 +108,8 @@
     "keyword": {
       "patterns": [
         { "name": "keyword.control.binx", "match": "\\b(if|else|while|for|in|match|return|break|continue|spawn)\\b" },
+        { "name": "keyword.control.binx", "match": "\\bselect(?=\\s*\\{)" },
+        { "name": "keyword.control.binx", "match": "\\bafter(?=\\s+[\\w(][^,\"']*->)" },
         { "name": "keyword.control.binx", "match": "(?<=[\\w)\\]}\"'?!]\\s)catch(?=\\s+[\\w\"'\\[{(-])" },
         { "name": "keyword.other.binx", "match": "\\b(fn|type|enum|let|var|import|extern|unsafe|interface(?=\\s+[A-Z])|implements(?=\\s+[A-Za-z]))\\b" },
         { "name": "storage.modifier.binx", "match": "\\bprivate(?=\\s+[A-Za-z_])" },
