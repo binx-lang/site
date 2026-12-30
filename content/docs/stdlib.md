@@ -455,11 +455,14 @@ A `Failed` is a problem on the server's side, and its message can hold internal 
 | Setting | Default | What it limits |
 |---|---|---|
 | `head` | 60 | Seconds from the connection, or a request's first byte, to the end of its headers |
-| `body` | 60 | Seconds between two parts of a request's body |
+| `body` | 60 | Seconds without enough of a request's body (see `slowest`); then a `408` |
 | `idle` | 75 | Seconds between an answer and the client's next request |
-| `send` | 60 | Seconds for the client to take the next part of its answer; then the connection closes, and a stream's `write` gives `false` |
+| `send` | 60 | Seconds in which the client doesn't take enough of its answer (see `slowest`); then the connection closes, and a stream's `write` gives `false` |
+| `slowest` | 500 | Bytes a second that a client must send of a body, or take of an answer, while the server waits for it: with 500, each 60 seconds bring 30 KB, or the rest. 0 is any speed |
 | `closing` | 2 | Seconds to go on listening after refusing a request, so the client can read why |
 | `max_body` | 16,777,216 | Bytes in a request's body (16 MB); it's kept in memory |
+| `kept` | `none` | Bytes that the bodies of all requests may take in memory together; without room, the client gets a `503` with `Retry-After`. One visitor gets a quarter of it. `none` is a quarter of the machine's memory, or the container's; 0 any number |
+| `unread` | `none` | The same for answers of more than 16 KB that their clients haven't taken yet. What you stream doesn't count, nor a page that the program keeps anyway |
 | `max_fields` | 1,000 | Fields and files read from one form |
 | `connections` | 0 | Connections at once, WebSockets included; the next client waits. 0 is as many as the system allows, with a quarter of its open files kept free |
 | `per_visitor` | `none` | Connections at once from one address; more are closed at once. `none` is a quarter of all the places, 0 any number |
@@ -669,7 +672,7 @@ fn main() {
 | `tls.upgrade_using(tcp, host, settings, deadline) -> tls.Conn!` | `upgrade` with settings; `deadline` is a `time.now_ms()` moment. |
 | `tls.listen_clients(port, cert, key, client_ca) -> tls.Listener!` | A server that **requires** each client's certificate, signed by an authority in `client_ca`. A client without one, or with one from another authority, is refused during the handshake. |
 | `tls.listen_using(port, cert, key, client_ca, protocols) -> tls.Listener!` | Every server option at once: client certificates required (as `listen_clients`) unless `client_ca` is `""`, and ALPN (as `listen_alpn`) unless `protocols` is `[]`. gRPC with mTLS needs both: `tls.listen_using(443, cert, key, "certs/clients-ca.pem", ["h2"])`. |
-| `c.peer_certificate() -> tls.Certificate?` | The other side's certificate in full: `subject`, `issuer`, `serial`, `fingerprint` (its SHA-256), `valid_from` and `valid_until`. `none` when it showed none. |
+| `c.peer_certificate() -> tls.Certificate?` | The other side's certificate in full: `subject`, `issuer`, `serial`, `fingerprint` (its SHA-256), `valid_from` and `valid_until` (a certificate that never ends says the year 9999: here that is the last moment a `time.Time` holds, in 2262). `none` when it showed none. |
 | `c.version()`, `c.cipher()` | `"TLS 1.3"` or `"TLS 1.2"`, and how it's encrypted. `""` before the handshake. |
 | `c.server_name() -> String` | On a server: the name of the site the client asked for (SNI). |
 | `c.fingerprint() -> String` | On a server: the client's [JA4 fingerprint](web.md#who-is-asking), which tells which program it is. |
@@ -914,6 +917,8 @@ For something that must hold for many years, sign with Ed25519 too, and ask for 
 | `crypto.mldsa65_sign_with(key, msg, context, random) -> Bytes!` | For one purpose only: a signature made with the context `"invoice"` doesn't pass as one for `"refund"` (at most 255 bytes). `random` is 32 random bytes; 32 zeros give the same signature every time. |
 | `crypto.mldsa65_verify_with(public_key, msg, signature, context) -> Bool` | Checks a signature made with a context. |
 | `crypto.mldsa65_private_key(seed) -> Bytes!` | The whole private key (4,032 bytes), for a program that signs a lot: `sign` then skips computing it each time. |
+
+A whole private key whose secret numbers are outside what ML-DSA allows is refused. One that was changed in another way still signs, but nobody can verify that signature: keep the seed, and make the key from it.
 
 The same functions with `mldsa44` (smaller: a public key of 1,312 bytes, a signature of 2,420, a private key of 2,560) and `mldsa87` (stronger: 2,592, 4,627 and 4,896): `crypto.mldsa44_public_key(seed)`, `crypto.mldsa44_sign(key, msg)`, `crypto.mldsa44_verify(public_key, msg, signature)`, `crypto.mldsa44_sign_with(key, msg, context, random)`, `crypto.mldsa44_verify_with(public_key, msg, signature, context)`, `crypto.mldsa44_private_key(seed)`, `crypto.mldsa87_public_key(seed)`, `crypto.mldsa87_sign(key, msg)`, `crypto.mldsa87_verify(public_key, msg, signature)`, `crypto.mldsa87_sign_with(key, msg, context, random)`, `crypto.mldsa87_verify_with(public_key, msg, signature, context)` and `crypto.mldsa87_private_key(seed)`.
 
@@ -1247,7 +1252,7 @@ fn main() -> ! {
 }
 ```
 
-`handle` runs in a process of its own for each client, and the connection closes when it ends. The server has limits by itself, so that no stranger can take every place and keep the others out: a client is let go after a minute of silence, there are at most 10,000 connections at once, and 100 from one address. [Keeping a server open for everybody](server-limits.md) says why, and how to raise each one.
+`handle` runs in a process of its own for each client, and the connection closes when it ends. The server has limits by itself, so that no stranger can take every place and keep the others out: a client is let go after a minute of silence, or when it takes less than 500 bytes a second of what it's sent, there are at most 10,000 connections at once, and 100 from one address. [Keeping a server open for everybody](server-limits.md) says why, and how to raise each one.
 
 | Function | Meaning |
 |---|---|

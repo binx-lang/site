@@ -67,14 +67,16 @@ fn main() -> ! {
 | Setting | By itself | What it limits | Raise it when |
 |---|---|---|---|
 | `silence` | 60 | Seconds that a client may keep the server waiting, for what it sends or for taking what it's sent | Clients have good reasons to be quiet: a chat, a game, a sensor that reports every 10 minutes |
+| `slowest` | 500 | The fewest bytes a second that a client may take, while what it's sent waits for it | Clients have a connection slower than that |
 | `connections` | 10,000 | Connections at once. The next client waits until somebody leaves | You expect more people at the same time, and [the system allows it](#more-connections-than-the-system-allows) |
 | `per_visitor` | 100 | Connections at once from one address. One more is closed at once | Many people share one address: an office, a school, a mobile network, [a proxy](#behind-a-proxy) |
 | `private_addresses` | `false` | Whether `per_visitor` counts private addresses too (`127.0.0.1`, `10.x`, `192.168.x`...) | The visitors are in your own network, with no proxy between |
 
 - **0 is no limit**: `net.Limits(silence: 0)` lets a client be silent for ever. Then somebody can hold a place for ever too, so do it only where you know who connects.
 - **A number below 0 is refused** with an `Invalid` failure: a mistake in a calculation never becomes "no limit".
-- **Only the client's silence counts.** The time your function works, sleeps or asks a database isn't silence. A big answer that a slow client keeps taking isn't either: each part that moves starts the time again.
-- **An IPv6 customer counts as one visitor**, by the first half of the address (its `/64` network): one customer usually has all of the other half.
+- **Only the client's silence counts.** The time your function works, sleeps or asks a database isn't silence. A big answer that a slow client keeps taking isn't either, as long as it takes `slowest` bytes a second: with the usual numbers, 30 KB in each minute. What counts is what the client's own system says it has, not what waits in yours: the last megabytes of an answer may be on their way while your function already waits for the next question, and that isn't silence. That's a hundred times slower than an old phone, and one that takes a byte now and then only wants to keep its place, and your answer in memory.
+- **A TLS handshake has the time of one silence in all**, however its letters come.
+- **An IPv6 customer counts as one visitor**, by the first half of the address (its `/64` network): one customer usually has all of the other half. Some have thousands of those networks. All those of one site (its `/48`) have the places of four visitors together, and never more than half of the server's.
 - **A listener has `serve` too**, for one address only, a Unix socket, or clients with certificates: `net.listen_on("127.0.0.1", 9000)?.serve(answer, net.Limits())`. It goes on until the listener closes.
 
 With `accept()`, in a loop of your own, nothing of this is there: you decide everything, and you look after it.
@@ -112,7 +114,7 @@ fn main() -> ! {
 
 ## Web servers
 
-`http.serve` has the same protection, with [limits of its own](stdlib.md#limits) for each part of a request. `http.set_limits`, before `serve`, changes them:
+`http.serve` has the same protection, with [limits of its own](stdlib.md#limits) for each part of a request. `slowest` counts in both directions there: for the body that a client sends, too. `http.set_limits`, before `serve`, changes them:
 
 ```
 import http
@@ -125,11 +127,53 @@ fn main() -> ! {
 
 `connections` is as many as the system allows by itself, and `per_visitor` a quarter of those: a web server often stands behind a service that brings many visitors from few addresses. WebSockets and streamed answers take a place for as long as they're open.
 
+**Uploads have a limit together, too.** The body of a request is kept in memory until your function has answered. One may have 16 MB (`max_body`), and all of them together `kept` bytes: a quarter of the memory of the machine, or of the container. Without that, thirty connections with half an upload each would take half a gigabyte, and a few hundred the whole machine. One visitor gets a quarter of `kept`, and always room for one body, so nobody can use it up alone. Private addresses count like in `per_visitor`: only when `private_addresses` is on.
+
+Whoever finds no room gets a `503` with a `Retry-After` of 1 to 5 seconds, and can send it again. Bytes count when they arrive, not when they're announced, and twice until the body is put together, because that takes twice the memory for a moment. Raise it for a server that takes many large uploads and does little else:
+
+```
+import http
+
+fn main() -> ! {
+  // Up to 100 MB each, and 4 GB together.
+  http.set_limits(http.Limits(max_body: 100_000_000, kept: 4_000_000_000))
+  http.serve(8080, fn(req) => http.text("{req.body.len()} bytes"))
+}
+```
+
+**Answers have one of their own.** A big answer stays in memory until its client has taken it, and a stranger can ask for many and read none. All answers of more than 16 KB may take `unread` bytes together, a quarter of the memory by itself, and one visitor a quarter of that (always one answer, however big). Whoever finds no room gets a `503` too, never half an answer. It's a limit apart from the uploads', so that one can't use up the other's room.
+
+Three things don't count, because they take no memory for each client: small answers, answers that you [stream](stdlib.md#streamed-answers-and-server-sent-events), and a page that your program keeps anyway, such as one that it made once at the start and gives to everybody. For large files, streaming is the better way:
+
+```
+import http
+
+fn main() -> ! {
+  // Reports of 50 MB, made in memory: up to 8 GB of them at once.
+  http.set_limits(http.Limits(unread: 8_000_000_000))
+  http.serve(8080, fn(_) => http.text("a long report"))
+}
+```
+
+**While there's no room, slow clients give way.** For a minute after somebody was refused, a client must be 64 times as fast as `slowest` asks: 32 KB a second instead of 500 bytes. Otherwise a few clients that send or read very slowly could keep all the room for hours. The program also writes one line a minute to its error output, with the setting's name: that's the reason for the `503`s.
+
 To limit how many *requests* somebody may send, use the package [`throttle`](https://github.com/binx-packages/throttle): it answers a `429` that says when to come back.
 
 ## Behind a proxy
 
-Behind nginx, a load balancer or Docker's own network, every connection comes from the proxy's address. That address is nearly always a private one, and those aren't counted by themselves, so nothing has to be changed.
+Behind nginx, a load balancer or Docker's own network, every connection comes from the proxy's address. That address is nearly always a private one, and those aren't counted by themselves: otherwise the proxy would be one visitor with too many connections.
+
+It also means that your server can't tell the visitors apart, and **one of them could take every place through the proxy**. Only the proxy sees who they are, so the limit for each belongs there. In nginx:
+
+```nginx
+# in http { }
+limit_conn_zone $binary_remote_addr zone=visitors:10m;
+
+# in server { }
+limit_conn visitors 100;
+```
+
+nginx also waits for a whole request before it passes it on, and takes your answers at once, so slow clients keep its places and not yours.
 
 A service on the internet in front of your server, such as Cloudflare, connects from public addresses of its own, and each brings many visitors. Then `per_visitor` counts the service, not your visitors: raise it, or make it 0, and let your firewall accept only that service's addresses.
 
@@ -151,5 +195,7 @@ Then raise `connections` too, if you want more than 10,000 in `net` or `tls`. A 
 ## What limits can't do
 
 - **Thousands of computers at once.** When an attack comes from many addresses, each one stays below `per_visitor`, and together they fill the server. It goes on running, and answers again when they leave, but meanwhile it's full. That is stopped before it reaches your program: by the firewall, or by a service such as Cloudflare.
-- **A client that sends one letter every 50 seconds** isn't silent. If a conversation must be over by some time, measure it yourself: note `time.now_ms()` at the start, and give each `conn.read_within(ms)` only what's left.
+- **A client that sends one letter every 50 seconds** to a server of your own (`net.serve`) isn't silent: only you know what a complete message is there. A web server does know, and lets it go. If a conversation must be over by some time, measure it yourself: note `time.now_ms()` at the start, and give each `conn.read_within(ms)` only what's left.
+- **Many new TLS connections, one after the other.** Each handshake costs the server some work before your code runs, and a client that leaves at once never has many connections open. A firewall or a proxy can limit how many *new* ones an address makes in a second.
+- **Many visitors who each make your server call another one.** Those calls need places too, from the quarter that's kept free: 256 with a limit of 1,024. When they run out, a call fails with `Unavailable`. [Raise the system's limit](#more-connections-than-the-system-allows) on a server that calls others a lot.
 - **Somebody who is let in and asks for hard work.** Limit what one request may cost: the size of what you accept, how many results you look for, how often one person may ask.
