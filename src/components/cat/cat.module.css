@@ -244,3 +244,40 @@
   55% { transform: translate(-4px, -2px); }
   75% { transform: translate(3px, 2px); }
 }
+
+/* The room's log. */
+.log {
+  z-index: 1;
+  position: absolute;
+  left: 1.1rem;
+  bottom: 0.7rem;
+  display: grid;
+  gap: 0.15rem;
+  max-width: min(23rem, calc(50% - 22rem));
+  pointer-events: none;
+  color: #a9f0b5;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgb(0 0 0 / 70%);
+}
+.log li { animation: written 9s linear forwards; }
+@keyframes written { 0% { opacity: 0; } 3%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 75rem) { .log { bottom: auto; top: 0.7rem; max-width: calc(100% - 2.2rem); } }
+
+/* Somebody else's problem. */
+.blue {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  align-items: center;
+  padding: 1.5rem clamp(1.5rem, 12vw, 11rem);
+  background: #0a63c9;
+  color: #fff;
+  font-size: clamp(1.05rem, 2vw, 1.6rem);
+  line-height: 1.45;
+}
+.blue > div { display: grid; gap: 1.1rem; max-width: 46rem; }
+.blue .sad { font-size: clamp(4.5rem, 12vw, 8.5rem); line-height: 1; }
+.blue small { font-size: 0.62em; opacity: 0.9; }

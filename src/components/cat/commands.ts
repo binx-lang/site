@@ -9,10 +9,10 @@ export const census = (cat: Pick<Binx, "cats">) => `0 errors, 0 warnings, ${cat.
 /** Things that can be typed into the room. Each one does something, or answers. */
 type Command = { when: RegExp; run: (cat: Binx, words: RegExpMatchArray) => string | string[] | void };
 
-export const HINTS = ["spawn cat", "gopher", "java", "binx check", "sudo sit", "help"];
+export const HINTS = ["spawn cat", "gopher", "java", "rust", "windows", "binx check", "sudo sit", "help"];
 
 const COMMANDS: Command[] = [
-  { when: /^(help|\?|man( cat| binx)?)$/, run: () => "spawn cat · gopher · java · treat · pet · sit · sleep · run · binx check · binx test · and things nobody told you about" },
+  { when: /^(help|\?|man( cat| binx)?)$/, run: () => "spawn cat · gopher · java · rust · windows · treat · pet · sit · sleep · run · binx check · binx test · and things nobody told you about" },
   { when: /^(binx )?spawn[ (]*(cat|kitten|cat\(\))?\)?$/, run: (cat) => cat.spawn() },
   {
     when: /^spawn[ (]*([\d_,. ]+) *(cats?|kittens?|processes)?\)?$/,
@@ -60,7 +60,19 @@ const COMMANDS: Command[] = [
   { when: /^(good boy|good cat|nice cat|cute|i love you)\W*$/, run: (cat) => cat.compliment() },
   { when: /^\d+ *[-+*/] *\d+$/, run: () => "4. It's always 4. Four paws." },
   { when: /^(php|laravel|\$\w+)$/, run: () => ["I know somebody who comes from there. Good with cats.", "strpos($cat, $box). Or is it $box, $cat? Nobody knows. I fit either way."] },
-  { when: /^(rust|crab|cargo.*)$/, run: () => ["He borrowed my bowl once. Gave it back before I noticed. Creepy. Respect.", "Ask him the time. He'll ask who owns it.", "He's right about everything. It takes him an hour to say it."] },
+  { when: /^(rust|crab|ferris|borrow.*)$/, run: (cat) => cat.crab() },
+  { when: /^(cargo.*|rustc.*)$/, run: () => ["Compiling cat v9.0.0. 417 crates. Wake me at 416.", "Finished in 9 lives."] },
+  { when: /^unsafe.*$/, run: () => ["I'm always in an unsafe block. It's called the shelf."] },
+  { when: /^clippy$/, run: () => ["Which one? The crab's or the paperclip? Both judge me. Only one is right.", "It looks like you're petting a cat. Would you like help? No. You wouldn't."] },
+  { when: /^(windows.*|microsoft|msft|bsod|blue ?screen|update|reboot|restart|win(32|11)?)$/, run: (cat) => cat.blue() },
+  { when: /^(vs ?code|code|visual studio)$/, run: () => ["The one good thing that came out of that window. Don't tell them.", "I have 43 extensions. All of them are claws."] },
+  { when: /^(teams|outlook|office|word|excel|powerpoint|sharepoint|azure|bing|edge|ie|internet explorer|copilot|onedrive|notepad)$/, run: (_, [word]) => ({
+    teams: "It's ringing. It's always ringing. Nobody has ever found the window.", outlook: "I replied to all. It said meow.", office: "I sit on the keyboard for free. They call it a subscription.",
+    word: "I moved one picture by one pixel. The whole house shifted.", excel: "It says I was born on January 9, 1900. It turns everything into a date.", powerpoint: "Next slide. Next. Next. I'm asleep.",
+    sharepoint: "I hid a mouse in there in 2014. Not even I can find it.", azure: "A cloud. I watched it for an hour. It rained invoices.", bing: "I asked it where the food is. It asked me to try another browser.",
+    edge: "I like edges. I push things off them.", ie: "He'll answer your message from 2009 soon.", "internet explorer": "He'll answer your message from 2009 soon.",
+    copilot: "I'm also a copilot. I sit on the map and suggest things nobody asked for.", onedrive: "It took my toys and left me shortcuts to them.", notepad: "Perfect. Finished. So they put an assistant in it.",
+  } as Record<string, string>)[word] },
   { when: /^(python|snake)$/, run: () => ["Indent once more and I'll hiss.", "A snake that needs an environment to live in. Virtual, too.", "It would have caught the mouse. At run time."] },
   { when: /^(java|coffee|mug|jvm|spring( boot)?|kotlin|cafe|café)$/, run: (cat) => cat.coffee() },
   { when: /^(javascript|js|node|npm.*|typescript|ts)$/, run: () => ["NaN of your business.", "I tried to sleep on node_modules. I sank.", "[] + [] is an empty string. My bowl is also an empty string.", "=== is just == that stopped trusting people. I respect that."] },

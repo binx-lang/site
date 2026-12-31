@@ -44,18 +44,19 @@ test("spawn takes a cat, or a number of them", () => {
 });
 
 test("commands reach the cat, and nonsense gets an answer", () => {
-  for (const [line, want] of [["java", "coffee"], ["gopher", "fetch"], ["pspspsps", "psps"], ["  Meow! ", "meow"], ["treat", "treat"], ["sudo sit", "earn sudo"], ["null", "knock"]]) {
+  for (const [line, want] of [["java", "coffee"], ["rust", "crab"], ["windows", "blue"], ["Windows 11", "blue"], ["gopher", "fetch"], ["pspspsps", "psps"], ["  Meow! ", "meow"], ["treat", "treat"], ["sudo sit", "earn sudo"], ["null", "knock"]]) {
     const c = cat(1);
     run(c.it, line);
     assert.equal(c.asked[0], want, line);
   }
   assert.match(String(run(cat(1).it, "frobnicate")), /frobnicate/);
   assert.equal(run(cat(1).it, "   "), undefined);
+  for (const line of ["teams", "excel", "internet explorer", "clippy", "cargo build", "unsafe { }", "zig", "sql", "c++", ".net"]) assert.match(String(run(cat(1).it, line)), /\w{2}.* /, line);
 });
 
 test("a cat that crashes says where, as a BinX program does", async () => {
   // @ts-expect-error the same
-  const { VISITORS, obituary } = await import("./lines.ts");
+  const { ENDINGS, VISITORS, obituary } = await import("./lines.ts");
   for (const who of Object.values(VISITORS) as (typeof VISITORS)[keyof typeof VISITORS][]) {
     const lines = obituary(who, false).split("\n"), code = lines[3], mark = lines[4];
     assert.match(lines[0], /^panic: /);
@@ -65,6 +66,12 @@ test("a cat that crashes says where, as a BinX program does", async () => {
     assert.notEqual((code[at] ?? " ").trim(), "", who.name);
     assert.equal(Number(lines[1].split(":").at(-1)), at - code.indexOf("|") - 1, who.name);
     assert.match(obituary(who, true), /^stopped: PID 2/);
+    const others = new Set(ENDINGS.map((_: string, i: number) => obituary(who, false, i + 1)));
+    assert.equal(others.size, ENDINGS.length);
+    for (const text of others as Set<string>) {
+      assert.doesNotMatch(text, /NAME|\\/);
+      assert.match(text, /this process stopped; the rest of the program goes on$/);
+    }
   }
 });
 

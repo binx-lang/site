@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Binx, type Guest, type Part } from "./brain";
 import { HINTS, run } from "./commands";
 import styles from "./cat.module.css";
-import { DEEDS, obituary } from "./lines";
+import { DEEDS, ENDINGS, LOST, obituary } from "./lines";
 import { frames, paint } from "./wall";
 import { Voice } from "./sound";
 import { Stage, type Look } from "./stage";
@@ -51,6 +51,8 @@ export function CatRoom() {
   const [reply, setReply] = useState<{ text: string; n: number } | null>(null);
   const answer = useRef<HTMLDivElement>(null);
   const [line, setLine] = useState("");
+  const [log, setLog] = useState<{ id: number; text: string }[]>([]);
+  const [blue, setBlue] = useState<number | null>(null);
   const [crash, setCrash] = useState<{ text: string; lost?: string } | null>(null);
   const [deed, setDeed] = useState<string | null>(null);
   const [earned, setEarned] = useState<string[]>([]);
@@ -75,7 +77,9 @@ export function CatRoom() {
       const say = window.setTimeout(() => setBroken(true));
       return () => window.clearTimeout(say);
     }
-    let gone = 0, hung = "", guest: Guest | null = null, hushed = 0, cleared = 0;
+    let gone = 0, hung = "", guest: Guest | null = null, hushed = 0, cleared = 0, lines = 0, blueing = 0;
+    let endings = Math.floor(Math.random() * ENDINGS.length);
+    const ends: Record<string, number> = {};
     const praise = (id: string) => {
       setDeed(id);
       hung = "";
@@ -88,10 +92,31 @@ export function CatRoom() {
     binx.onWord = (word) => stage.write(word);
     binx.onCrash = (who, killed) => {
       const name = who.name.toLowerCase();
-      setCrash({ text: obituary(who, killed) });
+      // Its own way first; after that, each of the others once before any comes again.
+      const turn = ends[name] === undefined ? 0 : (++endings, endings);
+      if (!killed) ends[name] = 1;
+      const why = LOST[Math.floor(Math.random() * LOST.length)];
+      setCrash({ text: obituary(who, killed, turn) });
       window.clearTimeout(cleared);
-      window.setTimeout(() => setCrash((c) => c && { ...c, lost: `error: CatNotFound("${name}")\n   = note: looked under the rug, behind the stool and in the box\n   = help: spawn cat` }), 2500);
+      window.setTimeout(() => setCrash((c) => c && { ...c, lost: `error: CatNotFound("${name}")\n   = note: ${why}\n   = help: spawn cat` }), 2500);
       cleared = window.setTimeout(() => setCrash(null), 11500);
+    };
+    binx.onBlue = () => {
+      window.clearInterval(blueing);
+      let at = 0;
+      const steps = [0, 7, 12, 31, 30, 99, 99, 99, 99, 100];
+      setBlue(0);
+      blueing = window.setInterval(() => {
+        if (++at < steps.length) return setBlue((now) => now === null ? null : steps[at]);
+        window.clearInterval(blueing);
+        setBlue(null);
+        binx.afterBlue();
+      }, 800);
+    };
+    binx.onLog = (text) => {
+      const id = ++lines;
+      setLog((all) => [...all.slice(-3), { id, text }]);
+      window.setTimeout(() => setLog((all) => all.filter((l) => l.id !== id)), 9000);
     };
     binx.onForgotten = () => { hung = ""; };
     binx.onGuest = (g) => { guest = g; if (!g) setReply(null); };
@@ -173,6 +198,7 @@ export function CatRoom() {
       cancelAnimationFrame(frame);
       voice.current?.on(false);
       window.clearTimeout(hello);
+      window.clearInterval(blueing);
       window.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerdown", press);
       window.removeEventListener("keydown", key);
@@ -204,6 +230,19 @@ export function CatRoom() {
       <div ref={answer} className={styles.bubble} role="status">
         {reply && <span key={reply.n}>{reply.text}</span>}
       </div>
+      <ol className={styles.log} aria-live="polite">
+        {log.map((l) => <li key={l.id}>{l.text}</li>)}
+      </ol>
+      {blue !== null && (
+        <div className={styles.blue} role="status" onClick={() => setBlue(null)}>
+          <div>
+            <p className={styles.sad} aria-hidden="true">:(</p>
+            <p>Your cat ran into a problem and needs a nap. We&rsquo;re just collecting some fluff, and then he&rsquo;ll restart for you.</p>
+            <p>{blue}% complete</p>
+            <small>Stop code: NAP_NOT_LESS_OR_EQUAL<br />What failed: paw.sys<br />It wasn&rsquo;t BinX. It wasn&rsquo;t even your computer.</small>
+          </div>
+        </div>
+      )}
       {crash && (
         <div className={styles.crash} role="alert">
           <button type="button" aria-label="Close the error" onClick={() => setCrash(null)}>×</button>
@@ -268,7 +307,7 @@ export function CatRoom() {
           <h2 id="cat-about">All you need to know</h2>
           <p>This is Binx. He lives here. You&rsquo;re visiting.</p>
           <h3>Talking to him</h3>
-          <p>Use the buttons, touch him, or type at the <code>&gt;</code>. Start with <code>spawn cat</code>, <code>gopher</code>, <code>java</code> or <code>binx check</code>. There&rsquo;s more. He won&rsquo;t say what.</p>
+          <p>Use the buttons, touch him, or type at the <code>&gt;</code>. Start with <code>spawn cat</code>, <code>gopher</code>, <code>java</code>, <code>rust</code>, <code>windows</code> or <code>binx check</code>. There&rsquo;s more. He won&rsquo;t say what.</p>
           <h3>About the teasing</h3>
           <p>He&rsquo;s rude about every language, his own included. We aren&rsquo;t: BinX learned from many of them, and we use several of them every day.</p>
           <h3>What he remembers</h3>
@@ -279,7 +318,7 @@ export function CatRoom() {
           <h3>Credits</h3>
           <ul>
             <li>The stuffed gopher is our own worn-out version of the Go gopher, created by <a href="https://go.dev/blog/gopher">Renee French</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
-            <li>Java is a trademark of Oracle. The other names belong to their owners too. None of them has anything to do with this cat, and none of them approved him.</li>
+            <li>The small crab is our own too, and so is the blue screen. Java is a trademark of Oracle, and Windows of Microsoft. The other names belong to their owners too. None of them has anything to do with this cat, and none of them approved him.</li>
           </ul>
           <button type="button" className={styles.done} autoFocus onClick={() => about.current?.close()}>I know enough</button>
         </div>

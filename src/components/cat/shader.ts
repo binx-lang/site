@@ -36,6 +36,8 @@ uniform vec4 uToy;              // a stuffed animal: its middle, and 1 when it's
 uniform mat3 uToyTurn;
 uniform vec4 uMug;              // a mug of coffee: where it stands, and 1 when it is here
 uniform mat3 uMugTurn;
+uniform vec4 uCrab;             // a crab: where it stands, and 1 when it is here
+uniform vec2 uCrabStep;         // how its legs are, and how high its claws
 uniform vec4 uGuest;            // another cat's shadow: x, z, how wide, how dark
 uniform vec4 uSmall;            // a smaller cat is a whole one seen in a smaller world: where it stands, and how small
 uniform float uSkull;           // a kitten's head is large
@@ -369,6 +371,29 @@ vec3 toyPaint(vec3 q, float what) {
   return mix(c, mud, clamp(dirt, 0.0, 0.8));
 }
 
+// A small crab. x: how far; y: 1 the shell, 2 an eye.
+vec2 crab(vec3 q) {
+  float side = q.x < 0.0 ? -1.0 : 1.0;
+  vec3 m = vec3(abs(q.x), q.yz);
+  float d = egg(q - vec3(0.0, 0.080, 0.0), vec3(0.105, 0.056, 0.074));
+  d = smin(d, cone(m, vec4(0.026, 0.115, 0.040, 0.010), vec4(0.034, 0.152, 0.050, 0.008)), 0.012);
+  float up = uCrabStep.y * 0.05 + 0.008 * sin(uCrabStep.x * 0.5 + side);
+  d = smin(d, cone(m, vec4(0.085, 0.078, 0.045, 0.017), vec4(0.135, 0.095 + up * 0.6, 0.085, 0.015)), 0.014);
+  // Claws: an egg with a bite taken out.
+  vec3 c = m - vec3(0.150, 0.135 + up, 0.095);
+  float claw = egg(c, vec3(0.036, 0.046, 0.024));
+  claw = max(claw, -(max(abs(c.x + 0.004) - (c.y - 0.004) * 0.42, -c.y)));
+  d = min(d, claw);
+  for (int i = 0; i < 3; i++) {
+    float z = 0.030 - float(i) * 0.036, lift = max(0.0, sin(uCrabStep.x + float(i) * 2.1 + side * 1.3)) * 0.022;
+    vec4 knee = vec4(0.140, 0.082 + lift, z * 1.4, 0.0085);
+    d = min(d, cone(m, vec4(0.080, 0.062, z, 0.012), knee));
+    d = min(d, cone(m, knee, vec4(0.172, 0.005 + lift, z * 1.8, 0.0035)));
+  }
+  float eye = length(m - vec3(0.035, 0.162, 0.054)) - 0.0185;
+  return eye < d ? vec2(eye, 2.0) : vec2(d, 1.0);
+}
+
 // A mug, half full, with its handle. Around 0, standing on y = 0.
 vec2 mug(vec3 q) {
   float r = length(q.xz), wall = abs(r - 0.056) - 0.0045;
@@ -468,6 +493,38 @@ float things(vec3 ro, vec3 rd, out vec3 c) {
       }
     }
   }
+  if (uCrab.w > 0.0) {
+    vec3 q = ro - uCrab.xyz, o = q - vec3(0.0, 0.09, 0.0);
+    float b = dot(o, rd), e = b * b - dot(o, o) + 0.052;
+    if (e > 0.0) {
+      float s = -b - sqrt(e), far = min(-b + sqrt(e), t);
+      vec2 at = vec2(1.0);
+      for (int i = 0; i < 56 && s < far; i++) {
+        at = crab(q + rd * s);
+        if (at.x < 0.0006) break;
+        s += at.x * 0.8;
+      }
+      if (s < far && at.x < 0.002) {
+        t = s;
+        q += rd * s;
+        const vec2 k = vec2(1.0, -1.0) * 0.0009;
+        best = normalize(k.xyy * crab(q + k.xyy).x + k.yyx * crab(q + k.yyx).x + k.yxy * crab(q + k.yxy).x + k.xxx * crab(q + k.xxx).x);
+        vec3 back = reflect(rd, best);
+        shine = 0.35 * pow(max(dot(back, SKY), 0.0), 24.0) + 0.06 * pow(1.0 - max(dot(-rd, best), 0.0), 3.0);
+        if (at.y > 1.5) {
+          vec3 g = q - vec3(sign(q.x) * 0.035, 0.162, 0.054);
+          paint = mix(vec3(0.010), vec3(0.85), smoothstep(0.0062, 0.0050, length(g.xy - vec2(-0.004, 0.006))) * step(0.0, g.z));
+          shine += 0.5 * smoothstep(0.96, 0.98, dot(back, SKY));
+        } else {
+          paint = mix(vec3(0.62, 0.115, 0.022), vec3(0.72, 0.30, 0.12), smoothstep(0.066, 0.035, q.y) * step(abs(q.x), 0.10));
+          paint *= 0.80 + 0.35 * noise(q * 170.0);
+          // A polite smile.
+          float smile = abs(length(q.xy - vec2(0.0, 0.098)) - 0.026) - 0.0016;
+          if (q.z > 0.03 && q.y < 0.084 && abs(q.x) < 0.03) paint = mix(paint, vec3(0.05, 0.01, 0.01), smoothstep(0.0012, -0.0004, smile));
+        }
+      }
+    }
+  }
   if (t > 1e4) return t;
   p = ro + rd * t;
   float sun = max(dot(best, SUN), 0.0) * sunPatch(p);
@@ -529,6 +586,12 @@ void main() {
       under *= 1.0 - 0.75 * exp(-dot(s, s)) * smoothstep(0.34, 0.10, uToy.y);
       s = (p.xz - uToy.xz + SUN.xz * uToy.y * 1.3) / vec2(0.15, 0.12);
       sun *= 1.0 - 0.8 * exp(-dot(s, s) * 1.4);
+    }
+    if (uCrab.w > 0.0) {
+      s = (p.xz - uCrab.xz) / vec2(0.15, 0.09);
+      under *= 1.0 - 0.7 * exp(-dot(s, s));
+      s = (p.xz - uCrab.xz + SUN.xz * 0.06) / vec2(0.15, 0.09);
+      sun *= 1.0 - 0.75 * exp(-dot(s, s) * 1.3);
     }
     if (uMug.w > 0.0) {
       s = (p.xz - uMug.xz) / 0.075;

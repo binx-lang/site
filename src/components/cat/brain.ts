@@ -7,7 +7,7 @@ export type Part = "nose" | "head" | "tail" | "paw" | "body";
 type Eyes = { open: number; pupil: number; back: number }; // lids, pupils, ears laid back
 type Act = {
   name: string; left: number; pose: keyof typeof POSES;
-  look?: "mouse" | "you" | "off" | "mug";
+  look?: "mouse" | "you" | "off" | "mug" | "crab";
   eyes?: Partial<Eyes>;
   far?: boolean; // it takes him out of sight
   each?: (dt: number, t: number) => void; end?: () => void;
@@ -66,7 +66,7 @@ export class Binx {
       joints: this.shown, root: this.root, yaw: HOME, pitch: 0, roll: 0, gaze: [0, 0, 1], open: [0.9, 0.9], pupil: 0.3, jaw: 0,
       ears: [0, 0, 0, 0], breath: 0, puff: 0, eye: [0, 0.78, 3.7], at: [0, 0.54, 0], zoom: 4.1,
       block: { at: [STOOL[0], STOOL[1] + HALF, STOOL[2]], half: HALF, turn: -0.35, tip: 0 }, stool: STOOL,
-      toy: { at: [0, 0, 0], turn: 0, tip: 0, here: false }, mug: { at: [0, 0, 0], turn: 0, tip: 0, here: false }, kind: this.kind,
+      toy: { at: [0, 0, 0], turn: 0, tip: 0, here: false }, mug: { at: [0, 0, 0], turn: 0, tip: 0, here: false }, crab: { at: [0, 0, 0], step: 0, claws: 0, here: false }, kind: this.kind,
     };
     this.begin();
   }
@@ -109,6 +109,9 @@ export class Binx {
     if (this.temper >= 1) { this.earn("disturber"); this.turnAway(); }
   }
 
+  /** A line for the room's log. */
+  onLog: (text: string) => void = () => {};
+  protected note(what: keyof typeof say.LOG, name = "") { this.onLog(any(say.LOG[what]).replaceAll("NAME", name.toLowerCase())); }
   onForgotten: () => void = () => {};
   /** Nothing about this visitor stays. */
   forget() {
@@ -251,7 +254,7 @@ export class Binx {
         block.at[1] = low;
         this.onSound("thud");
         f.y *= -0.32; f.x *= 0.55; f.spin *= 0.45;
-        if (Math.abs(f.y) < 0.25) { f.on = false; f.lies = 0.01; }
+        if (Math.abs(f.y) < 0.25) { f.on = false; f.lies = 0.01; this.note("fell"); }
       }
     } else if (f.lies) {
       f.lies += dt;
@@ -262,6 +265,7 @@ export class Binx {
         f.lies = 0;
         Object.assign(block, { at: [STOOL[0], STOOL[1] + HALF, STOOL[2]], tip: 0 });
         this.onWord(any(WORDS));
+        this.note("back");
       }
     }
   }
@@ -292,6 +296,8 @@ export class Binx {
         if (!this.held && this.root.x > 3.3) {
           this.held = true;
           toy.here = true;
+          this.toyFor = 0;
+          this.note("toyCame");
           Object.assign(this.goal, { x: 0.12, z: 0.36, speed: 0.75 });
         } else if (this.held && this.still()) this.act.left = 0;
       },
@@ -307,13 +313,57 @@ export class Binx {
     });
   }
 
-  protected carry() {
+  protected toyFor = 0; // seconds since it came
+
+  protected carry(dt = 0) {
+    this.toyFor += dt;
+    if (this.look.toy.here && !this.held && this.toyFor > 90 && !["walk", "play", "fetch"].includes(this.act.name)) {
+      this.look.toy.here = false;
+      this.note("toyGone");
+    }
     if (!this.held) return;
     const { look } = this, o = place(look.joints.head, this.root), [r, u, f] = headAxes(look.yaw, look.pitch, look.roll);
     const at = o.map((x, i) => x + r[i] * 0.01 - u[i] * 0.115 + f[i] * 0.185) as V3;
     at[1] -= 0.035;
     Object.assign(look.toy, { at, turn: look.yaw + 0.25, tip: 0.35 + Math.sin(this.steps * 12) * 0.12 });
   }
+
+  /** A crab comes in, sideways, and asks to borrow something. */
+  crab() {
+    const { crab } = this.look, stop = this.narrow ? -0.42 : -0.66;
+    if (crab.here) return;
+    this.goal = { x: 0.1, z: 0, turn: -0.45, speed: 0.6 };
+    Object.assign(crab, { here: true, at: [-3.2, 0, 0.5], step: 0, claws: 0 });
+    this.note("crabCame");
+    let said = 0;
+    this.go({
+      name: "audit", left: 14.5, pose: "sit", look: "crab", eyes: { open: 0.95, pupil: 0.35 },
+      each: (dt) => {
+        const s = 14.5 - this.act.left, before = crab.at[0];
+        if (s < 4.5) crab.at[0] = Math.min(stop, crab.at[0] + 0.85 * dt);
+        if (s > 10.5) crab.at[0] -= 1.15 * dt;
+        crab.step += Math.abs(crab.at[0] - before) * 34;
+        // Claws up while it reads him the rules.
+        crab.claws = toward(crab.claws, s > 4 && s < 8 ? 0.7 + 0.5 * Math.sin(s * 7) : 0, 8, dt);
+        if (s > 4.4 && said === 0) { said = 1; this.tell(say.CRAB, true); }
+        if (s > 8.2 && s < 10) this.act.look = "you";
+        else this.act.look = "crab";
+        if (s > 9.6) this.act.eyes = { open: 0.5, pupil: 0.15 };
+        if (s > 11.4 && said === 1) { said = 2; this.act.look = "you"; this.tell(say.RETURNED, true); }
+        if (crab.at[0] < -3.2 && s > 10.5 && crab.here) { crab.here = false; this.note("crabGone"); }
+      },
+      end: () => { crab.here = false; this.goal = { x: 0, z: 0, turn: HOME, speed: 0.6 }; },
+    });
+  }
+
+  onBlue: () => void = () => {};
+  /** The screen turns blue. He knows whose fault it is. */
+  blue() {
+    this.go({ name: "blue", left: 14, pose: "sit", look: "you", eyes: { open: 0.42, pupil: 0.1, back: 0.3 } });
+    this.note("blue");
+    this.onBlue();
+  }
+  afterBlue() { this.tell(say.BLUE, true); }
 
   /** Somebody has left a mug of coffee on his rug. He has opinions. */
   coffee() {
@@ -323,6 +373,7 @@ export class Binx {
     this.tell(say.SMELL);
     // It comes sliding in from the right, as if somebody behind the wall gave it a push.
     Object.assign(mug, { here: true, at: [3.0, 0, 0.36], turn: 0.6, tip: 0 });
+    this.note("mugCame");
     let away = 0, spoke = 0;
     this.go({
       name: "despise", left: 12.5, pose: "sit", look: "mug", eyes: { open: 0.36, pupil: 0.08, back: 0.55 },
@@ -341,7 +392,7 @@ export class Binx {
           away += dt * 1.5;
           mug.at[0] += away * dt;
           mug.turn -= dt * 2.6;
-          if (mug.at[0] > 3.2) mug.here = false;
+          if (mug.at[0] > 3.2 && mug.here) { mug.here = false; this.note("mugGone"); }
         }
         if (s > 10 && spoke === 1) { spoke = 2; this.act.look = "you"; this.tell(say.COLLECTED, true); }
         if (s > 10) this.act.look = "you";
@@ -371,6 +422,7 @@ export class Binx {
     who ??= any(names.filter((n) => n !== this.last));
     this.last = who;
     const guest = this.guest = new Guest((text) => this.onGuestSpeaks(text), who, this.calm, this.narrow);
+    this.note("spawn", guest.who.name);
     this.onGuest(guest);
     if (this.narrow) this.goal = { x: 0.42, z: -0.05, turn: -0.2, speed: 0.6 };
     else if (this.root.x < -0.2) this.goal = { x: 0.2, z: 0, turn: HOME, speed: 0.6 };
@@ -400,7 +452,7 @@ export class Binx {
     if (!guest) return;
     Object.assign(guest.mouse, this.mouse);
     const seen = guest.update(dt, t, wide);
-    Object.assign(seen, { eye: look.eye, at: look.at, zoom: look.zoom, block: look.block, toy: look.toy, mug: look.mug });
+    Object.assign(seen, { eye: look.eye, at: look.at, zoom: look.zoom, block: look.block, toy: look.toy, mug: look.mug, crab: look.crab });
     if (guest.crashing && !this.told) {
       this.told = true;
       this.onCrash(guest.who, this.killed);
@@ -436,7 +488,8 @@ export class Binx {
     if (p < 0.49) return this.comeClose();
     if (p < 0.52) return this.scare();
     if (p < 0.58) return this.fetch();
-    if (p < 0.63) return this.coffee();
+    if (p < 0.62) return this.coffee();
+    if (p < 0.66) return this.crab();
     this.rest();
   }
 
@@ -465,6 +518,7 @@ export class Binx {
     if (!this.noticed()) return;
     this.onSound("meow");
     this.memory.treats++;
+    this.note("treat");
     if (this.memory.treats >= 10) this.earn("dealer");
     this.temper = Math.max(0, this.temper - 0.4);
     this.trust(3);
@@ -532,7 +586,7 @@ export class Binx {
   update(dt: number, t: number, wide: number): Look {
     const { act, root, look, mouse } = this;
     this.drop(dt);
-    this.carry();
+    this.carry(dt);
     if (this.hanging > 0 && (this.hanging -= dt) <= 0 && act.name !== "sleep") this.tell(say.HUNG, true);
     this.quiet += dt; this.here += dt; this.spoke += dt;
     this.energy = clamp(this.energy + (act.name === "sleep" ? 0.02 : -0.0032) * dt, 0, 1);
@@ -587,7 +641,7 @@ export class Binx {
     if (Math.abs(this.near - this.toNear) < 0.002) this.near = this.toNear; // the room can be kept again
     const mode = this.act.look ?? "mouse";
     const head = place(j.head, root);
-    const target: V3 = mode === "you" ? look.eye : mode === "mug" ? [look.mug.at[0], 0.1, look.mug.at[2]]
+    const target: V3 = mode === "you" ? look.eye : mode === "mug" ? [look.mug.at[0], 0.1, look.mug.at[2]] : mode === "crab" ? [look.crab.at[0], 0.12, look.crab.at[2]]
       : mode === "off" || !mouse.here ? [head[0] + Math.sin(root.turn + Math.sin(t * 0.23) * 0.7) * 2, head[1] - 0.12 + Math.sin(t * 0.17) * 0.12, head[2] + Math.cos(root.turn + Math.sin(t * 0.23) * 0.7) * 2]
       : [mouse.x * wide * 0.72, 0.50 + mouse.y * 0.72, 1.6];
     const d: V3 = [target[0] - head[0], target[1] - head[1], target[2] - head[2]], len = Math.hypot(...d);

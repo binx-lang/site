@@ -64,6 +64,9 @@ export const DEEDS: Record<string, [string, string]> = {
 
 // The stuffed gopher.
 export const TOY = ["This is Gopher. He's clean. I washed him. With my mouth.", "He goes everywhere with me. He's a goroutine.", "Don't look at the eye. He's sensitive about the eye."];
+export const CRAB = ["He wants to borrow my rug. He brought a lifetime for it.", "He says I can't share the bowl and drink from it. Not at the same time.", "A crab. Fearless, he says. He checked everything twice first.", "He won't sit down until I prove who owns the chair.", "He asked if I am Send. I am Sit."];
+export const RETURNED = ["He gave everything back. Before I noticed. I'm not used to that.", "Annoying. Polite. Never wrong. Like me, without polite.", "He was still compiling when he left.", "No garbage left behind. I checked. I respect the crab.", "He fearlessly walked sideways out of the conversation."];
+export const BLUE = ["I pressed nothing. That was an update.", "It asked me to restart. I asked it to leave.", "He'll be back on Tuesday. With patches.", "I've crashed a glass, a mug and a block. Never a whole wall.", "Have you tried turning the cat off and on again? Don't."];
 export const SMELL = ["What is that smell. Is that... enterprise?", "Something is starting up. Slowly.", "I hear a factory. Making factories."];
 export const DESPISE = ["AbstractMugFactory. It needs a Factory to hold coffee.", "3 billion devices. None of them mine.", "public static void why", "It throws NullPointerException. I throw it back.", "They told me the coffee is still warming up. Since 1995."];
 export const COLLECTED = ["Garbage collected.", "There. No finally block needed.", "I have released the resource.", "Uncaught. As intended."];
@@ -105,10 +108,98 @@ export const VISITORS: Record<"rusty" | "dolly" | "pid", Visitor> = {
 };
 export const UNMOVED = ["One process crashed. I didn't even blink.", "This process stopped. The rest of the cat goes on.", "Isolation. I share nothing. Especially not feelings.", "Type `spawn cat`. He won't remember a thing."];
 
-/** What the screen says when a cat ends. */
-export function obituary({ name, panic: p }: Visitor, killed: boolean): string {
+const GOES_ON = "       this process stopped; the rest of the program goes on";
+
+// How any cat may end. The name goes where NAME is.
+export const ENDINGS = [
+  `gc: collected 1 cat (NAME), 11 MB of fluff
+   = note: nothing was holding on to it: no lap, no hand, no box
+   = note: BinX has no garbage collector. This one came with the mug
+   = help: pet your cats, or they are unreachable`,
+  `Segmentation fault (cat dumped)
+   = note: NAME sat on an address that wasn't there
+   = note: BinX checks its indexes. NAME was written in C`,
+  `error: use of a cat after it was moved
+  --> NAME.bx:7:9
+   |
+ 6 |   box.push(NAME)
+   |            - it moved in here, by itself
+ 7 |   pet(NAME)
+   |       ^ and it isn't coming out
+   = help: there is always a box. There is never a cat.clone()`,
+  `deadlock: every cat is waiting for the other one
+   = note: NAME waits for you to open the door
+   = note: the door waits for NAME to decide
+   = help: receive_within(5_000), then close it`,
+  `race: two cats wrote to one sunbeam
+   = note: binx won, NAME lost, the sunbeam is now NaN
+   = help: send cats through a channel. They fit`,
+  `killed: out of memory
+   = note: NAME remembered every closed door since 2009
+   = help: set "max_memory". Then hide the doors`,
+  `HTTP/1.1 410 Gone
+   Cat-Name: NAME
+   Cat-Status: elsewhere
+   Retry-After: dinner`,
+  `CONFLICT (cat/cat): merge conflict in the good spot
+   <<<<<<< binx
+   mine
+   =======
+   also binx's
+   >>>>>>> NAME
+   = note: resolved using "ours"`,
+  `error: NAME is never used
+   = note: a cat that nobody uses is an error here, like a variable
+   = help: name it \`_NAME\` if it's there on purpose`,
+  `java.lang.NullPointerException: NAME is null
+       at cat.AbstractCatFactoryBean.meow(AbstractCatFactoryBean.java:1995)
+       at cat.CatProxyDecoratorImpl.meow(CatProxyDecoratorImpl.java:404)
+       ... 312 more
+   = note: somebody left the mug on`,
+  `timeout: NAME didn't answer within 5,000 ms
+   = note: it heard you
+   = note: it always hears you`,
+  `Working on updates: 30%
+   = note: don't turn off your cat
+   = note: NAME will restart several times, always in the middle of something
+   = help: there is no "later". There was never a "later"`,
+  `error[E0505]: cannot move out of NAME because it is borrowed
+   = note: borrowed here: by a sunbeam
+   = note: the crab was right. The crab is always right
+   = help: consider cloning the sunbeam`,
+  `Uncaught (in promise) undefined is not a cat
+   = note: NAME promised to stay
+   = note: nobody awaited`,
+];
+
+/** What the screen says when a cat ends: its own way the first time, then any. */
+export function obituary({ name, panic: p }: Visitor, killed: boolean, turn = 0): string {
   const file = `${name.toLowerCase()}.bx`, room = " ".repeat(`${p.line}`.length);
-  if (killed) return `stopped: PID 2 (${name.toLowerCase()}) by somebody with a keyboard\n   = note: he was in the middle of a nap\n       this process stopped; the rest of the program goes on`;
-  return [`panic: ${p.what}`, ` ${room}--> ${file}:${p.line}:${p.from + 3}`, ` ${room} |`, ` ${p.line} |   ${p.code}`, ` ${room} |   ${" ".repeat(p.from)}${"^".repeat(p.long)}`, ` ${room} = help: ${p.help}`, "       this process stopped; the rest of the program goes on"].join("\n");
+  if (killed) return `stopped: PID 2 (${name.toLowerCase()}), by somebody with a keyboard\n   = note: in the middle of a nap\n${GOES_ON}`;
+  if (turn) return `${ENDINGS[(turn - 1) % ENDINGS.length].replaceAll("NAME", name.toLowerCase())}\n${GOES_ON}`;
+  return [`panic: ${p.what}`, ` ${room}--> ${file}:${p.line}:${p.from + 3}`, ` ${room} |`, ` ${p.line} |   ${p.code}`, ` ${room} |   ${" ".repeat(p.from)}${"^".repeat(p.long)}`, ` ${room} = help: ${p.help}`, GOES_ON].join("\n");
 }
+
+/** What is said when nobody finds it. */
+export const LOST = [
+  "looked under the rug, behind the stool and in the box",
+  "it was here a moment ago. So was my sandwich",
+  "searched 1 room in 0.3 ms. Cats are faster",
+  "have you tried shaking the treats?",
+];
+
+/** The room's own log: things come and go, and somebody writes it down. */
+export const LOG = {
+  spawn: ["spawned PID 2 (NAME)", "NAME joined the room. No password was needed", "PID 2 (NAME): started, stretched, sat down"],
+  fell: ["block: free fall. `free` as in memory", "warning: the stool has no bounds check", "null has been dereferenced, by paw"],
+  back: ["supervisor: block restarted, attempt 4,097", "block: rolled back to the last known good stool", "restored from backup. He'll delete it again"],
+  toyCame: ["import gopher: 1 toy, 3 stains, 0 errors", "gopher: vendored, by mouth"],
+  toyGone: ["gc: gopher collected. It had it coming", "defer toy.Close() ran, at last", "all gophers are asleep: deadlock. Toy removed"],
+  mugCame: ["loading 1 mug... 4,212 classes", "mug: warming up the JVM. And the coffee"],
+  mugGone: ["gc: freed 1 mug, 2 factories, 1 FactoryFactory. The room paused for 340 ms", "mug: finalize() may run. Some day", "mug: deprecated since 1.0, removed today"],
+  crabCame: ["borrow checker: entering, sideways", "crab: compiling 417 crates before coming in"],
+  crabGone: ["crab: dropped at the end of its scope. No garbage", "borrow checker: 0 leaks, 1 smug cat"],
+  blue: ["an update nobody asked for is ready", "restarting in 3, 1, 98..."],
+  treat: ["treat moved into cat. It can't be used after this", "1 treat consumed, exactly once. Kafka is jealous", "treat: freed. Very freed"],
+};
 export const FULL_HOUSE = ["error: too many cats (expected 1, found 2)", "No. Sandbox limit. One guest."];

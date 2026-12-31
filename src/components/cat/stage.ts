@@ -13,6 +13,7 @@ export type Look = {
   block: { at: V3; half: number; turn: number; tip: number }; stool: V3;
   toy: { at: V3; turn: number; tip: number; here: boolean };
   mug: { at: V3; turn: number; tip: number; here: boolean };
+  crab: { at: V3; step: number; claws: number; here: boolean };
   // How this one differs: size, head, coat, eyes, stripes.
   kind: Kind;
 };
@@ -206,7 +207,7 @@ export class Stage {
     }
 
     // Moving things are drawn quickly, and once more, smoothly, when they lie still.
-    const { block, toy, mug } = look, lay = [kept, block.at, block.turn, block.tip, toy.here && [toy.at, toy.turn, toy.tip], mug.here && [mug.at, mug.turn, mug.tip]].join();
+    const { block, toy, mug, crab } = look, lay = [crab.here && [crab.at, crab.step, crab.claws], kept, block.at, block.turn, block.tip, toy.here && [toy.at, toy.turn, toy.tip], mug.here && [mug.at, mug.turn, mug.tip]].join();
     if (lay !== this.lay || !this.fine) {
       this.fine = lay === this.lay;
       this.lay = lay;
@@ -216,7 +217,7 @@ export class Stage {
       this.into("things", pw, ph, UNIT.uThings, 2);
       gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
       gl.clearBufferfv(gl.COLOR, 1, [1, 1, 0, 1]);
-      const round = [[look.stool, 0.5], [block.at, 0.2], ...(toy.here ? [[toy.at, 0.2]] : []), ...(mug.here ? [[mug.at, 0.2]] : [])] as [V3, number][];
+      const round = [[look.stool, 0.5], [block.at, 0.2], ...(toy.here ? [[toy.at, 0.2]] : []), ...(mug.here ? [[mug.at, 0.2]] : []), ...(crab.here ? [[crab.at, 0.27]] : [])] as [V3, number][];
       this.only(pw, ph, w, h, round.flatMap(([p, r]) => [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z): V3 => [p[0] + x * r, p[1] + y * r, p[2] + z * r])))), look);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.SCISSOR_TEST);
@@ -313,7 +314,7 @@ export class Stage {
   }
 
   // Where the stool, the block and the toy are.
-  private tellThings({ block, stool, toy, mug }: Look) {
+  private tellThings({ block, stool, toy, mug, crab }: Look) {
     const { gl } = this;
     // Turned around the upright, after it tipped over to its right.
     const turned = (turn: number, tip: number) => {
@@ -325,6 +326,8 @@ export class Stage {
     gl.uniform3f(this.u("uStool"), stool[0], stool[2], stool[1]);
     gl.uniform4f(this.u("uToy"), ...toy.at, toy.here ? 1 : 0);
     gl.uniformMatrix3fv(this.u("uToyTurn"), false, turned(toy.turn, toy.tip));
+    gl.uniform4f(this.u("uCrab"), ...crab.at, crab.here ? 1 : 0);
+    gl.uniform2f(this.u("uCrabStep"), crab.step, crab.claws);
     gl.uniform4f(this.u("uMug"), ...mug.at, mug.here ? 1 : 0);
     gl.uniformMatrix3fv(this.u("uMugTurn"), false, turned(mug.turn, mug.tip));
   }
