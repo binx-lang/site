@@ -392,12 +392,17 @@ export class Stage {
     for (let i = LIMBS[0] * 4; i < LIMBS[1] * 4; i += 4)
       for (const e of [this.a, this.b]) near ||= Math.hypot(e[i] - head[0], e[i + 1] - head[1], e[i + 2] - head[2]) < 0.45;
     for (const side of [-1, 1])
-      for (let i = 0; i < 9; i++) {
-        const row = i % 3, col = Math.floor(i / 3);
+      for (let i = 0; i < 12; i++) {
+        const row = i % 3, col = Math.floor(i / 3), brow = i > 8; // the last three stand above his eye
         const long = 0.17 + col * 0.03 + ((i * 7) % 5) * 0.008;
-        const root: V3 = [side * (0.036 + col * 0.013), -0.052 - row * 0.011, 0.184 - col * 0.014];
+        const root: V3 = [side * (0.036 + col * 0.013), -0.066 - row * 0.010, 0.190 - col * 0.014];
         const out: V3 = [side * (root[0] * side + long * 0.55), root[1] + 0.012 - row * 0.016, root[2] - 0.01];
         const tip: V3 = [side * (root[0] * side + long), root[1] - 0.03 - row * 0.030 + (look.ears[2] + look.ears[3]) * -0.02, root[2] - 0.07];
+        if (brow) {
+          root.splice(0, 3, side * (0.044 + row * 0.009), 0.074 + row * 0.003, 0.120 - row * 0.008);
+          out.splice(0, 3, root[0] + side * 0.022, root[1] + 0.052 - row * 0.008, root[2] + 0.022);
+          tip.splice(0, 3, root[0] + side * (0.060 + row * 0.016), root[1] + 0.100 - row * 0.020, root[2] + 0.018);
+        }
         const bones = [root, out, tip].map((q) => this.headPoint(q, look, 1));
         const p = bones.map((q) => this.onScreen(q, look));
         const light = g.createLinearGradient(p[0].x, p[0].y, p[2].x, p[2].y);

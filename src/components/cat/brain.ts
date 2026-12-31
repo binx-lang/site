@@ -153,7 +153,7 @@ export class Binx {
   turnAway() {
     this.temper = 0.45;
     this.goal.turn = Math.PI * (Math.random() < 0.5 ? 0.92 : -0.92);
-    this.tell(say.AWAY);
+    this.tell(Math.random() < 0.7 ? say.AWAY.slice(0, 1) : say.AWAY);
     this.go({ name: "away", left: between(9, 15), pose: "sit", look: "off", end: () => { this.goal.turn = HOME; } });
   }
 
@@ -532,6 +532,7 @@ export class Binx {
     if (p < 0.58) return this.fetch();
     if (p < 0.62) return this.coffee();
     if (p < 0.66) return this.crab();
+    if (p < 0.74) return this.turnAway();
     this.rest();
   }
 
