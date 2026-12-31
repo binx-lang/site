@@ -1,0 +1,97 @@
+.room {
+  position: relative;
+  flex: 1;
+  height: calc(100svh - 3.5rem);
+  min-height: 30rem;
+  overflow: hidden;
+  background: #22315f;
+  color: #f1f2f7;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.canvas + .canvas {
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: min(19rem, 70vw);
+  pointer-events: none;
+}
+.bubble span {
+  display: block;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.75rem 0.75rem 0.75rem 0.15rem;
+  background: #f7f5f0;
+  color: #15161c;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 22px rgb(8 12 30 / 35%);
+  transform-origin: 0 100%;
+  animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.bubble span[data-code] {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
+.buttons {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem 1.25rem;
+  background: linear-gradient(transparent, rgb(9 10 18 / 62%));
+  pointer-events: none;
+}
+.buttons button {
+  pointer-events: auto;
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding: 0 1.05rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 0.4rem;
+  background: rgb(14 16 28 / 72%);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.1s;
+}
+.buttons button:hover { background: rgb(38 44 78 / 88%); }
+.buttons button:active { transform: translateY(1px); }
+.buttons button:focus-visible { outline: 2px solid #f2c94c; outline-offset: 2px; }
+
+.deed {
+  position: absolute;
+  right: 1.25rem;
+  top: 1.25rem;
+  display: grid;
+  gap: 0.15rem;
+  max-width: min(20rem, calc(100% - 2.5rem));
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  background: rgb(12 13 22 / 86%);
+  font-size: 0.92rem;
+  animation: pop 0.25s ease-out;
+}
+.deed strong { color: #f2c94c; font-size: 1rem; }
+
+.wait {
+  position: absolute;
+  inset: auto 1rem 3rem;
+  text-align: center;
+}
