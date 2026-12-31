@@ -14,7 +14,9 @@
 // the page's `binx add` lines bring (so it needs the network, as `binx add`
 // does). BINX_PACKAGES=/path/to/folders uses local checkouts instead
 // (/path/to/folders/<name>), offline. A sample importing `<name>_pb` gets
-// its .proto from the page's proto`...` literal, through `binx protoc`.
+// its .proto from the page's proto`...` literal, through `binx protoc`, and one
+// importing `<name>_thrift` its .thrift from a literal that begins with
+// `// <name>.thrift`, through the package thrift.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -41,6 +43,16 @@ const newest = Object.fromEntries((Array.isArray(listed) ? listed : listed.packa
 
 const samples = [];
 const protos = [];
+const thrifts = {}; // shop -> the text of shop.thrift
+
+// What tools/generate.bx of the package thrift does, for one file.
+const GENERATE = `import fs
+import thrift
+
+fn main() -> ! {
+  let _ = thrift.generate(thrift.Wanted(["NAME.thrift"]), fn(path) => fs.read(path), fn(path, text) => fs.write(path, text))
+}
+`;
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   for (const m of text.matchAll(/[=(,:]\s*bx`([^`]*)`/g)) {
@@ -63,17 +75,22 @@ for (const file of files) {
     samples.push({ where: `${path.relative(root, file)}:${text.slice(0, m.index).split("\n").length}`, code });
   }
   for (const m of text.matchAll(/[=(,:]\s*proto`([^`]*)`/g)) protos.push(m[1]);
+  for (const m of text.matchAll(/`(\/\/ (\w+)\.thrift\n[^`]*)`/g)) thrifts[m[2]] = m[1];
 }
 
 // The binx.json a sample needs: one dependency per package it imports.
 function project(code) {
   const deps = {};
   const pb = [];
+  const made = []; // from .thrift files
   for (const [, name] of code.matchAll(/^import (\w+)/gm)) {
     if (STD.has(name)) continue;
     if (name.endsWith("_pb")) {
       pb.push(name);
       deps.protobuf = true;
+    } else if (name.endsWith("_thrift")) {
+      made.push(name.replace(/_thrift$/, ""));
+      deps.thrift = true;
     } else {
       deps[name] = true;
     }
@@ -90,7 +107,7 @@ function project(code) {
       if (existsSync(path.join(local, f, "binx.json")) && existsSync(path.join(local, f, `${f.replaceAll("-", "_")}.bx`))) replace[from(f)] = path.resolve(local, f);
     }
   }
-  return { dependencies, replace, pb };
+  return { dependencies, replace, pb, made };
 }
 
 if (samples.length === 0) {
@@ -106,7 +123,7 @@ try {
     mkdirSync(here);
     const file = path.join(here, "main.bx");
     writeFileSync(file, s.code + "\n");
-    const { dependencies, replace, pb } = project(s.code);
+    const { dependencies, replace, pb, made } = project(s.code);
     const steps = [];
     if (Object.keys(dependencies).length) {
       writeFileSync(path.join(here, "binx.json"), JSON.stringify({ name: "sample", dependencies, replace }, null, 2));
@@ -124,6 +141,16 @@ try {
     // What the packages may reach (the network, files...): `binx add` asks,
     // and writes it in binx.json; here everything they use is allowed.
     if (Object.keys(dependencies).length) steps.push(["allow"]);
+    for (const name of made) {
+      if (!thrifts[name]) {
+        failed++;
+        console.error(`✗ ${s.where}: imports ${name}_thrift, so the page needs a literal that begins with "// ${name}.thrift"\n`);
+        return;
+      }
+      writeFileSync(path.join(here, `${name}.thrift`), thrifts[name] + "\n");
+      writeFileSync(path.join(here, "generate.bx"), GENERATE.replace("NAME", name));
+      steps.push(["run", "generate.bx"]);
+    }
     steps.push(["check", file]);
     if (/^fn main\(/m.test(s.code) && !/^\s*dump\(/m.test(s.code)) steps.push(["build", file, "-o", path.join(here, "program")]);
     for (const args of steps) {

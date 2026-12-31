@@ -501,6 +501,52 @@
   margin-inline-start: -0.06em;
 }
 
+/* The command that installs BinX, and what to know before. */
+.home-install {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--background);
+  font-size: 0.875rem;
+}
+.home-install code {
+  overflow-x: auto;
+  padding: 0.8rem 0.25rem 0.8rem 1.1rem;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.home-install code::before {
+  content: "$ ";
+  color: var(--muted-foreground);
+}
+.home-install button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-inline: 0.9rem 1.1rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.home-install button:hover {
+  color: var(--foreground);
+}
+.home-young {
+  margin: 1.5rem auto 0;
+  max-width: 34rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
 /* ---------------------------------------------------------------- hero */
 
 .home-hero {
@@ -2005,6 +2051,10 @@ a.home-card:hover {
 .home-card-code pre,
 .home-pkg-code pre {
   background: transparent !important;
+}
+/* Two files on one card. */
+.home-pkg-code pre + pre {
+  margin-top: 1.5rem;
 }
 
 /* A small label (a module's name, a field, a command): squared, never a pill. */

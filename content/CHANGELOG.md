@@ -1,14 +1,85 @@
 # Changelog
 
-What changed in BinX, newest first. BinX hasn't had a numbered release yet: everything so far is part of the first development version, **0.1.0-dev**. Every item links to what it is, in the docs.
+What changed in BinX, newest first. Every item links to what it is, in the docs.
 
-## 0.1.0-dev (in development: macOS on Apple Silicon; Linux on ARM64 and x86-64)
+## 0.1.0 (January 2027: macOS on Apple Silicon; Linux on ARM64 and x86-64)
+
+The first release. BinX is a language that's a pleasure to write, with the power to run millions of processes in very little memory. The compiler, the standard library, the tests, the formatter and the editor's help are one file.
+
+BinX is still in development: some features may change before 1.0. When one does, this page says so, and what to write instead ([what to expect](docs/stability.md)).
+
+### Installing BinX
+
+- **One command installs it** ([docs](docs/getting-started.md#installing)): `curl -fsSL https://binx-lang.org/install.sh | sh`. It downloads one file, checks it against the release's checksum, and puts it in `~/.binx/bin`. The same files are on [GitHub](https://github.com/binx-lang/compiler/releases/latest).
+
+### Repaired: what a build and a test say
+
+- **A package's `@checked` functions** aren't listed under `settings:` any more: nobody needs to act on a package that is careful. Yours still are.
+- **`dump`, `==` and `assert_eq`** of a value with an interface in it that no type of the program implements stopped the compiler with an error of its own.
+- **`dump` and a failing `assert_eq`** name a package's types as you write them, `pdf.Margins`; they said `pdf$layout$$style.Margins`.
+- **Two messages say what's wrong**: importing a package that only another package lists, and a closure with eight parameters that also uses a value from around it (it can have seven).
+- **`binx check --fix`** removed a whole import when only the names in its braces were unused, and the program didn't compile any more. The file stays imported when it's used: `import pdf.{Margins}` becomes `import pdf`.
+- **Queries that fill a type** ([docs](docs/databases.md)): a file that imported something called `text`, `first`, `read` or another such name couldn't have any; `@fills` on a `var fn` stopped the compiler; and a list in the SQL needed an `import json` somewhere.
+- **`http.fake` twice in a row** ([docs](docs/http-client.md)): the second could get the first one's answers, now and then.
+- **A function with eight parameters, called through a variable or a field,** stopped the compiler on Intel and AMD: `x86: no place for x8`.
+- **"Kept has no method `raed`"** lists the methods with types of their own too, `fn read[T](...)`, and suggests them.
+- **The text of an enum inside `map`, `filter` and the others** was the case's name when the function made a string of it: with `Added = "add"`, `steps.map(fn(s) => "{s.act}")` gave `Added`, and `filter(fn(s) => "{s.act}" == "add")` found nothing.
+- **A value inside a comment of the SQL** ([docs](docs/databases.md)), `-- and city = {city}`, is an error when it compiles. It wasn't sent, and left a zero byte in the SQL.
+- **A build stopped in the middle** (Ctrl-C, a computer that went down) left its temporary folder for ever, sometimes a gigabyte. The next build that you run a day later or more removes it.
+- **Generic calls in a list** ([docs](docs/generics-and-interfaces.md)) learn their type from the other items, and from where the whole list goes: `column([label("Hello"), button("Save", Pressed)])` was "nothing here tells what `E` of `label[E]` is".
+- **`binx test --coverage`** said that lines weren't run which were: those of a function given to `map`, `filter` or `sort_with` on lines of its own.
+- **`binx test --coverage`** ([docs](docs/cli.md)) said "Coverage 100.0% is below the minimum of 100%" when one line of thousands was missing. Now it says 99.9%: 100% means every line.
+
+### The editor helps in tests, packages and closures
+
+- **Test files** ([docs](docs/editors.md)): every `_test.bx` said "this program has no `main` function" and completed only keywords. Now it shows its real mistakes and completes like any other file, also in a project with a `main.bx`.
+- **The files of a package**, and a new file that nothing imports yet: the same.
+- **Inside a closure**: in `orders.filter(fn(o) => o.` the editor knows what `o` is, from the call around it, and the names you found on the way. While you type it, too. Hovering and "go to definition" work in there.
+- **Generic methods** are offered from the start, as you wrote them: `pick[T]`.
+
+### Repaired: `@checked` holds in an unchecked program
+
+- **`@checked` keeps a function's checks with `--unchecked` and `--like-c` too** ([docs](docs/cli.md#profiles-another-languages-trade-offs)). It did so only with a profile: with those flags, a number too large went on wrong, and a list could be written past its end, in the very functions that asked not to be.
+
+### Repaired: a long message of a panic
+
+- **`wait()` gives up to 16 KB of a panic's message**, always whole letters, and the place (`(at shop.bx:12)`) at its end ([docs](docs/concurrency.md)). It cut at 1,023 bytes, sometimes in the middle of a letter, and lost the place.
+
+### Repaired: what two bug hunts found in the sandbox, the network and the runtime
+
+Each of these has a test that attacks it, and failed before.
+
+- **The sandbox on macOS** ([docs](docs/sandbox.md)): C code that was taken over could still read other programs' arguments and environment, use the memory and semaphores they share by a name, read a closed file's attributes, and slow other programs down.
+- **A package's permissions hold for work it hands on** ([docs](docs/packages.md#they-hold-while-the-program-runs-too)): it got through by giving a function to `map`, `filter` or `sort_with`, or by starting a process with it.
+- **A link counts as the file it leads to** in [`binx.behaviour`](docs/security-guide.md#9-hold-it-to-what-it-does). And after some thousand different files, warnings went silent; they don't any more.
+- **An answer 204 or 304 never has a body** ([docs](docs/web.md)), also when your function gives it one. With a visitor's text in it, a proxy could read that text as the answer to the next visitor.
+- **The HTTP client throws away what nobody asked for** ([docs](docs/http-client.md#connections-are-kept-and-reused)): a server that sent a body after a 204, or after a `HEAD`, could choose your next answer.
+- **The HTTP client leaves room for others**: it kept a connection to every server it had ever asked. New: `http.keep_connections(20, 5_000)` sets how many stay open, and for how long.
+- **Several processes can write on one TLS connection** ([docs](docs/stdlib.md)): when the other side read slowly, their data could mix or be lost.
+- **A SQLite database opened only to read stays that way** ([docs](docs/sqlite.md)): `attach` could open another file, and `vacuum into` could write one.
+- **JSON that isn't UTF-8 is refused** ([docs](docs/stdlib.md)), so no text of yours holds broken characters. And of a body with a million mistakes, the answer names the first 1,000, not all of them.
+- **Gone from what a program can name**, because they were inner parts: `sqlite.Statement`'s field `sql`, and `link_gone` of the HTTP client's connection.
+- **Smaller ones:** an address with control characters gets a 400; the `Connection` header is read as the list it is; one SQL statement used by many processes at once; numbers near the ends of a shared `Table`; `os.exit` writes what an open file still held; of two variables with one name, a started program gets the last.
+
+### Repaired: what three bug hunts found in the compiler
+
+Each of these has a test that failed before.
+
+- **A loop that takes items out of its own list is checked again.** In `for i in 0..xs.len()`, with `xs.pop()`, `truncate` or `remove_at` inside, `xs[i]` could read memory that was given back. It stops with "list index out of bounds", as everywhere else. The same for `xs[i & m]` when the loop changes `m`, and for a `let` in the loop that takes the name of a variable outside it.
+- **Adding to a list inside a list, in a loop** (`rows[0].push(x)`): the loop could go on reading the old list, without the new items.
+- **`xs.map(f)`, `filter` and `sort_with` always call the `f` you see there**, also when a function of the same name exists in the file, or in another one.
+- **A byte that goes past 255 stops the program** ([docs](docs/language.md)), also with `bytes[i] += 1`. It came out as 0.
+- **A visitor's text can't reach SQL or HTML as a Map's key** ([docs](docs/security-guide.md)): through `form.keys()`, `for name, value in form`, or a failure's message that went up through several functions. Each of these stops the build now.
+- **`xs[i] = value` works out `i` first, and `rows[pick()].push(next())` calls `pick` first**, as the language says, also when `value` changes `i`.
+- **`@checked` and `@unchecked` stay with a function that is given to `map`, `filter` or `sort_with`**, and count for the closures written in it. Without overflow checks, numbers wrap around everywhere, as documented; a division after that could give another number.
+- **`let ys = xs.map(may_fail)` passes the failure up by itself**, as every other call does.
+- Two programs that made the compiler itself stop: a mask that the loop makes, and two functions that call each other with a record.
 
 ### Easier to get right
 
 - **Errors that know what you meant** ([docs](docs/ai-assistants.md)): code written from memory, by a person or an AI assistant, often uses names of other libraries. The compiler now answers with BinX's own: for `answer.json()`, `http.get(url).header(...)`, `routes.use(...)`, several lines after `=>`, a package that isn't imported or added yet, and a function that another package of the file has.
 - **`'Hello {name}'` with a variable `name` is an error** ([docs](docs/language.md#strings)): single quotes keep the braces, so people would have read `{name}`. The error says how to put the value in, or how to keep the braces. Paths of routes, `'/orders/{id}'`, are written as before. JSON in double quotes now gets an answer that helps too.
-- **Every official package has a page for AI assistants**: [llms-packages.txt](https://binx-lang.vercel.app/llms-packages.txt) lists them with their functions, made from the packages themselves.
+- **Every official package has a page for AI assistants**: [llms-packages.txt](https://binx-lang.org/llms-packages.txt) lists them with their functions, made from the packages themselves.
 
 ### Less memory for each process
 
@@ -17,6 +88,8 @@ What changed in BinX, newest first. BinX hasn't had a numbered release yet: ever
 - **A process that needs a little more than 256 bytes takes 512, not 1 KB at once** ([docs](docs/memory.md)): 300,000 processes that each keep a name and a score, and wait for messages, take 413 MB instead of 567, in the same time.
 - **`binx top` looks into every program** ([docs](docs/cli.md#binx-top)), not only those built with `--with-top`: it costs nothing while nobody watches. The program doesn't keep a list of its processes for it any more, which used to take 5% more time and 48 MB for a million of them. Only the user who runs the program can connect. `--no-top`, or `"build": {"top": false}`, leaves it out, and a critical program doesn't have it.
 - **`binx top` says what went wrong, and since when** ([docs](docs/cli.md#binx-top)): what changed in the last 30 minutes (memory, processes, crashes), which crashes there were, how often and on which line, how full each server is, and which functions hold the memory. `--process 347` shows the functions that one process is in, so you see what it waits for. `--json` gives all of it to a script. It never shows the data the program works with.
+- **`binx top` says which server is slow** ([docs](docs/cli.md#binx-top)): the databases and services outside that processes wait for right now, how many wait for each, and for how long. With `--process`, the one that this process waits for.
+- **`binx top` says how long your answers take** ([docs](docs/cli.md#binx-top)): half of them, 95 of 100, 99 of 100, and the slowest, for the last minute and the last half hour. An average hides the visitors who wait.
 - **A sandboxed program can't touch the folder of `binx top`'s sockets** ([docs](docs/sandbox.md)): it could have removed another program's. And `binx top` shows what a program says as plain text, so a program can't send commands to your terminal.
 
 ### Waiting for several things
@@ -58,7 +131,8 @@ What changed in BinX, newest first. BinX hasn't had a numbered release yet: ever
 - **On Linux, a package whose C keeps large buffers for each thread** ([docs](docs/c-libraries.md#memory-that-c-keeps-for-each-thread)) stopped every program at its start, with "cannot start a thread: Invalid argument". Threads now have room for them.
 - **Many uploads together could fill a web server's memory** ([docs](docs/server-limits.md#web-servers)). Each had a limit of 16 MB, and all of them together none: some hundred connections with half an upload each were enough. Now they may take a quarter of the machine's memory, or the container's, and one visitor a quarter of that (`http.Limits.kept`). Without room, the answer is a `503` that says to try again.
 - **Large answers that nobody reads could fill it too** ([docs](docs/server-limits.md#web-servers)): 30 clients that asked for a page of 10 MB and read nothing took a small server from 2 to 577 MB. Answers of more than 16 KB now have a limit together (`http.Limits.unread`, a quarter of the memory), and whoever finds no room gets a `503`. A big answer is also sent from where it is, instead of being copied behind its head first: half the memory for each.
-- **A slow upload or download gives way when there's no room.** At 500 bytes a second, one could keep its room for hours. For a minute after somebody was refused, slow clients must be 64 times as fast. The server writes which limit is full, once a minute, and `Retry-After` is 1 to 5 seconds, so that not everybody comes back at once.
+- **Nobody can keep a web server full to shut the others out** ([docs](docs/server-limits.md#web-servers)). 14 connections that sent slowly held all the room for uploads of a small server, and none of 20 phones on a slow line got its photo through. Now, when somebody finds no room, the client that holds much and moves little gives its own back, one at a time. All of them get through. The server writes which limit is full, once a minute, and `Retry-After` is 1 to 5 seconds, so that not everybody comes back at once.
+- **A WebSocket message that never ends can't hold your memory** ([docs](docs/server-limits.md#web-servers)). A client could begin messages of up to 1 MB each, never finish them, and keep that memory for as long as it liked: 200 connections took 203 MB on a server with room for 50 MB of uploads. Now they count in that room, 32 MB in the same test, and a message that hardly moves ends its connection with `1008`.
 - **A client that moved a few bytes now and then could keep its place in a server for hours** ([docs](docs/server-limits.md)). The limits counted silence, and each byte started the time again: for the body of a web request, for taking an answer (which stayed in memory), and for the TLS handshake of `tls.serve`. Now a client must move at least `slowest` bytes a second while the server waits for it, 500 by itself (`http.Limits`, `net.Limits`), and a handshake has the time of one silence in all.
 - **An IPv6 customer with thousands of networks counted as thousands of visitors** ([docs](docs/server-limits.md#the-limits-and-how-to-change-them)). All the networks of one site (`/48`) now have four visitors' places together, and never more than half of the server's.
 - **An ML-DSA private key with impossible numbers was taken** ([docs](docs/stdlib.md#quantum-computers)). `mldsa44_sign`, `mldsa65_sign` and `mldsa87_sign` promise `Invalid` for a key that isn't one, but only looked at its length. Now its secret numbers are looked at too.

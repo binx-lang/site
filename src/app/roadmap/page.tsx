@@ -19,7 +19,7 @@ export default async function RoadmapPage() {
       <PageHero
         eyebrow="Roadmap"
         title="The road ahead."
-        lede="What's being built, what comes next, and what comes later. BinX launches in January 2027; the road goes on from there."
+        lede="What's being built, what comes next, and what comes later. Version 0.1 came out in January 2027; the road goes on from there."
       >
         <figure className="home-bleed">
           <Image

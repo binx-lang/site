@@ -353,6 +353,30 @@ error: this gives one row, and List[User] is wanted here
    = help: for a list, call `query`
 ```
 
+### this value is inside a comment, which begins with `--` or `/*`: it would never be sent
+
+```binx
+import sqlite
+
+fn main() -> ! {
+  let db = sqlite.open("shop.db")
+  let city = "Laval"
+  let least = 5
+  db.exec("delete from orders where city = {city}
+    -- and cents < {least}
+    and paid = 0")
+}
+```
+
+```text
+error: this value is inside a comment, which begins with `--` or `/*`: it would never be sent
+ --> app.bx:8:21
+  |
+8 |     -- and cents < {least}
+  |                     ^^^^^
+  = help: take the comment out, or the value: `-- and city = ...`
+```
+
 ### this value is inside quotes, where the database reads only text
 
 ```binx
@@ -1460,6 +1484,28 @@ error: functions with more than 8 parameters are not supported yet
 1 | fn address(street: String, number: Int, unit: Int, city: String, province: String, postal: String, country: String, floor: Int, door: String) -> String {
   |    ^^^^^^^
   = help: group related values into a type (`type Options { ... }`) and pass one value of it
+```
+
+### a function that uses a value from around it has at most 7 parameters
+
+```binx
+fn ask(price: fn(Int, Int, Int, Int, Int, Int, Int, Int) -> Int) -> Int {
+  price(1, 2, 3, 4, 5, 6, 7, 8)
+}
+
+fn main() {
+  let tip = 5
+  print(ask(fn(a, b, c, d, e, f, g, h) => a + b + c + d + e + f + g + h + tip))
+}
+```
+
+```text
+error: a function that uses a value from around it has at most 7 parameters
+ --> app.bx:7:13
+  |
+7 |   print(ask(fn(a, b, c, d, e, f, g, h) => a + b + c + d + e + f + g + h + tip))
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: what it uses takes the place of the eighth: group related parameters into a type (`type Options { ... }`) and pass one value of it
 ```
 
 ### the default of `Order.cents` must be Int, but it's String
@@ -6391,6 +6437,54 @@ error: nothing here tells what `T` of `none_of[T]` is
 6 |   let x = none_of()
   |           ^^^^^^^
   = help: say it where the value goes: `let found: ... = none_of(...)`
+```
+
+### nothing here tells what `T` of `none_of[T]` is
+
+```binx
+fn none_of[T](_why: String) -> List[T] {
+  []
+}
+
+fn main() {
+  let xs = [none_of("a"), none_of("b")]
+  print("{xs.len()}")
+}
+```
+
+```text
+error: nothing here tells what `T` of `none_of[T]` is
+ --> app.bx:6:13
+  |
+6 |   let xs = [none_of("a"), none_of("b")]
+  |             ^^^^^^^
+  = help: say it where the value goes: `let found: ... = none_of(...)`
+```
+
+### the items of this list have different types: List[Int] and List[String]
+
+```binx
+fn one_of[T](x: T) -> List[T] {
+  [x]
+}
+
+fn none_of[T](_why: String) -> List[T] {
+  []
+}
+
+fn main() {
+  let xs = [none_of("a"), one_of(1), one_of("b")]
+  print("{xs.len()}")
+}
+```
+
+```text
+error: the items of this list have different types: List[Int] and List[String]
+  --> app.bx:10:12
+   |
+10 |   let xs = [none_of("a"), one_of(1), one_of("b")]
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: every branch must give a value of the same type: convert one of them (text from a number: "{n}"; a number from text: `s.to_int()`)
 ```
 
 ### argument 2 of `first_or` must be String, but this is Int
@@ -11930,6 +12024,143 @@ error: this has text that the program didn't write, and `Conn.query` reads it as
    |
 12 |   print(db.query("select " + columns.join(", ") + " from orders", []).len())
    |                              ^^^^^^^^^^^^^^^^^^
+   = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
+```
+
+### `asked` can be anybody's text, and `Conn.query` reads it as SQL
+
+```binx
+// (As a Map's key: it comes back out of `keys()`.)
+import sqlite
+
+fn search(db: sqlite.Conn, asked: List[String]) -> Int! {
+  var columns: Map[String, Int] = {}
+  for a in asked {
+    columns[a] = 1
+  }
+  var sql = "select id from orders where 1 = 1"
+  for c in columns.keys() {
+    sql += " and {c} = '1'"
+  }
+  db.query(sql, []).len()
+}
+
+fn main() -> ! {
+  print(search(sqlite.open(":memory:"), ["id"]))
+}
+```
+
+```text
+error: `asked` can be anybody's text, and `Conn.query` reads it as SQL
+  --> app.bx:13:12
+   |
+13 |   db.query(sql, []).len()
+   |            ^^^
+   = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list
+```
+
+### this has text that the program didn't write, and `Conn.query` reads it as SQL
+
+```binx
+// (A Map's key, from the loop with two names.)
+import env
+import sqlite
+
+fn main() -> ! {
+  let db = sqlite.open(":memory:")
+  let asked = {(env.get("COLUMN") ?? "id"): "1"}
+  for name, _ in asked {
+    print(db.query("select {name} from orders", []).len())
+  }
+}
+```
+
+```text
+error: this has text that the program didn't write, and `Conn.query` reads it as SQL
+ --> app.bx:9:29
+  |
+9 |     print(db.query("select {name} from orders", []).len())
+  |                             ^^^^
+  = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
+```
+
+### `user` can be anybody's text, and `find` reads it as code
+
+```binx
+// (A key put in by a `var fn`, in a field.)
+type Asked {
+  names: Map[String, Int] = {}
+
+  var fn add(self, name: String) {
+    self.names[name] = 1
+  }
+}
+
+@code(query)
+fn find(query: String) {
+  print(query)
+}
+
+fn search(user: String) {
+  var asked = Asked()
+  asked.add(user)
+  for name, n in asked.names {
+    find("{name} {n}")
+  }
+}
+
+fn main() {
+  search("city")
+}
+```
+
+```text
+error: `user` can be anybody's text, and `find` reads it as code
+  --> app.bx:19:12
+   |
+19 |     find("{name} {n}")
+   |            ^^^^
+   = help: give it apart from the code, as a value. If `user` is code written by the program, say so above this function, and each call is checked: `@code(user)`
+```
+
+### this has text that the program didn't write, and `Conn.exec` reads it as SQL
+
+```binx
+// (The message of a failure that went up through a function in between.)
+import sqlite
+
+fn check(name: String) -> Int! {
+  if name.len() > 3 {
+    return Invalid("bad name {name}")
+  }
+  name.len()
+}
+
+fn size(name: String) -> Int! {
+  let n = check(name)
+  n + 1
+}
+
+fn save(db: sqlite.Conn, name: String) -> ! {
+  match size(name) {
+    ok(n) -> print(n)
+    err(e) -> {
+      let _ = db.exec("insert into log values ('{e.message}')", [])
+    }
+  }
+}
+
+fn main() -> ! {
+  save(sqlite.open(":memory:"), "Laval")
+}
+```
+
+```text
+error: this has text that the program didn't write, and `Conn.exec` reads it as SQL
+  --> app.bx:20:50
+   |
+20 |       let _ = db.exec("insert into log values ('{e.message}')", [])
+   |                                                  ^^^^^^^^^
    = help: give the value apart from the SQL, where the database never reads it as SQL: `where name = ?` (`$1` in PostgreSQL) and the value in the list. If you know this text is safe (a file you wrote), a function marked `@trusted(sql)` says so
 ```
 
