@@ -2006,6 +2006,10 @@ a.home-card:hover {
 .home-pkg-code pre {
   background: transparent !important;
 }
+/* Two files on one card. */
+.home-pkg-code pre + pre {
+  margin-top: 1.5rem;
+}
 
 /* A small label (a module's name, a field, a command): squared, never a pill. */
 .home-tag {

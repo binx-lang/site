@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container, Dices, CloudSun } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container, Dices, CloudSun, LockKeyhole, Cable, Receipt, Layers } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -513,6 +513,65 @@ let start = site.sign_in(her_passkeys)
 let done = site.finish_sign_in(session, answer, her_passkeys)`,
     "binx",
   );
+  const pdfCode = await highlight(
+    `import pdf
+
+type Line {
+  item: String
+  cents: Int
+}
+
+fn invoice(customer: String, lines: List[Line]) -> Bytes! {
+  var doc = pdf.document()
+  doc.heading(1, "Café Laurier")
+  doc.paragraph("Invoice for {customer}")
+
+  let right = pdf.Column("Amount", align: "right")
+  doc.begin_table(pdf.Table([pdf.Column("Article"), right]))
+  for l in lines {
+    let price = l.cents.to_decimal() / 100
+    doc.row([l.item, "{price.round(2)} $"])
+  }
+  doc.end_table()
+
+  doc.footer(pdf.Band(center: '{page} / {pages}'))
+  doc.finish()
+}`,
+    "binx",
+  );
+
+  const cassandraCode = await highlight(
+    `import cassandra
+
+type Cafe {
+  city: String
+  name: String
+  seats: Int
+}
+
+// Added only when it isn't there yet; if it is, a Conflict.
+fn open_cafe(db: cassandra.Db, new: Cafe) -> ! {
+  db.exec("insert into cafes (city, name, seats)
+    values ({new.city}, {new.name}, {new.seats}) if not exists")
+}
+
+fn main() -> ! {
+  let db = cassandra.connect("cassandra://127.0.0.1/shop")
+  open_cafe(db, Cafe("Laval", "Olive", 40)) catch Conflict {
+    print("Olive is open already")
+  }
+
+  let city = "Laval"
+  let cafes: List[Cafe] = db.query("select city, name, seats
+    from cafes where city = {city}")
+  for cafe in cafes {
+    print("{cafe.name}: {cafe.seats} seats")
+  }
+  db.close()
+}`,
+    "binx",
+  );
+
   const imageCode = await highlight(
     `import fs
 import image
@@ -1328,6 +1387,65 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const thriftFile = await highlight(
+    `// shop.thrift
+struct Order {
+  1: i64 id
+  2: string city
+  3: list<string> items
+}
+
+exception NoOrder { 1: string message } (binx.kind = "NotFound")
+
+service Shop {
+  Order get_order(1: i64 id) throws (1: NoOrder missing)
+}`,
+    "proto",
+  );
+  const thriftCode = await highlight(
+    `// shop.bx, after: binx run tools/generate.bx shop.thrift
+import shop_thrift.{Order, ShopServer}
+import thrift
+
+fn get_order(_c: thrift.Call, id: Int) -> Order! {
+  if id != 12 {
+    return shop_thrift.NoOrder("there is no order {id}").failure()
+  }
+  Order(id: 12, city: "Montreal", items: ["latte"])
+}
+
+fn main() -> ! {
+  let shop = shop_thrift.shop_service(ShopServer(get_order: get_order))
+  let running = thrift.server().service(shop).start(9090)
+
+  let client = shop_thrift.shop_client(thrift.connect("127.0.0.1:9090")?)
+  print(client.get_order(12)?.city)  // Montreal
+  running.stop()
+}`,
+    "binx",
+  );
+  const vaultCode = await highlight(
+    `import vault
+
+type Login {
+  user: String
+  #[Sensitive]
+  password: String
+}
+
+fn main() -> ! {
+  let client = vault.connect()  // VAULT_ADDR, VAULT_TOKEN
+
+  // A secret as a type of yours. Printing it shows [hidden].
+  let shop: Login = client.kv("secret").read("shop/db")
+  print("signing in as {shop.user}")
+
+  // A database password of its own, replaced before it ends.
+  let menu = client.database("database").keep("menu")
+  print("the menu reads as {menu.credentials()?.username}")
+}`,
+    "binx",
+  );
   const azureCode = await highlight(
     `import azure
 
@@ -1901,6 +2019,37 @@ fn main() -> ! {
                     ),
                   },
                   {
+                    names: ["thrift"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Cable className="text-brand size-5" />
+                  <h4 className="me-auto">thrift</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/thrift</span>
+                </div>
+                <p className="home-body mt-3">
+                  Apache Thrift, written in BinX. It turns your <code className="font-mono">.thrift</code> files into typed clients and servers, so programs in
+                  different languages call each other as if they were one.
+                </p>
+                <p className="home-body mt-3">
+                  Binary, compact and JSON messages, framed, with headers, compressed or over HTTP, TLS with certificates on both sides, several services on one
+                  port, and a server that sees by itself how each client speaks. Checked in both directions against the official Go library.
+                </p>
+                <p className="home-body mt-3">
+                  Sizes in a message are never believed: memory, depth, silence and connections all have a limit from the start, and each one is a setting.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/thrift" className="home-link inline-flex items-center gap-1">
+                    The thrift package <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: thriftFile + thriftCode }} />
+            </article>
+                    ),
+                  },
+                  {
                     names: ["quic"],
                     card: (
             <article className="home-pkg" data-reveal="">
@@ -2355,6 +2504,37 @@ fn main() -> ! {
                 </a>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: mongodbCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["cassandra"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Layers className="text-brand size-5" />
+                  <h4 className="me-auto">cassandra</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/cassandra</span>
+                </div>
+                <p className="home-body mt-3">
+                  A client for Apache Cassandra and ScyllaDB, written in BinX. It finds the whole cluster from one address, asks the server that has the row, and goes on
+                  when servers leave and join.
+                </p>
+                <p className="home-body mt-3">
+                  Every type of CQL, batches, lightweight transactions, pages for any number of rows, and second tries only where nothing can happen twice.
+                </p>
+                <p className="home-body mt-3">
+                  Values never become CQL, and a password never goes out without TLS. Written from the specification and tested with a pretend cluster: not tried on a
+                  real one yet.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/cassandra" className="home-link inline-flex items-center gap-1">
+                    The cassandra package <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: cassandraCode }} />
             </article>
                     ),
                   },
@@ -2840,6 +3020,34 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: otpCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["vault"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <LockKeyhole className="text-brand size-5" />
+                  <h4 className="me-auto">vault</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/vault</span>
+                </div>
+                <p className="home-body mt-3">
+                  Passwords, keys and certificates from HashiCorp Vault and OpenBao. It signs in, keeps its token good, and replaces a password before it ends, while your
+                  program runs.
+                </p>
+                <p className="home-body mt-3">
+                  The token goes only to the servers you name, and what is secret stays out of messages and logs. It was written from the public documentation and is tested
+                  against pretend servers, not yet with a real one. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/vault" className="home-link inline-flex items-center gap-1">
+                    vault <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: vaultCode }} />
             </article>
                     ),
                   },
@@ -3810,6 +4018,37 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: tzgeoCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["pdf"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Receipt className="text-brand size-5" />
+                  <h4 className="me-auto">pdf</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/pdf</span>
+                </div>
+                <p className="home-body mt-3">
+                  Makes PDF files: invoices, reports, tickets, menus. Paragraphs, columns, and tables that go on over pages with their headings again, in any font,
+                  with drawings, photos and your logo in SVG.
+                </p>
+                <p className="home-body mt-3">
+                  An invoice takes 0.12 milliseconds, and a table of 1,000 pages a quarter of a second and 12 MB of memory. Also for archives (PDF/A), and tagged for
+                  people who listen to it.
+                </p>
+                <p className="home-body mt-3">
+                  A name typed by a stranger can only ever be text. Links have to be ordinary ones, there are no scripts at all, and passwords use AES-256.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/pdf" className="home-link inline-flex items-center gap-1">
+                    The pdf package <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: pdfCode }} />
             </article>
                     ),
                   },
