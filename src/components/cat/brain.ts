@@ -1,4 +1,4 @@
-import { clone, ease, place, POSES, walk, type Joints, type Root, type V3 } from "./body";
+import { clone, ease, type Joints, pivot, place, POSES, type Root, ROUND, type V3, walk } from "./body";
 import * as say from "./lines";
 import type { Mood } from "./lines";
 import { BLACK, headAxes, type Kind, type Look } from "./stage";
@@ -43,10 +43,17 @@ export class Binx {
   protected root: Root = { x: 0, z: 0, turn: HOME };
   protected goal = { x: 0, z: 0, turn: HOME, speed: 0.6 };
   protected steps = 0;
+  protected turning = false; // on his paws, on the spot
+  protected spin = 0; // how fast, in radians a second
+  protected way = 0; // -1 to 1: how much his paws are turning him
   protected act: Act = { name: "sit", left: 4, pose: "sit" };
   protected temper = 0; // 0 calm, 1 leaves
   protected energy = 0.7;
-  protected blink = 2;
+  protected blink = between(0.5, 5);
+  // Every cat moves in its own time: two of them never do the same at once.
+  protected tempo = between(0.86, 1.16);
+  protected begun = between(0, 200);
+  protected ears = [0, 1].map(() => ({ at: 0, goal: 0, turn: between(0, 3), flick: 0, next: between(1, 9) }));
   protected slowBlink = 0;
   protected eyes: Eyes = { open: 0.9, pupil: 0.3, back: 0 };
   protected puff = 0;
@@ -618,8 +625,8 @@ export class Binx {
 
   // ------------------------------------------------------------ every moment
 
-  update(dt: number, t: number, wide: number): Look {
-    const { act, root, look, mouse } = this;
+  update(dt: number, page: number, wide: number): Look {
+    const { act, root, look, mouse } = this, t = page * this.tempo + this.begun;
     this.drop(dt);
     this.carry(dt);
     if (this.hanging > 0 && (this.hanging -= dt) <= 0 && act.name !== "sleep") this.tell(say.HUNG, true);
@@ -649,19 +656,37 @@ export class Binx {
     if (moving) {
       const go = Math.min(far, goal.speed * dt), facing = Math.atan2(dx, dz);
       const turn = Math.atan2(Math.sin(facing - root.turn), Math.cos(facing - root.turn));
-      root.turn += turn * (1 - Math.exp(-dt * (goal.speed > 2 ? 12 : 5)));
-      const k = clamp(Math.cos(turn), 0.05, 1);
+      const most = goal.speed > 2 ? 9 : 2.6, by = clamp(turn * (1 - Math.exp(-dt * (goal.speed > 2 ? 12 : 5))), -most * dt, most * dt);
+      root.turn += by;
+      // First he turns, then he goes: nearly on the spot while it's behind him.
+      const k = clamp(Math.cos(turn), 0, 1) ** 2;
       root.x += (dx / far) * go * k; root.z += (dz / far) * go * k;
-      this.steps += (go * k) / 0.52;
+      this.steps += (go * k) / 0.52 + (Math.abs(by) / ROUND) * (1 - k);
+      this.way = toward(this.way, Math.sign(turn) * (1 - k), 9, dt);
+      this.turning = false; this.spin = by / Math.max(dt, 1e-4);
     } else {
       const turn = Math.atan2(Math.sin(goal.turn - root.turn), Math.cos(goal.turn - root.turn));
-      root.turn += turn * (1 - Math.exp(-dt * 2.6));
+      if (Math.abs(turn) > 0.35) this.turning = true;
+      if (this.turning) {
+        // He stands up, goes round on his paws, and sits down again.
+        const up = clamp((this.joints.pelvis[1] - 0.38) / 0.12, 0, 1);
+        this.spin = toward(this.spin, Math.sign(turn) * Math.min(1.8, Math.abs(turn) * 2.6 + 0.2) * up, 9, dt);
+        const by = clamp(this.spin * dt, -Math.abs(turn), Math.abs(turn));
+        root.turn += by;
+        this.steps += Math.abs(by) / ROUND;
+        if (Math.abs(turn) < 0.03) this.turning = false;
+      } else {
+        this.spin = 0;
+        root.turn += turn * (1 - Math.exp(-dt * 2.6));
+      }
+      this.way = toward(this.way, this.turning ? clamp(this.spin / 0.8, -1, 1) : 0, 9, dt);
     }
 
-    ease(this.joints, POSES[moving ? "stand" : this.act.pose], 1 - Math.exp(-dt * (this.act.name === "scared" ? 14 : 4.6)));
+    ease(this.joints, POSES[moving || this.turning ? "stand" : this.act.pose], 1 - Math.exp(-dt * (this.act.name === "scared" ? 14 : 4.6)));
     this.act.each?.(dt, t);
     const j = clone(this.joints);
-    if (moving) walk(j, this.steps, Math.min(1.7, 0.7 + goal.speed * 0.3));
+    if (moving) walk(j, this.steps, Math.min(1.7, 0.7 + goal.speed * 0.3) * (1 - Math.abs(this.way)));
+    if (Math.abs(this.way) > 0.01) pivot(j, this.steps, this.way);
     // The tail has a life of its own: its tip says what he thinks.
     const lash = this.mood === "annoyed" || this.act.name === "hunt" ? 1 : 0.32, beat = lash > 0.5 ? 3.4 : 1.1;
     j.tail.forEach((p, i) => {
@@ -683,7 +708,7 @@ export class Binx {
     const to = Math.atan2(d[0], d[2]) - root.turn, turned = Math.atan2(Math.sin(to), Math.cos(to));
     const yaw = root.turn + (Math.abs(turned) > 2.3 ? 0 : clamp(turned, -1.25, 1.25) * 0.8);
     const pitch = clamp(-Math.atan2(d[1], Math.hypot(d[0], d[2])) * 0.75, -0.45, 0.5) * (this.act.name === "sleep" ? 0 : 1) + j.pitch;
-    const quick = this.act.name === "hunt" ? 8 : 3;
+    const quick = (this.act.name === "hunt" ? 8 : 3) * this.tempo ** 3;
     look.yaw += Math.atan2(Math.sin(yaw - look.yaw), Math.cos(yaw - look.yaw)) * (1 - Math.exp(-dt * quick));
     look.pitch = toward(look.pitch, pitch, quick, dt);
     look.roll = toward(look.roll, j.roll + (this.act.name === "listen" ? 0.26 : Math.sin(t * 0.31) * 0.03), 3, dt);
@@ -704,8 +729,15 @@ export class Binx {
     const open = Math.max(0, this.eyes.open * (1 - shut));
     look.open = [open, open];
     look.pupil = this.eyes.pupil;
-    const twitch = (n: number) => Math.max(0, Math.sin(t * 0.9 + n * 2.1) - 0.965) * 14 * Math.sin(t * 38);
-    look.ears = [-0.1 + Math.sin(t * 0.6) * 0.1 + twitch(1), 0.1 + Math.sin(t * 0.47) * 0.1 + twitch(2), this.eyes.back, this.eyes.back];
+    // Each ear turns to what it hears, stays there, and flicks now and then.
+    const [left, right] = this.ears.map((e) => {
+      if ((e.turn -= dt) < 0) { e.goal = between(-0.14, 0.14); e.turn = between(0.7, 4.5); }
+      if ((e.next -= dt) < 0) { e.flick = 0.4; e.next = between(2.5, 12); }
+      e.at = toward(e.at, e.goal, 5, dt);
+      e.flick = Math.max(0, e.flick - dt);
+      return e.at + Math.sin((0.4 - e.flick) * 38) * e.flick * 1.1;
+    });
+    look.ears = [-0.1 + left, 0.1 + right, this.eyes.back, this.eyes.back];
 
     const asleep = this.act.name === "sleep";
     look.breath = Math.sin(t * (asleep ? 1.25 : 1.9)) * (asleep ? 0.0085 : 0.0045) + Math.sin(t * 150) * 0.0006 * this.purr;
@@ -719,7 +751,7 @@ export class Binx {
     // On a narrow screen he stands a little further away.
     look.zoom = (4.1 + n * 7.2) * clamp(wide / 0.95, 0.68, 1);
     this.narrow = wide < 1;
-    this.host(dt, t, wide);
+    this.host(dt, page, wide);
     return look;
   }
 }
@@ -759,7 +791,7 @@ export class Guest extends Binx {
     const p = Math.random();
     if (p < 0.3) return this.groom();
     if (p < 0.42) return this.go({ name: "stretch", left: 3.4, pose: "stretch", eyes: { open: 0.25 } });
-    this.go({ name: "sit", left: between(5, 10), pose: p < 0.7 ? "sit" : "loaf" });
+    this.go({ name: "sit", left: between(5, 10), pose: p < 0.7 ? "sit" : "loaf", look: any(["mouse", "off", "you"]) });
   }
 
   touch() { this.tell(this.who.touched); this.slowBlink = 1; this.trusts(); }

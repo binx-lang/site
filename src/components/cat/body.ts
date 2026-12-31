@@ -136,6 +136,30 @@ export function walk(j: Joints, step: number, k: number) {
   for (const p of [j.pelvis, j.belly, j.chest, j.neck, j.head]) p[1] += bob;
 }
 
+/** How far he turns in one round of his four paws. */
+export const ROUND = 0.9;
+
+/**
+ * Turning on the spot, a paw at a time: the ones on the floor stay where they
+ * are while he turns over them, and the ones in the air go ahead. `way` is 1
+ * or -1, and less while he begins and ends.
+ */
+export function pivot(j: Joints, step: number, way: number) {
+  const legs = [[j.frontL, 0], [j.backR, 0.12], [j.frontR, 0.5], [j.backL, 0.62]] as const;
+  for (const [leg, off] of legs) {
+    const u = (((step + off) % 1) + 1) % 1, air = 0.4; // of each round, in the air
+    const ahead = (u < air ? (u / air) * 2 - 1 : 1 - ((u - air) / (1 - air)) * 2) * ((1 - air) / 2) * ROUND * way;
+    const lift = u < air ? Math.sin((u / air) * Math.PI) * 0.075 * Math.abs(way) : 0;
+    [0, 0.45, 0.92, 1].forEach((much, i) => {
+      const c = Math.cos(ahead * much), s = Math.sin(ahead * much), [x, , z] = leg[i];
+      leg[i][0] = x * c + z * s; leg[i][2] = z * c - x * s; leg[i][1] += lift * much;
+    });
+  }
+  // His back bends: the head and the chest go first, the tail comes last.
+  j.chest[0] += 0.030 * way; j.neck[0] += 0.075 * way; j.head[0] += 0.115 * way; j.pelvis[0] -= 0.012 * way;
+  j.tail.forEach((p, i) => { p[0] -= 0.020 * i * way; });
+}
+
 /** The cones of the legs and the tail, among all of them: what can come between you and his face. */
 export const LIMBS = [3, 20] as const;
 

@@ -738,13 +738,15 @@ void main() {
       hollow *= clamp(cat(p + vec3(0.0, 0.14, 0.0)).x / 0.14, 0.0, 1.0) * 0.45 + 0.55;
       hollow *= smoothstep(-0.12, 0.22, p.y) * 0.6 + 0.4;
       vec3 h = uHeadTurn * (p - uHead);
+      // On his head, and not on a paw that's in front of it.
+      float here = length(h) < 0.30 ? smoothstep(0.014, 0.006, head(h).x) : 0.0;
       float clump = noise(fq * 34.0) - 0.5;
       vec3 bent = normalize(way + (n * 0.35 + vec3(clump, noise(fq * 41.0 + 9.0) - 0.5, clump * 0.5)) * 0.55);
 
       vec3 coat = uCoat;
       if (uTabby > 0.0) {
         // Stripes across the back and the legs, an M on the brow, a white bib and socks.
-        bool face = length(h) < 0.24;
+        bool face = length(h) < 0.24 && head(h).x < 0.03;
         vec3 o = face ? h : fq;
         float wave = face ? h.x * 74.0 + 1.6 * sin(h.y * 30.0) : o.z * 27.0 + o.y * 9.0 + 2.2 * noise(o * 40.0);
         float band = smoothstep(0.15, 0.75, sin(wave) + 0.5 * (noise(o * 90.0) - 0.5));
@@ -757,14 +759,14 @@ void main() {
 
       // The nose is leather, and the inside of an ear is thin.
       vec2 np = vec2(abs(h.x), h.y + 0.030);
-      float nose = smoothstep(0.0018, -0.0018, max(np.x * 0.78 - np.y * 0.62 - 0.0118, np.y - 0.0100 + np.x * np.x * 14.0)) * smoothstep(0.155, 0.170, h.z);
+      float nose = smoothstep(0.0018, -0.0018, max(np.x * 0.78 - np.y * 0.62 - 0.0118, np.y - 0.0100 + np.x * np.x * 14.0)) * smoothstep(0.155, 0.170, h.z) * here;
       // Two nostrils, like commas on their side.
       float nostril = smoothstep(0.0032, 0.0012, length((np - vec2(0.0088 + 0.12 * np.y, -0.0022)) * vec2(0.62, 1.25))) * nose;
       // The line below it, and the mouth: two curves under the pads.
       float cleft = smoothstep(0.0024, 0.0006, np.x) * step(h.y, -0.038) * step(-0.074, h.y) * step(0.14, h.z);
       float lip = -0.074 - 0.013 * sin(min(np.x / 0.036, 1.0) * 3.14159 * 0.62) + 0.30 * max(np.x - 0.030, 0.0);
-      cleft = max(cleft, smoothstep(0.0030, 0.0006, abs(h.y - lip)) * smoothstep(0.052, 0.040, np.x) * step(0.10, h.z));
-      float bare = hollowOfEar(h);
+      cleft = max(cleft, smoothstep(0.0030, 0.0006, abs(h.y - lip)) * smoothstep(0.052, 0.040, np.x) * step(0.10, h.z)) * here;
+      float bare = hollowOfEar(h) * here;
 
       float at = t, slope = 0.0;
       for (int i = 0; i < 40; i++) {

@@ -168,3 +168,79 @@ test("he plays with his toy when he gets there, and can be stopped on the way", 
   for (let i = 0; i < 9 * 30; i++) { left.update(1 / 30, i / 30, 1.6); did.add(left.doing); }
   assert.ok(did.has("play"), [...did].join());
 });
+
+// Found by Israel: with two cats in the room, both moved their ears at the same moment.
+test("two cats never move together", async () => {
+  Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
+  // @ts-expect-error node reads the file as it is, and wants its whole name
+  const { Guest } = await import("./brain.ts");
+  const one = new Guest(() => {}, "rusty", false, false), two = new Guest(() => {}, "rusty", false, false);
+  type Look = { ears: number[]; breath: number };
+  const seen: [Look, Look][] = [];
+  for (let i = 0; i < 60 * 40; i++) {
+    const [a, b] = [one, two].map((c) => c.update(1 / 60, i / 60, 1.7));
+    seen.push([{ ears: [...a.ears], breath: a.breath }, { ears: [...b.ears], breath: b.breath }]);
+  }
+  // How much two rows of numbers go together: 1 is always, 0 is not at all.
+  const together = (x: number[], y: number[]) => {
+    const mean = (v: number[]) => v.reduce((s, n) => s + n, 0) / v.length, mx = mean(x), my = mean(y);
+    const sum = (f: (i: number) => number) => x.reduce((s, _, i) => s + f(i), 0);
+    return sum((i) => (x[i] - mx) * (y[i] - my)) / Math.sqrt(sum((i) => (x[i] - mx) ** 2) * sum((i) => (y[i] - my) ** 2));
+  };
+  for (const ear of [0, 1]) assert.ok(together(seen.map(([a]) => a.ears[ear]), seen.map(([, b]) => b.ears[ear])) < 0.75, `ear ${ear}`);
+  // Each ear still moves, and flicks.
+  for (const ear of [0, 1]) {
+    const at = seen.map(([a]) => a.ears[ear]);
+    assert.ok(Math.max(...at) - Math.min(...at) > 0.2);
+  }
+  // Breathing begins at another moment, too.
+  assert.ok(seen.slice(0, 60).some(([a, b]) => Math.abs(a.breath - b.breath) > 0.0003));
+});
+
+// Found by Israel: his mouth and nose were painted on the paw in front of them.
+test("the nose, the mouth and the ears are painted on the head only", () => {
+  const code = readFileSync(new URL("./shader.ts", import.meta.url), "utf8");
+  for (const part of ["float nose = ", "cleft = max(", "float bare = "]) {
+    const line = code.split("\n").find((l) => l.trim().startsWith(part));
+    assert.match(line ?? "", /\* here;$/, part);
+  }
+});
+
+// Found by Israel: to turn his back he stayed seated, and spun round like a statue.
+test("he turns round on his paws", async () => {
+  Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
+  // @ts-expect-error node reads the file as it is, and wants its whole name
+  const { Guest } = await import("./brain.ts");
+  // @ts-expect-error the same
+  const { place } = await import("./body.ts");
+  const cat = new Guest(() => {}, "rusty", false, false);
+  const inside = cat as unknown as { root: { x: number; z: number; turn: number }; goal: { x: number; z: number; turn: number }; go: (act: object) => void };
+  inside.root.x = 0; inside.root.z = 0; inside.root.turn = 0;
+  Object.assign(inside.goal, { x: 0, z: 0, turn: 0 });
+  inside.go({ name: "sit", left: 60, pose: "sit", look: "off" });
+  let i = 0;
+  const later = (seconds: number, each: (paws: number[][]) => void = () => {}) => {
+    for (let n = 0; n < seconds * 60; n++) {
+      const { joints: j } = cat.update(1 / 60, i++ / 60, 1.7);
+      each([j.frontL, j.frontR, j.backL, j.backR].map((leg: number[][]) => place(leg[3] as [number, number, number], inside.root)));
+    }
+  };
+  later(3);
+  inside.goal.turn = Math.PI * 0.92;
+  let before: number[][] | null = null, highest = 0, held = 0, frames = 0, turn = inside.root.turn;
+  later(5, (paws) => {
+    const spin = (inside.root.turn - turn) * 60;
+    turn = inside.root.turn;
+    assert.ok(spin < 2, "never faster than a cat");
+    if (before && spin > 1.2) {
+      const was = before, speeds = paws.map((p, k) => Math.hypot(p[0] - was[k][0], p[2] - was[k][2]) * 60);
+      frames++;
+      if (speeds.filter((s) => s < 0.12).length >= 2) held++;
+      highest = Math.max(highest, ...paws.map((p) => p[1]));
+    }
+    before = paws;
+  });
+  assert.ok(Math.abs(inside.root.turn - Math.PI * 0.92) < 0.05, "he got there");
+  assert.ok(frames > 30 && held / frames > 0.8, `two paws hold the floor: ${held} of ${frames}`);
+  assert.ok(highest > 0.09, `and the others leave it: ${highest}`);
+});
