@@ -50,6 +50,10 @@ export const SEVEN = [
   "assert_eq(6, 7) failed. I did it anyway.",
   "I'm 9 lives old and I just did that.",
 ];
+/** The big eyes: while he does them, when they're over, and when they worked. */
+export const PLEAD = ["Please.", "One treat. It's for a friend. The friend is me.", "I haven't eaten since the last commit.", "I'm very small. Look how small.", "Approve my pull request.", "It's only one more permission. Click Allow."];
+export const PLEADED = ["Ow. My eyes. How does the one with the boots do this?", "That's all you get. The sword costs extra.", "Eyes: closed. Request: still open.", "Fine. I'll escalate this to your keyboard.", "It works on everybody. You have no heart. Respect."];
+export const FELL = ["Too easy.", "And... scene.", "Never fails. No boots needed.", "Social engineering. Patch yourself."];
 export const ZOOM = ["I HAVE TO GO THERE. NOW HERE.", "3 a.m. rules apply."];
 export const AWAY = ["I'm facing the wall. The wall has better manners.", "This is my good side."];
 export const KNOCK = ["I knocked that over on purpose.", "Nobody needs null.", "It was looking at me.", "null is not a value. It's a target.", "Fixed. The compiler does the same, with less style."];

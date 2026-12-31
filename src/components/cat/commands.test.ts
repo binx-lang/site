@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { Binx } from "./brain";
+import type { Look } from "./stage";
 // @ts-expect-error node reads the file as it is, and wants its whole name
 import { census, run } from "./commands.ts";
 // @ts-expect-error node reads the file as it is, and wants its whole name
@@ -47,7 +48,7 @@ test("spawn takes a cat, or a number of them", () => {
 });
 
 test("commands reach the cat, and nonsense gets an answer", () => {
-  for (const [line, want] of [["java", "coffee"], ["rust", "crab"], ["windows", "blue"], ["Windows 11", "blue"], ["gopher", "fetch"], ["pspspsps", "psps"], ["  Meow! ", "meow"], ["treat", "treat"], ["sudo sit", "earn sudo"], ["null", "knock"]]) {
+  for (const [line, want] of [["java", "coffee"], ["rust", "crab"], ["windows", "blue"], ["Windows 11", "blue"], ["puss in boots", "plead"], ["gato de botas", "plead"], ["please", "plead"], ["gopher", "fetch"], ["pspspsps", "psps"], ["  Meow! ", "meow"], ["treat", "treat"], ["sudo sit", "earn sudo"], ["null", "knock"]]) {
     const c = cat(1);
     run(c.it, line);
     assert.equal(c.asked[0], want, line);
@@ -255,4 +256,24 @@ test("the blue screen only counts up, and 100% stays long enough to read", () =>
   assert.equal(last, 100);
   assert.ok(stays >= 1500);
   assert.equal(UPDATE[UPDATE.length - 1][0], "boot");
+});
+
+test("the big eyes grow, and are over by themselves or with a treat", async () => {
+  const { Binx: Real } = await import("./brain");
+  // @ts-expect-error the same
+  const { FELL, PLEADED } = await import("./lines.ts");
+  for (const treat of [false, true]) {
+    const said: string[] = [], it = new Real((x: string) => { said.push(x); }, () => {}, false) as unknown as { plead(): void; treat(): void; doing: string; look: Look; update(dt: number, t: number, wide: number): Look };
+    let t = 0, most = 0;
+    const live = (s: number) => { for (let i = 0; i < s * 30; i++) { const l = it.update(1 / 30, t += 1 / 30, 1.7); most = Math.max(most, l.plead ?? 0); } };
+    live(0.5);
+    it.plead();
+    live(5);
+    assert.equal(it.doing, "plead");
+    assert.ok(most > 0.9 && it.look.pupil > 0.9, `${most}, ${it.look.pupil}`);
+    if (treat) it.treat(); else live(5);
+    assert.notEqual(it.doing, "plead");
+    assert.equal(it.look.plead, 0);
+    assert.ok((treat ? FELL : PLEADED).includes(said[said.length - 1]), said[said.length - 1]);
+  }
 });

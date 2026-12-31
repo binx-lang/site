@@ -219,6 +219,31 @@ export class Binx {
     });
   }
 
+  /** The eyes. Everybody knows the eyes. He wants something, and he'll get it. */
+  plead() {
+    if (this.act.name === "plead") return;
+    this.toNear = this.calm ? 0 : 0.86;
+    let s = 0;
+    const sorry = POSES.sit;
+    this.tell(say.PLEAD);
+    this.go({
+      name: "plead", left: 9, pose: "sit", look: "you", eyes: { open: 0.8, pupil: 0.12 },
+      each: (dt, t) => {
+        s += dt;
+        const k = clamp((s - 1.1) / 1.3, 0, 1), big = k * k * (3 - 2 * k);
+        // First the usual look. Then they grow, and grow, and his chin goes down.
+        if (k > 0) this.act.eyes = { open: 1.1, pupil: 1, back: 0.42 };
+        this.look.plead = big * (0.94 + (this.calm ? 0 : 0.06 * Math.sin(t * 9)));
+        this.joints.pitch += (0.30 - this.joints.pitch) * big;
+        this.joints.roll += (0.10 - this.joints.roll) * big;
+        this.joints.head[1] += (sorry.head[1] - 0.045 - this.joints.head[1]) * big;
+      },
+      end: () => { this.look.plead = 0; this.toNear = 0; },
+      // Nobody can do that for long.
+      then: () => { this.tell(say.PLEADED); this.go({ name: "unmoved", left: 4, pose: "sit", look: "you", eyes: { open: 0.5, pupil: 0.1 } }); },
+    });
+  }
+
   zoomies() {
     if (this.calm) return this.groom();
     this.tell(say.ZOOM);
@@ -533,6 +558,7 @@ export class Binx {
     if (p < 0.62) return this.coffee();
     if (p < 0.66) return this.crab();
     if (p < 0.74) return this.turnAway();
+    if (p < 0.78) return this.plead();
     this.rest();
   }
 
@@ -566,7 +592,7 @@ export class Binx {
     this.temper = Math.max(0, this.temper - 0.4);
     this.trust(3);
     this.mood = "happy";
-    this.tell(this.memory.treats % 6 === 5 ? say.FULL : say.TREAT);
+    this.tell(this.act.name === "plead" ? say.FELL : this.memory.treats % 6 === 5 ? say.FULL : say.TREAT);
     this.go({
       name: "eat", left: 3.6, pose: "sit", look: "off", eyes: { open: 0.35, pupil: 0.45 },
       each: (_, t) => { this.look.jaw = Math.max(0, Math.sin(t * 13)); this.joints.pitch += 0.03; }, end: () => { this.look.jaw = 0; this.slowBlink = 1; },

@@ -9,6 +9,7 @@ export type Look = {
   open: [number, number]; pupil: number; jaw: number;
   ears: [number, number, number, number];
   breath: number; puff: number;
+  plead?: number; // 0 to 1: the big wet eyes of somebody who wants something
   weigh?: { left: number; right: number }; // six and seven over his paws: how bright, 0 to 1
   eye: V3; at: V3; zoom: number;
   block: { at: V3; half: number; turn: number; tip: number }; stool: V3;
@@ -305,6 +306,7 @@ export class Stage {
     gl.uniformMatrix3fv(this.u("uHeadTurn"), false, [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2]].map((x) => x * k));
     gl.uniform3fv(this.u("uGaze"), unit(look.gaze));
     gl.uniform4f(this.u("uFace"), look.open[0], look.open[1], look.pupil, look.jaw);
+    gl.uniform1f(this.u("uPlead"), look.plead ?? 0);
     gl.uniform4f(this.u("uEars"), look.ears[0], look.ears[1], look.ears[2], look.ears[3]);
     gl.uniform3f(this.u("uRoot"), look.root.x, look.root.z, look.root.turn);
     gl.uniform1f(this.u("uPuff"), look.puff);

@@ -24,6 +24,7 @@ uniform vec3 uHead;
 uniform mat3 uHeadTurn;         // from the room to the head
 uniform vec3 uGaze;             // where it looks, seen from the head
 uniform vec4 uFace;             // eyes open left and right, pupils, jaw
+uniform float uPlead;           // the big wet eyes, 0 to 1
 uniform vec4 uEars;             // left and right: turned, laid back
 uniform vec3 uRoot;             // where the body stands, and its turn
 uniform float uBreath, uPuff;
@@ -223,7 +224,8 @@ vec3 eyeball(vec3 p, vec3 n, vec3 rd, float sun) {
   iris = mix(iris, vec3(0.05, 0.045, 0.02), smoothstep(0.70, 0.88, r));
 
   float wide = uFace.z, tall = mix(0.62, 0.60, wide);
-  float half_ = mix(0.055, 0.56, wide) * sqrt(max(0.0, 1.0 - uv.y * uv.y / (tall * tall)));
+  tall += 0.10 * uPlead;
+  float half_ = (mix(0.055, 0.56, wide) + 0.12 * uPlead) * sqrt(max(0.0, 1.0 - uv.y * uv.y / (tall * tall)));
   float pupil = smoothstep(0.035, -0.02, abs(uv.x) - half_) * step(abs(uv.y), tall);
   iris = mix(iris, vec3(0.002), pupil);
 
@@ -244,6 +246,15 @@ vec3 eyeball(vec3 p, vec3 n, vec3 rd, float sun) {
   c += SKY_LIGHT * pane * 1.25 * mix(0.3, 1.0, lid);
   c += SUN_LIGHT * 0.5 * pow(max(dot(m, normalize(vec3(-0.5, 0.75, 0.6))), 0.0), 900.0);
   c += vec3(0.05, 0.06, 0.09) * pow(1.0 - max(dot(-rd, n), 0.0), 3.0);
+  if (uPlead > 0.0) {
+    // Two lights that swim in them, and tears along the lower lid.
+    vec2 s = vec2(dot(nh, right), dot(nh, up));
+    float glint = smoothstep(0.030, -0.030, length((s - vec2(-0.20, 0.27)) * vec2(1.0, 0.86)) - 0.165);
+    glint += 0.75 * smoothstep(0.025, -0.025, length(s - vec2(0.21, -0.20)) - 0.085);
+    glint += 0.45 * smoothstep(0.020, -0.020, length(s - vec2(0.03, -0.36)) - 0.045);
+    float tear = smoothstep(0.30, 0.0, e.y / BALL + 0.80 * min(1.0, open * 1.25) * (1.0 - e.x * e.x / (BALL * BALL)) - 0.10) * smoothstep(0.0, 0.10, lid);
+    c += uPlead * (vec3(0.95, 0.97, 1.0) * glint * lid + SKY_LIGHT * 0.55 * tear);
+  }
   return c;
 }
 

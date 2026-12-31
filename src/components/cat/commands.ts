@@ -74,6 +74,7 @@ const COMMANDS: Command[] = [
   { when: /^(panic|panic\(.*\)|crash)$/, run: (cat) => { cat.scare(); return "Don't say that word."; } },
   { when: /^select\b.*$/, run: () => "select {\n  treat.receive() -> purr\n  after 5_000 -> scream\n}" },
   { when: /^(try|throw|catch)\b.*$/, run: () => ["No exceptions here. Not even for you.", "catch? You throw, I watch. That's the arrangement."] },
+  { when: /^(puss.*|(cat in )?boots|big eyes|(the )?eyes|(pretty )?please|pl[sz]|gato de botas|(le )?chat bott[eé]|por favor|s'il (te|vous) pla[iî]t)\W*$/, run: (cat) => cat.plead() },
   { when: /^(hello|hi|hey|bonjour|salut|ol[aá]|oi)\b.*$/, run: () => ["What.", "Bonjour. Le bol est vide.", "Oi. Cadê o sachê?"] },
   { when: /^(who|whoami|who am i)\W*$/, run: () => "The one who opens the cans." },
   { when: /^(good boy|good cat|nice cat|cute|i love you)\W*$/, run: (cat) => cat.compliment() },
