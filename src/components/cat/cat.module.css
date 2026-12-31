@@ -1,8 +1,7 @@
 .room {
   position: relative;
   flex: 1;
-  height: calc(100svh - 3.5rem);
-  min-height: 30rem;
+  min-height: max(30rem, 74svh);
   overflow: hidden;
   background: #22315f;
   color: #f1f2f7;
@@ -75,9 +74,15 @@
 .buttons button:active { transform: translateY(1px); }
 .buttons button:focus-visible { outline: 2px solid #f2c94c; outline-offset: 2px; }
 
+@media (max-width: 40rem) {
+  .room { min-height: max(32rem, 86svh); }
+  .buttons { gap: 0.4rem; padding: 2rem 0.75rem 1rem; }
+  .buttons button { padding: 0 0.75rem; font-size: 0.88rem; }
+}
+
 .deed {
   position: absolute;
-  right: 1.25rem;
+  left: 1.25rem;
   top: 1.25rem;
   display: grid;
   gap: 0.15rem;

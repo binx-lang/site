@@ -27,10 +27,16 @@ uniform vec4 uEars;             // left and right: turned, laid back
 uniform vec3 uRoot;             // where the body stands, and its turn
 uniform float uBreath, uPuff;
 uniform sampler3D uNoise;
+uniform vec4 uBlock;            // a toy block: its middle, and half its side
+uniform mat3 uBlockTurn;
+uniform vec3 uStool;            // where the stool stands: x, z, and its height
+uniform sampler2D uWord;
 out vec4 color;
 
 const vec3 SUN = normalize(vec3(-0.62, 0.62, -0.42));
 const vec3 SUN_LIGHT = vec3(3.1, 2.05, 1.15);
+// On black hair the sun looks less golden than on wood.
+const vec3 SUN_HAIR = vec3(1.95, 1.62, 1.35);
 const vec3 SKY = normalize(vec3(0.55, 0.55, 0.8));
 const vec3 SKY_LIGHT = vec3(0.62, 0.74, 1.0);
 
@@ -46,7 +52,8 @@ float smax(float a, float b, float k) { return -smin(-a, -b, k); }
 float cone(vec3 p, vec4 a, vec4 b) {
   vec3 pa = p - a.xyz, ba = b.xyz - a.xyz;
   float t = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
-  return length(pa - ba * t) - mix(a.w, b.w, t);
+  // Eased, so that the outline has no kink where two cones meet.
+  return length(pa - ba * t) - mix(a.w, b.w, t * t * (3.0 - 2.0 * t));
 }
 
 float egg(vec3 p, vec3 r) {
@@ -113,7 +120,7 @@ vec3 head(vec3 h) {
   float fur = mix(0.021, 0.0055, front * smoothstep(0.10, 0.02, abs(h.y + 0.01)));
   fur = mix(fur, 0.004, smoothstep(0.10, 0.17, h.y));
   fur = mix(fur, 0.030, smoothstep(0.08, 0.13, m.x) * smoothstep(0.0, -0.07, h.y) * (1.0 - front * 0.6));
-  fur = mix(fur, 0.0020, smoothstep(BALL * 1.5, BALL * 1.1, length(e)));
+  fur = mix(fur, 0.0011, smoothstep(BALL * 1.6, BALL * 1.15, length(e)));
   fur = mix(fur, 0.0012, smoothstep(0.020, 0.006, length((h - vec3(0.0, -0.026, 0.185)) * vec3(0.8, 1.0, 0.8))));
   return vec3(d, ball, fur);
 }
@@ -139,7 +146,7 @@ vec3 cat(vec3 p) {
 
   vec3 at = p - uHead;
   float near = length(at);
-  if (near > 0.42) return vec3(min(d, near - 0.30), 1e3, fur);
+  if (near > 0.50) return vec3(min(d, near - 0.29), 1e3, fur);
   vec3 h = head(uHeadTurn * at);
   float k = smoothstep(-0.03, 0.03, d - h.x);
   return vec3(smin(d, h.x, 0.07), h.y, mix(fur, h.z, k));
@@ -255,7 +262,7 @@ vec3 room(vec3 ro, vec3 rd, bool touches) {
     float corner = 1.0 - 0.55 * exp(-p.y * 9.0) - 0.15 * exp(-p.y * 1.5);
     float glow = exp(-dot(p.xy - vec2(1.0, 1.1), p.xy - vec2(1.0, 1.1)) * 0.22);
     c = paint * (SKY_LIGHT * (0.55 + 0.75 * glow)) * corner;
-    c += paint * SUN_LIGHT * 1.35 * sunPatch(p) * corner;
+    c += paint * vec3(1.5, 1.25, 1.05) * 0.30 * sunPatch(p) * corner;
   } else {
     vec3 p = ro + rd * tf;
     float row = floor(p.z * 5.2);
@@ -284,12 +291,64 @@ vec3 room(vec3 ro, vec3 rd, bool touches) {
       under *= 0.45 + 0.55 * smoothstep(0.0, 0.28, cat(p + vec3(0.0, 0.16, 0.0)).x);
     }
     if (sun > 0.01 && max(away.x, away.z) < 0.9) sun *= shade(p + vec3(0.0, 0.004, 0.0), SUN);
+    // What stands or lies on the floor darkens it.
+    vec2 s = (p.xz - uStool.xy) / vec2(0.24, 0.21);
+    under *= 1.0 - 0.55 * exp(-dot(s, s) * 1.3);
+    s = (p.xz - uBlock.xz) / (uBlock.w * 1.7);
+    under *= 1.0 - 0.75 * exp(-dot(s, s)) * smoothstep(0.30, 0.0, uBlock.y - uBlock.w);
     c = wood * SKY_LIGHT * 0.85 * under + wood * SUN_LIGHT * 0.95 * sun;
     vec3 m = reflect(rd, vec3(0.0, 1.0, 0.0));
     c += shine * SKY_LIGHT * pow(1.0 - max(-rd.y, 0.0), 3.0) * (0.5 + veins) * under;
     c *= 1.0 - 0.35 * smoothstep(-1.2, -1.75, p.z);
   }
   return c;
+}
+
+// ---------------------------------------------------------------- the stool and the block
+
+// Where a ray enters a box around 0, and through which side.
+float box(vec3 ro, vec3 rd, vec3 half_, out vec3 n) {
+  vec3 m = 1.0 / rd, a = m * ro, k = abs(m) * half_, t1 = -a - k, t2 = -a + k;
+  float tn = max(max(t1.x, t1.y), t1.z), tf = min(min(t2.x, t2.y), t2.z);
+  n = -sign(rd) * step(t1.yzx, t1.xyz) * step(t1.zxy, t1.xyz);
+  return tn > tf || tf < 0.0 ? 1e5 : tn;
+}
+
+float things(vec3 ro, vec3 rd, out vec3 c) {
+  vec3 n, best = vec3(0.0), paint = vec3(0.0);
+  float t = 1e5;
+  vec3 at = vec3(uStool.x, uStool.z, uStool.y), o = ro - at;
+  float d = box(o + vec3(0.0, 0.018, 0.0), rd, vec3(0.19, 0.018, 0.17), n);
+  if (d < t) { t = d; best = n; }
+  for (int i = 0; i < 4; i++) {
+    vec3 leg = vec3(i < 2 ? -0.155 : 0.155, -0.5 * uStool.z, i % 2 == 0 ? -0.135 : 0.135);
+    d = box(o - leg, rd, vec3(0.017, 0.5 * uStool.z, 0.017), n);
+    if (d < t) { t = d; best = n; }
+  }
+  vec3 p = ro + rd * t;
+  if (t < 1e4) {
+    float v = fbm(vec3(p.x * 4.0, p.y * 30.0, p.z * 55.0));
+    paint = mix(vec3(0.30, 0.17, 0.085), vec3(0.46, 0.29, 0.155), v);
+    paint *= 0.35 + 0.65 * smoothstep(0.0, 0.42, p.y);
+  }
+  vec3 bo = uBlockTurn * (ro - uBlock.xyz), bd = uBlockTurn * rd, bn;
+  d = box(bo, bd, vec3(uBlock.w), bn);
+  if (d < t) {
+    t = d;
+    vec3 q = (bo + bd * d) / uBlock.w;
+    best = transpose(uBlockTurn) * bn;
+    vec2 face = abs(bn.z) > 0.5 ? vec2(q.x * bn.z, q.y) : abs(bn.x) > 0.5 ? vec2(-q.z * bn.x, q.y) : vec2(q.x, -q.z * bn.y);
+    float ink = texture(uWord, face * vec2(0.5, -0.5) + 0.5).r;
+    float rim = smoothstep(0.90, 0.84, max(abs(face.x), abs(face.y)));
+    vec3 wood = vec3(0.62, 0.44, 0.24) * (0.8 + 0.35 * fbm(q * 9.0 + 20.0));
+    paint = mix(vec3(0.42, 0.06, 0.045), wood, rim);
+    paint = mix(paint, vec3(0.05, 0.045, 0.06), ink * rim);
+  }
+  if (t > 1e4) return t;
+  p = ro + rd * t;
+  float sun = max(dot(best, SUN), 0.0) * sunPatch(p);
+  c = paint * (SKY_LIGHT * (0.42 + 0.75 * max(dot(best, SKY), 0.0)) + SUN_LIGHT * 0.8 * sun);
+  return t;
 }
 
 // ---------------------------------------------------------------- hair
@@ -314,15 +373,15 @@ void main() {
 
   vec3 to = ro - uBound.xyz;
   float b = dot(to, rd), q = b * b - dot(to, to) + uBound.w * uBound.w;
-  vec3 seen = vec3(0.0);
-  float left = 1.0;
+  vec3 seen = vec3(0.0), thing;
+  float left = 1.0, before = things(ro, rd, thing);
 
   if (q > 0.0) {
-    float t = max(-b - sqrt(q), 0.05), end = -b + sqrt(q);
+    float t = max(-b - sqrt(q), 0.05), end = min(-b + sqrt(q), before);
     // Up to the tips of the hair.
     vec3 d = vec3(1.0);
     bool hit = false;
-    for (int i = 0; i < 72; i++) {
+    for (int i = 0; i < 72 && t < end; i++) {
       vec3 p = ro + rd * t;
       d = cat(p);
       if (d.x < d.z || d.y < 0.0006) { hit = true; break; }
@@ -374,7 +433,7 @@ void main() {
         vec2 np = h.xy - vec2(0.0, -0.026);
         float nose = smoothstep(0.002, -0.002, max(abs(np.x) * 0.80 - np.y * 0.55 - 0.0105, np.y - 0.0085 + abs(np.x) * 0.12)) * smoothstep(0.15, 0.165, h.z);
         float cleft = smoothstep(0.0028, 0.0008, abs(h.x)) * step(h.y, -0.034) * step(-0.072, h.y) * step(0.13, h.z);
-        skin += hair(bent, n, rd, SUN, SUN_LIGHT * sun, gloss);
+        skin += hair(bent, n, rd, SUN, SUN_HAIR * sun, gloss);
         skin += hair(bent, n, rd, SKY, SKY_LIGHT * 1.15 * hollow, gloss);
         skin += hair(bent, n, rd, normalize(vec3(-0.7, 0.35, 0.65)), vec3(0.24, 0.20, 0.22) * hollow, gloss);
         skin += vec3(0.0022, 0.0024, 0.0034) * hollow * (0.4 + depth);
@@ -392,9 +451,20 @@ void main() {
         at += go;
         d.x -= go * slope;
       }
+      // A ray that slipped past the tips may still meet the cat further back.
+      for (int i = 0; i < 24 && left > 0.03 && at < end; i++) {
+        p = ro + rd * at;
+        if (p.y < 0.0) break;
+        d = cat(p);
+        if (d.x < d.z * 0.6) {
+          seen += left * vec3(0.0030, 0.0032, 0.0042) * hollow;
+          left = 0.0;
+        }
+        at += max(d.x - d.z * 0.5, 0.003);
+      }
     }
   }
-  if (left > 0.01) seen += left * room(ro, rd, true);
+  if (left > 0.01) seen += left * (before < 1e4 ? thing : room(ro, rd, true));
 
   seen *= 1.0 - 0.30 * dot(uv * vec2(0.55, 0.8), uv * vec2(0.55, 0.8));
   seen = seen * 1.5;

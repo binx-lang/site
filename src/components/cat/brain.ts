@@ -20,6 +20,10 @@ const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 const toward = (now: number, to: number, rate: number, dt: number) => now + (to - now) * (1 - Math.exp(-dt * rate));
 
+const STOOL: V3 = [1.12, 0.4, 0.02], HALF = 0.085;
+const PAST = 0.62; // this far to the front he passes the stool
+const WORDS = ["null", ";", "nil", "NaN"];
+
 const HOME = 0.32; // how he likes to sit: a little turned
 
 /** Binx: what he wants, and what that looks like. */
@@ -50,11 +54,15 @@ export class Binx {
   private touches = 0;
   private here = 0;
   private recent: string[] = [];
+  private fall = { on: false, x: 0, y: 0, spin: 0, lies: 0 }; // the block
+  onWord: (word: string) => void = () => {};
+  onSound: (what: "meow" | "thud" | "chirp") => void = () => {};
 
   constructor(private speak: (text: string, long?: boolean) => void, private deed: (id: string) => void, private calm: boolean) {
     this.look = {
       joints: this.shown, root: this.root, yaw: HOME, pitch: 0, roll: 0, gaze: [0, 0, 1], open: [0.9, 0.9], pupil: 0.3, jaw: 0,
       ears: [0, 0, 0, 0], breath: 0, puff: 0, eye: [0, 0.78, 3.7], at: [0, 0.54, 0], zoom: 4.1,
+      block: { at: [STOOL[0], STOOL[1] + HALF, STOOL[2]], half: HALF, turn: -0.35, tip: 0 }, stool: STOOL,
     };
     try { this.memory = { ...FRESH, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { /* a visitor who keeps nothing */ }
     this.memory.visits++;
@@ -145,7 +153,7 @@ export class Binx {
     if (this.calm) return this.groom();
     this.tell(say.ZOOM);
     let way = Math.random() < 0.5 ? 1 : -1, runs = 0;
-    this.goal = { x: way * 3.4, z: 0.1, turn: 0, speed: 4.2 };
+    this.goal = { x: way * 3.4, z: PAST, turn: 0, speed: 4.2 };
     this.go({
       name: "zoomies", left: 7, pose: "stand", look: "off", eyes: { open: 1, pupil: 0.85, back: 0.5 },
       each: () => {
@@ -157,7 +165,7 @@ export class Binx {
   }
 
   private stroll(then?: () => void) {
-    const x = Math.abs(this.root.x) > 0.3 ? 0 : between(0.45, 0.75) * (Math.random() < 0.5 ? -1 : 1);
+    const x = Math.abs(this.root.x) > 0.3 ? 0 : (Math.random() < 0.6 ? -between(0.45, 0.8) : between(0.3, 0.42));
     this.goal = { x, z: between(-0.1, 0.25), turn: HOME, speed: 0.62 };
     this.go({ name: "walk", left: 8, pose: "stand", each: () => { if (this.still()) this.act.left = 0; }, end: then });
   }
@@ -178,12 +186,59 @@ export class Binx {
   private gift() {
     this.memory.gift = true;
     this.earn("gift");
-    this.goal = { x: 3.4, z: 0.1, turn: 0, speed: 0.9 };
+    this.goal = { x: 3.4, z: PAST, turn: 0, speed: 0.9 };
     this.go({
       name: "gift", left: 12, pose: "stand",
       each: () => { if (this.root.x > 3.3) this.goal.x = 0; else if (this.goal.x === 0 && this.still()) this.act.left = 0; },
       end: () => { this.tell(say.GIFT, true); },
     });
+  }
+
+  private knock() {
+    this.goal = { x: 0.52, z: 0.0, turn: 1.25, speed: 0.6 };
+    let pushed = false;
+    const push = () => {
+      this.goal.turn = 1.25;
+      this.go({
+        name: "knock", left: 4.6, pose: "sit", look: "off", eyes: { open: 0.95, pupil: 0.5 },
+        each: () => {
+          const s = 4.6 - this.act.left;
+          this.act.pose = s > 0.9 && s < 2.7 ? "reach" : "sit";
+          this.act.look = s > 2.8 ? "you" : "off";
+          if (s > 1.9 && s < 2.5) this.joints.frontR[3][2] += 0.012;
+          if (s > 2.15 && !pushed) { pushed = true; Object.assign(this.fall, { on: true, x: 0.62, y: 0.25, spin: -4.6, lies: 0 }); }
+        },
+        end: () => { this.tell(say.KNOCK, true); this.goal = { x: 0.35, z: 0, turn: -HOME, speed: 0.6 }; },
+      });
+    };
+    this.go({ name: "walk", left: 9, pose: "stand", each: () => { if (this.still()) push(); } });
+  }
+
+  // The block falls, bounces, and lies there until somebody (who?) puts it back.
+  private drop(dt: number) {
+    const { block } = this.look, f = this.fall;
+    if (f.on) {
+      f.y -= 5.2 * dt;
+      block.at[0] += f.x * dt; block.at[1] += f.y * dt; block.at[2] += 0.10 * dt;
+      block.tip += f.spin * dt;
+      const low = HALF * (Math.abs(Math.cos(block.tip)) + Math.abs(Math.sin(block.tip)));
+      if (block.at[1] < low && f.y < 0 && block.at[0] > STOOL[0] + 0.2) {
+        block.at[1] = low;
+        this.onSound("thud");
+        f.y *= -0.32; f.x *= 0.55; f.spin *= 0.45;
+        if (Math.abs(f.y) < 0.25) { f.on = false; f.lies = 0.01; }
+      }
+    } else if (f.lies) {
+      f.lies += dt;
+      const flat = Math.round(block.tip / (Math.PI / 2)) * (Math.PI / 2);
+      block.tip = toward(block.tip, flat, 12, dt);
+      block.at[1] = toward(block.at[1], HALF * (Math.abs(Math.cos(block.tip)) + Math.abs(Math.sin(block.tip))), 14, dt);
+      if (f.lies > 40 && this.act.name === "sleep") {
+        f.lies = 0;
+        Object.assign(block, { at: [STOOL[0], STOOL[1] + HALF, STOOL[2]], tip: 0 });
+        this.onWord(any(WORDS));
+      }
+    }
   }
 
   private still() { return Math.hypot(this.goal.x - this.root.x, this.goal.z - this.root.z) < 0.03; }
@@ -199,6 +254,7 @@ export class Binx {
     if (this.mood === "playful" && p < 0.28) return this.zoomies();
     if (this.mood === "suspicious" && p < 0.4) return this.stare();
     if (this.mood === "annoyed" && p < 0.3) return this.turnAway();
+    if (!this.fall.on && !this.fall.lies && Math.random() < 0.22) return this.knock();
     if (p < 0.2) return this.groom();
     if (p < 0.38) return this.stroll();
     if (p < 0.44) return this.stretch();
@@ -230,6 +286,7 @@ export class Binx {
 
   treat() {
     if (!this.noticed()) return;
+    this.onSound("meow");
     this.memory.treats++;
     if (this.memory.treats >= 10) this.earn("dealer");
     this.temper = Math.max(0, this.temper - 0.4);
@@ -244,6 +301,7 @@ export class Binx {
 
   psps() {
     if (!this.noticed()) return;
+    this.onSound("chirp");
     this.tell(say.PSPS);
     if (this.mood === "annoyed" || Math.random() < 0.35) return this.go({ name: "unimpressed", left: 3, pose: "sit", look: "you", eyes: { open: 0.5, pupil: 0.15 } });
     if (Math.random() < 0.4) return this.comeClose();
@@ -269,6 +327,7 @@ export class Binx {
 
   meow() {
     this.quiet = 0;
+    this.onSound("meow");
     this.earn("meow");
     if (!this.noticed()) return;
     this.tell(say.MEOW);
@@ -294,7 +353,8 @@ export class Binx {
   // ------------------------------------------------------------ every moment
 
   update(dt: number, t: number, wide: number): Look {
-    const { act, root, goal, look, mouse } = this;
+    const { act, root, look, mouse } = this;
+    this.drop(dt);
     this.quiet += dt; this.here += dt; this.spoke += dt;
     this.energy = clamp(this.energy + (act.name === "sleep" ? 0.02 : -0.0032) * dt, 0, 1);
     this.temper = Math.max(0, this.temper - dt * 0.018);
@@ -315,6 +375,7 @@ export class Binx {
     }
 
     // Where he goes, and which way he faces meanwhile.
+    const goal = this.goal;
     const dx = goal.x - root.x, dz = goal.z - root.z, far = Math.hypot(dx, dz);
     const moving = far > 0.03;
     if (moving) {
@@ -385,8 +446,9 @@ export class Binx {
     // The camera, and what happens when he comes to it.
     const n = this.near * this.near * (3 - 2 * this.near);
     look.eye = [head[0] * n * 0.6, 0.78 + n * 0.17, 3.7 - n * 1.0];
-    look.at = [head[0] * n * 0.95, 0.54 + n * 0.38, 0];
-    look.zoom = 4.1 + n * 7.2;
+    look.at = [head[0] * n * 0.95, 0.54 + n * 0.38 - clamp(1.1 - wide, 0, 0.5) * 0.6, 0];
+    // On a narrow screen he stands a little further away.
+    look.zoom = (4.1 + n * 7.2) * clamp(wide / 0.95, 0.68, 1);
     return look;
   }
 }

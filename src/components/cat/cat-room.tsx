@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Binx, type Part } from "./brain";
 import styles from "./cat.module.css";
 import { DEEDS } from "./lines";
+import { Voice } from "./sound";
 import { Stage } from "./stage";
 
 const BUTTONS = [
@@ -37,6 +38,8 @@ export function CatRoom() {
   const bubble = useRef<HTMLDivElement>(null);
   const cat = useRef<Binx | null>(null);
   const hush = useRef(0);
+  const voice = useRef<Voice | null>(null);
+  const [loud, setLoud] = useState(false);
   const [broken, setBroken] = useState(false);
   const [words, setWords] = useState<{ text: string; n: number } | null>(null);
   const [deed, setDeed] = useState<string | null>(null);
@@ -54,8 +57,8 @@ export function CatRoom() {
       stage = new Stage(canvas, hairs.current!);
     } catch (e) {
       console.error("cat:", e);
-      setBroken(true);
-      return;
+      const say = window.setTimeout(() => setBroken(true));
+      return () => window.clearTimeout(say);
     }
     let gone = 0;
     const praise = (id: string) => {
@@ -65,6 +68,9 @@ export function CatRoom() {
     };
     const binx = new Binx(speak, praise, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     cat.current = binx;
+    stage.write("null");
+    binx.onWord = (word) => stage.write(word);
+    binx.onSound = (what) => voice.current?.[what]();
     const hello = window.setTimeout(() => binx.tell(binx.memory.visits > 1 ? ["Oh. You again.", "You came back. I didn't wait. Much."] : ["What."]), 1500);
 
     let frame = 0, then = performance.now(), typed = "";
@@ -96,6 +102,7 @@ export function CatRoom() {
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - then) / 1000);
       then = now;
+      voice.current?.purr(binx.purr);
       stage.draw(binx.update(dt, now / 1000, canvas.clientWidth / canvas.clientHeight), now);
       const at = stage.onScreen(stage.headPoint([0.17, 0.2, 0]));
       const el = bubble.current;
@@ -109,12 +116,19 @@ export function CatRoom() {
     if (process.env.NODE_ENV !== "production") Object.assign(window, { binx });
     return () => {
       cancelAnimationFrame(frame);
+      voice.current?.on(false);
       window.clearTimeout(hello);
       window.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerdown", press);
       window.removeEventListener("keydown", key);
     };
   }, [speak]);
+
+  const sound = () => {
+    voice.current ??= new Voice();
+    voice.current.on(!loud);
+    setLoud(!loud);
+  };
 
   return (
     <main className={styles.room}>
@@ -137,6 +151,7 @@ export function CatRoom() {
           {BUTTONS.map(([label, what]) => (
             <button key={what} type="button" onClick={() => cat.current?.[what]()}>{label}</button>
           ))}
+          <button type="button" aria-pressed={loud} onClick={sound}>{loud ? "Sound: on" : "Sound: off"}</button>
         </div>
       )}
     </main>

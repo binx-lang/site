@@ -10,6 +10,7 @@ export type Look = {
   ears: [number, number, number, number];
   breath: number; puff: number;
   eye: V3; at: V3; zoom: number;
+  block: { at: V3; half: number; turn: number; tip: number }; stool: V3;
 };
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -33,7 +34,8 @@ export class Stage {
   private program: WebGLProgram;
   private a = new Float32Array(CONES * 4);
   private b = new Float32Array(CONES * 4);
-  private scale = 0.75;
+  private word: WebGLTexture | null = null;
+  private scale = 0.6;
   private slow = 0;
   private last = 0;
   look: Look | null = null;
@@ -67,6 +69,29 @@ export class Stage {
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
+
+  /** What is written on the block. */
+  write(word: string) {
+    const c = document.createElement("canvas"), g = c.getContext("2d")!, { gl } = this;
+    c.width = c.height = 256;
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#fff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `800 ${word.length > 3 ? 92 : word.length > 1 ? 130 : 190}px ui-monospace, Menlo, monospace`;
+    g.fillText(word, 128, 134);
+    gl.activeTexture(gl.TEXTURE1);
+    if (!this.word) { this.word = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.word); }
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(this.u("uWord"), 1);
+    gl.activeTexture(gl.TEXTURE0);
   }
 
   private u(name: string) {
@@ -122,6 +147,12 @@ export class Stage {
     gl.uniform4f(this.u("uEars"), look.ears[0], look.ears[1], look.ears[2], look.ears[3]);
     gl.uniform3f(this.u("uRoot"), look.root.x, look.root.z, look.root.turn);
     gl.uniform1f(this.u("uPuff"), look.puff);
+    const { block } = look, ct = Math.cos(block.turn), st = Math.sin(block.turn), cp = Math.cos(block.tip), sp = Math.sin(block.tip);
+    gl.uniform4f(this.u("uBlock"), ...block.at, block.half);
+    // Turned around the upright, after it tipped over to its right.
+    const m = [[ct * cp, ct * sp, -st], [-sp, cp, 0], [st * cp, st * sp, ct]];
+    gl.uniformMatrix3fv(this.u("uBlockTurn"), false, m.flat());
+    gl.uniform3f(this.u("uStool"), look.stool[0], look.stool[2], look.stool[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.drawWhiskers(look, head, [r, u, f]);
   }
