@@ -77,6 +77,7 @@ const COMMANDS: Command[] = [
   { when: /^(hello|hi|hey|bonjour|salut|ol[aá]|oi)\b.*$/, run: () => ["What.", "Bonjour. Le bol est vide.", "Oi. Cadê o sachê?"] },
   { when: /^(who|whoami|who am i)\W*$/, run: () => "The one who opens the cans." },
   { when: /^(good boy|good cat|nice cat|cute|i love you)\W*$/, run: (cat) => cat.compliment() },
+  { when: /^(6[-–, /.]*7|six[-, ]*se+ve+n+)\W*$/, run: (cat) => cat.sixSeven() },
   { when: /^\d+ *[-+*/] *\d+$/, run: () => "4. It's always 4. Four paws." },
   { when: /^(php|laravel|\$\w+)$/, run: () => ["I know somebody who comes from there. Good with cats.", "strpos($cat, $box). Or is it $box, $cat? Nobody knows. I fit either way."] },
   { when: /^(rust|crab|ferris|borrow.*)$/, run: (cat) => cat.crab() },

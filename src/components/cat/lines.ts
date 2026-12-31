@@ -42,6 +42,14 @@ export const MEOW = ["Your accent is terrible.", "Did you just call my mother a 
 export const FAST = ["What was THAT.", "I saw it. I'm going to get it.", "Do that again."];
 export const WOKEN = ["I was winning in that dream.", "This had better be a treat.", "...what year is it.", "Who called my process?"];
 export const SCARED = ["DID YOU HEAR THAT?", "Nothing happened. Tell no one."];
+export const SIX = ["Six... seveeeen.", "SIX. SEVEN.", "Six, seveeen. Don't ask."];
+export const SEVEN = [
+  "I don't know what it means either. My paws did it.",
+  "error: `67` has no meaning\n  help: that's the meaning",
+  "Nobody saw that. You have no proof.",
+  "assert_eq(6, 7) failed. I did it anyway.",
+  "I'm 9 lives old and I just did that.",
+];
 export const ZOOM = ["I HAVE TO GO THERE. NOW HERE.", "3 a.m. rules apply."];
 export const AWAY = ["I'm facing the wall. The wall has better manners.", "This is my good side."];
 export const KNOCK = ["I knocked that over on purpose.", "Nobody needs null.", "It was looking at me.", "null is not a value. It's a target.", "Fixed. The compiler does the same, with less style."];
@@ -199,6 +207,7 @@ export const LOG = {
   mugGone: ["gc: freed 1 mug, 2 factories, 1 FactoryFactory. The room paused for 340 ms", "mug: finalize() may run. Some day", "mug: deprecated since 1.0, removed today"],
   crabCame: ["borrow checker: entering, sideways", "crab: compiling 417 crates before coming in"],
   crabGone: ["crab: dropped at the end of its scope. No garbage", "borrow checker: 0 leaks, 1 smug cat"],
+  six: ["six: seven", "expected a number, found a generation", "for i in 6..8 { wave(i) }"],
   blue: ["an update nobody asked for is ready", "restarting in 3, 1, 98..."],
   treat: ["treat moved into cat. It can't be used after this", "1 treat consumed, exactly once. Kafka is jealous", "treat: freed. Very freed"],
 };

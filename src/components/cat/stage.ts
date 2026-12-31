@@ -9,6 +9,7 @@ export type Look = {
   open: [number, number]; pupil: number; jaw: number;
   ears: [number, number, number, number];
   breath: number; puff: number;
+  weigh?: { left: number; right: number }; // six and seven over his paws: how bright, 0 to 1
   eye: V3; at: V3; zoom: number;
   block: { at: V3; half: number; turn: number; tip: number }; stool: V3;
   toy: { at: V3; turn: number; tip: number; here: boolean };
@@ -252,6 +253,7 @@ export class Stage {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.SCISSOR_TEST);
       this.drawWhiskers(seen);
+      if (seen.weigh) this.drawSixSeven(seen);
     };
     this.whiskers.getContext("2d")!.setTransform(1, 0, 0, 1, 0, 0);
     this.whiskers.getContext("2d")!.clearRect(0, 0, this.whiskers.width, this.whiskers.height);
@@ -355,6 +357,25 @@ export class Stage {
       r[1] * p[0] + u[1] * p[1] + f[1] * p[2],
       r[2] * p[0] + u[2] * p[1] + f[2] * p[2],
     ]);
+  }
+
+  /** A 6 over one paw and a 7 over the other. Nobody knows why. */
+  private drawSixSeven(look: Look) {
+    const c = this.whiskers, g = c.getContext("2d")!, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.textAlign = "center";
+    g.textBaseline = "alphabetic";
+    for (const [digit, leg, k] of [["6", look.joints.frontL, look.weigh!.left], ["7", look.joints.frontR, look.weigh!.right]] as const) {
+      const [x, y, z] = leg[3], at = this.onScreen(place([x, y + 0.1, z], look.root), look), top = this.onScreen(place([x, y + 0.3, z], look.root), look);
+      g.globalAlpha = Math.min(1, k * 1.4);
+      g.font = `900 ${Math.round((at.y - top.y) * (0.9 + 0.5 * k))}px system-ui, sans-serif`;
+      g.shadowColor = "rgba(255,190,60,.9)";
+      g.shadowBlur = 26 * k;
+      g.fillStyle = "#ffcf5a";
+      g.fillText(digit, at.x, at.y);
+    }
+    g.globalAlpha = 1;
+    g.shadowBlur = 0;
   }
 
   private drawWhiskers(look: Look) {

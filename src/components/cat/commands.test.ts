@@ -114,3 +114,36 @@ test("whatever interrupts him out of sight brings him back", async () => {
     assert.ok(Math.abs(it.root.x) < 1, `${trip}: he is at ${it.root.x}`);
   }
 });
+
+test("67: his paws go up and down in turn, and he puts them back", async () => {
+  Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} }, window: { setTimeout: () => 0 } });
+  for (const line of ["67", "6-7", "6 7", "six seven", "SIX SEVEEEEN!", "six-seven"]) {
+    const c = cat(1);
+    run(c.it, line);
+    assert.deepEqual(c.asked, ["sixSeven"], line);
+  }
+  assert.match(String(run(cat(1).it, "6*7")), /always 4/);
+  const { Binx: Real } = await import("./brain");
+  for (const calm of [false, true]) {
+    const heard: string[] = [];
+    const it = new Real(() => {}, () => {}, calm);
+    it.onSound = (what) => heard.push(what);
+    it.sixSeven();
+    let t = 0, six = 0, seven = 0, both = 0;
+    const live = (seconds: number) => {
+      for (let i = 0; i < seconds * 30; i++) {
+        const { joints: { frontL, frontR }, weigh } = it.update(1 / 30, t += 1 / 30, 1.6), more = frontL[3][1] - frontR[3][1];
+        if (more > (calm ? 0.06 : 0.2)) six++;
+        if (more < (calm ? -0.06 : -0.2)) seven++;
+        if (weigh && weigh.left > 0.5 && weigh.right > 0.5) both++;
+      }
+    };
+    live(6.5);
+    assert.ok(six > 10 && seven > 10, `up ${six} and ${seven} times`);
+    assert.equal(both, 0, "one number at a time");
+    assert.deepEqual(heard.slice(0, 4), ["six", "seven", "six", "seven"].slice(0, heard.length));
+    live(1);
+    const after = it.update(1 / 30, t, 1.6);
+    assert.equal(after.weigh, undefined);
+  }
+});

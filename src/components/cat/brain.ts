@@ -59,7 +59,7 @@ export class Binx {
   protected hanging = 0; // seconds until he speaks about a new frame
   protected fall = { on: false, x: 0, y: 0, spin: 0, lies: 0 }; // the block
   onWord: (word: string) => void = () => {};
-  onSound: (what: "meow" | "thud" | "chirp" | "squeak" | "crash") => void = () => {};
+  onSound: (what: "meow" | "thud" | "chirp" | "squeak" | "crash" | "six" | "seven") => void = () => {};
 
   constructor(protected speak: (text: string, long?: boolean) => void, protected deed: (id: string) => void, protected calm: boolean, protected kind: Kind = BLACK) {
     this.look = {
@@ -176,6 +176,36 @@ export class Binx {
   }
 
   protected stare() { this.go({ name: "stare", left: 10, pose: "sit", look: "you", eyes: { open: 1.02, pupil: 0.12 } }); }
+
+  /** Six, seven. Whoever else is in the room does it too. */
+  sixSeven() {
+    if (!this.noticed()) return;
+    this.note("six");
+    this.tell(say.SIX, true);
+    this.weigh();
+    if (this.guest && !this.guest.crashing) this.guest.weigh();
+    window.setTimeout(() => { if (this.act.name === "sit" || this.act.name === "loaf") this.tell(say.SEVEN, true); }, 8200);
+  }
+
+  protected weigh() {
+    const beat = this.calm ? 0.45 : 1.15, high = this.calm ? 0.05 : 0.15;
+    let s = 0, said = 0;
+    this.goal = { x: this.root.x, z: this.root.z, turn: 0, speed: 0.6 };
+    this.go({
+      name: "six seven", left: 6.7, pose: "weigh", look: "you", eyes: { open: 1, pupil: 0.5 },
+      each: (dt) => {
+        s += dt;
+        // His paws are where the beat says, once they are up.
+        const k = clamp((s - 0.2) / 0.5, 0, 1) * clamp(this.act.left / 0.4, 0, 1), up = Math.sin((s - 0.4) * beat * Math.PI * 2);
+        for (const [leg, rest, way] of [[this.joints.frontL, POSES.weigh.frontL, up], [this.joints.frontR, POSES.weigh.frontR, -up]] as const)
+          for (const i of [1, 2, 3]) leg[i][1] += (rest[i][1] + way * high * [0, 0.35, 0.8, 1][i] - leg[i][1]) * k;
+        this.joints.roll += (up * 0.12 - this.joints.roll) * k;
+        this.look.weigh = { left: k * Math.max(0.12, up), right: k * Math.max(0.12, -up) };
+        if (k > 0 && said < 6 && (said % 2 ? up < -0.7 : up > 0.7)) this.onSound(said++ % 2 ? "seven" : "six");
+      },
+      end: () => { this.look.weigh = undefined; this.goal.turn = HOME; },
+    });
+  }
 
   zoomies() {
     if (this.calm) return this.groom();

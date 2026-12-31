@@ -63,6 +63,9 @@ export class Voice {
 
   meow() { const p = 0.9 + Math.random() * 0.25; this.call(430 * p, 690 * p, 380 * p, 0.55 + Math.random() * 0.3, 0.5); }
 
+  six() { this.call(480, 560, 500, 0.2, 0.34); }
+  seven() { this.call(520, 860, 430, 0.5, 0.4); }
+
   chirp() { this.call(520, 880, 760, 0.22, 0.35); }
 
   squeak() {
