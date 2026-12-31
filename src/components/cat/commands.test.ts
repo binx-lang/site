@@ -8,6 +8,8 @@ import { test } from "node:test";
 import type { Binx } from "./brain";
 // @ts-expect-error node reads the file as it is, and wants its whole name
 import { census, run } from "./commands.ts";
+// @ts-expect-error node reads the file as it is, and wants its whole name
+import { UPDATE } from "./update.ts";
 
 // The site's files import each other without ".ts"; node wants it.
 registerHooks({
@@ -243,4 +245,14 @@ test("he turns round on his paws", async () => {
   assert.ok(Math.abs(inside.root.turn - Math.PI * 0.92) < 0.05, "he got there");
   assert.ok(frames > 30 && held / frames > 0.8, `two paws hold the floor: ${held} of ${frames}`);
   assert.ok(highest > 0.09, `and the others leave it: ${highest}`);
+});
+
+// Found by Israel: it went from 31% back to 30%, and 100% was gone before anybody read it.
+test("the blue screen only counts up, and 100% stays long enough to read", () => {
+  const steps = UPDATE.filter((u): u is [number, number] => u[0] !== "boot");
+  steps.slice(1).forEach(([at], i) => assert.ok(at > steps[i][0], `${steps[i][0]}% and then ${at}%`));
+  const [last, stays] = steps[steps.length - 1];
+  assert.equal(last, 100);
+  assert.ok(stays >= 1500);
+  assert.equal(UPDATE[UPDATE.length - 1][0], "boot");
 });

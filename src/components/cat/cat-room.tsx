@@ -6,6 +6,7 @@ import { Binx, type Guest, type Part } from "./brain";
 import { HINTS, run } from "./commands";
 import styles from "./cat.module.css";
 import { DEEDS, ENDINGS, LOST, obituary } from "./lines";
+import { UPDATE } from "./update";
 import { frames, paint } from "./wall";
 import { Voice } from "./sound";
 import { Stage, type Look } from "./stage";
@@ -37,9 +38,6 @@ function partAt(stage: Stage, x: number, y: number, look = stage.look): Part | n
   if (near(at(j.chest), 0.2) || near(at(j.belly), 0.24) || near(at(j.pelvis), 0.26)) return "body";
   return null;
 }
-
-/** The blue screen: what it says, and for how many ms. Then he starts up again. */
-const UPDATE: [number | "boot", number][] = [[0, 450], [7, 400], [12, 400], [31, 400], [30, 500], [99, 1300], [100, 700], ["boot", 2400]];
 
 export function CatRoom() {
   const picture = useRef<HTMLCanvasElement>(null);
