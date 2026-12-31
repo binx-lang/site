@@ -28,6 +28,9 @@ for (const f of ["README.md", "CHANGELOG.md", "IDEAS.md", "SECURITY.md", "CONTRI
   cpSync(path.join(binx, f), path.join(out, f));
 }
 
+// What `curl https://binx-lang.org/install.sh | sh` runs.
+cpSync(path.join(binx, "install.sh"), path.join(site, "public", "install.sh"));
+
 // The AI skill, which /llms.txt is built from.
 mkdirSync(path.join(out, "skill"), { recursive: true });
 cpSync(path.join(binx, "skills", "binx", "SKILL.md"), path.join(out, "skill", "binx.md"));

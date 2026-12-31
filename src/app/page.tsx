@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Compare, type Sample } from "@/components/home/compare";
 import { StoryRest, StoryTeaser } from "@/components/home/creator-story";
+import { InstallCommand } from "@/components/home/install";
 import { Banner, Bars, stop } from "@/components/home/kit";
 import { OTHER_LANGUAGES } from "@/components/home/languages";
 import { HomeMotion } from "@/components/home/motion";
@@ -26,6 +27,7 @@ const bx = String.raw;
 const proto = String.raw;
 
 const BENCH = "https://github.com/binx-lang/compiler/tree/main/bench";
+const RELEASE = "https://github.com/binx-lang/compiler/releases/latest";
 
 // ===================================================================== hero
 
@@ -609,7 +611,7 @@ export default async function Home() {
       <section className="home-hero" aria-labelledby="hero-title">
         <div className="home-wrap text-center">
           <p className="home-launch home-in" style={{ "--d": "0ms" } as React.CSSProperties}>
-            Launching January 2027
+            Version 0.1 is here
           </p>
           <h1 id="hero-title" className="home-display home-in" style={{ "--d": "80ms" } as React.CSSProperties}>
             {stop("Joyful to write.")}
@@ -619,13 +621,22 @@ export default async function Home() {
           <p className="home-lede home-in mx-auto" style={{ "--d": "180ms" } as React.CSSProperties}>
             BinX is a language that&apos;s a pleasure to write, with the power to run millions of processes in very little memory.
           </p>
-          <div className="home-in mt-10 flex flex-wrap justify-center gap-3" style={{ "--d": "260ms" } as React.CSSProperties}>
-            <Link href="/playground" className="home-button home-button-primary">
-              Try it in your browser
-            </Link>
-            <Link href="/docs/getting-started" className="home-button">
-              Install
-            </Link>
+          <div className="home-in mt-10" style={{ "--d": "260ms" } as React.CSSProperties}>
+            <InstallCommand />
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              <a href={RELEASE} className="home-button home-button-primary">
+                Download from GitHub
+              </a>
+              <Link href="/playground" className="home-button">
+                Try it in your browser
+              </Link>
+            </div>
+            <p className="home-young">
+              For Macs with Apple Silicon and for Linux. BinX is still in development, so some features may change.{" "}
+              <Link href="/docs/stability" className="home-link">
+                What to expect
+              </Link>
+            </p>
           </div>
         </div>
 
@@ -835,7 +846,7 @@ export default async function Home() {
             {stop("Write it once, and it keeps compiling.")}
           </h2>
           <p>
-            Code written for edition 2027 compiles, unchanged, with every future BinX. A change that would break code waits for a new edition, which you move to
+            From version 1.0, code written for edition 2027 compiles, unchanged, with every future BinX. A change that would break code waits for a new edition, which you move to
             when you choose: <code>binx upgrade</code> shows what changes and fixes it for you. Packages on different editions work together in one program.
           </p>
           <p className="home-lasting-links">
