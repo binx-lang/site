@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 // @ts-expect-error newer than the types this project has
 import { registerHooks } from "node:module";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { Binx } from "./brain";
@@ -51,6 +52,12 @@ test("commands reach the cat, and nonsense gets an answer", () => {
   }
   assert.match(String(run(cat(1).it, "frobnicate")), /frobnicate/);
   assert.equal(run(cat(1).it, "   "), undefined);
+  // Every word that a rule names has its answer.
+  const source = readFileSync(new URL("./commands.ts", import.meta.url), "utf8");
+  for (const [, words] of source.matchAll(/when: \/\^\(([^)]*(?:\([^)]*\)[^)]*)*)\)\$\/, run: \(_, \[word\]\)/g))
+    for (const word of words.replace(/\(\\\.js\)\?|\((ql|db|uction)\)\?/g, "").replace("stack ?overflow", "stack overflow").replace("tests?", "tests").split("|"))
+      assert.ok(typeof run(cat(1).it, word) === "string", `nothing to say about ${word}`);
+  for (const word of ["next.js", "postgresql", "mongodb", "production", "test", "stackoverflow", "chatgpt", "bitcoin", "macos", "k8s"]) assert.ok(run(cat(1).it, word), word);
   for (const line of ["teams", "excel", "internet explorer", "clippy", "cargo build", "unsafe { }", "zig", "sql", "c++", ".net"]) assert.match(String(run(cat(1).it, line)), /\w{2}.* /, line);
 });
 
