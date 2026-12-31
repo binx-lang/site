@@ -79,65 +79,87 @@ float egg(vec3 p, vec3 r) {
 
 // ---------------------------------------------------------------- the head
 
-const vec3 EYE = vec3(0.070, 0.020, 0.090);
-const float BALL = 0.052;
+const vec3 EYE = vec3(0.066, 0.012, 0.092);
+const float BALL = 0.049;
 
 // How far inside the opening between the lids a direction is.
 float opening(vec3 q, float open) {
   // The outer corner is higher; the lids meet at both corners.
-  float x = q.x / BALL, y = q.y / BALL - x * 0.26;
-  float up = 0.92 * open - 0.05, low = 0.80 * min(1.0, open * 1.25) - 0.04;
-  float w = 1.0 - x * x / 0.90;
+  // The inner one runs down, towards the nose.
+  float x = q.x / BALL, y = q.y / BALL - x * 0.30 + 0.16 * smoothstep(-0.35, -1.0, x);
+  float up = 0.88 * open - 0.05, low = 0.70 * min(1.0, open * 1.25) - 0.04;
+  float w = 1.0 - x * x / (x < 0.0 ? 1.12 : 0.90);
   float top = up * w - y, bottom = y + low * w;
   return min(top, bottom);
 }
 
-float ear(vec3 h, float side, vec2 pose) {
+const float EAR = 0.132;
+
+// A place in an ear's own directions: across, up to the tip, and out of its opening.
+vec3 inEar(vec3 h, float side, vec2 pose) {
   vec3 q = h;
   q.x *= side;
-  q -= vec3(0.084, 0.100, -0.012);
+  q -= vec3(0.086, 0.092, -0.010);
   float c = cos(pose.x), s = sin(pose.x);
   q.xz = mat2(c, -s, s, c) * q.xz;
   c = cos(0.30 + pose.y * 0.8); s = sin(0.30 + pose.y * 0.8);
   q.xy = mat2(c, s, -s, c) * q.xy;
   c = cos(pose.y * 0.9); s = sin(pose.y * 0.9);
   q.yz = mat2(c, s, -s, c) * q.yz;
-  float t = clamp(q.y / 0.142, 0.0, 1.0);
-  float r = mix(0.080, 0.008, pow(t, 0.92));
-  vec3 o = vec3(q.x, q.y - clamp(q.y, 0.0, 0.142), q.z * 2.3 + 0.03 * (1.0 - t));
-  float d = (length(o) - r) * 0.55;
-  vec3 i = o - vec3(0.0, 0.0, 0.085);
-  float inside = (length(vec3(i.x * 1.15, i.y, i.z)) - r * 0.96) * 0.55;
-  return smax(d, -inside, 0.012);
+  return q;
+}
+
+// Wide where it begins, a little round at its sides and its tip, and hollow in front.
+float ear(vec3 h, float side, vec2 pose) {
+  vec3 q = inEar(h, side, pose);
+  float t = clamp(q.y / EAR, 0.0, 1.0);
+  float r = mix(0.086, 0.011, pow(t, 1.22));
+  vec3 o = vec3(q.x, q.y - clamp(q.y, 0.0, EAR), q.z * 1.9 + 0.03 * (1.0 - t));
+  float d = (length(o) - r) * 0.60;
+  vec3 i = o - vec3(0.0, 0.0, 0.080);
+  float inside = (length(vec3(i.x * 1.12, i.y, i.z)) - r * 0.98) * 0.60;
+  return smax(d, -inside, 0.010);
+}
+
+// How far into the hollow of an ear a place is: 1 is its bare middle.
+float hollowOfEar(vec3 h) {
+  float side = h.x < 0.0 ? -1.0 : 1.0;
+  vec3 q = inEar(h, side, side > 0.0 ? uEars.xz : uEars.yw);
+  float t = q.y / EAR, half_ = mix(0.066, 0.004, clamp(t, 0.0, 1.0));
+  return smoothstep(half_, half_ * 0.30, abs(q.x)) * smoothstep(0.16, 0.42, t) * smoothstep(0.98, 0.80, t) * smoothstep(-0.022, -0.004, q.z);
 }
 
 // x: the skin; y: the eyes; z: how long the fur is here
 vec3 head(vec3 h) {
   vec3 m = vec3(abs(h.x), h.yz);
-  float d = egg(h - vec3(0.0, 0.015, -0.01), vec3(0.152, 0.134, 0.150));
-  d = smin(d, egg(m - vec3(0.078, -0.040, 0.062), vec3(0.072, 0.066, 0.076)), 0.05);
-  // Brow and bridge of the nose, muzzle, chin.
-  d = smin(d, cone(h, vec4(0.0, 0.055, 0.112, 0.030), vec4(0.0, -0.020, 0.168, 0.017)), 0.045);
-  d = smin(d, egg(m - vec3(0.030, -0.062, 0.146), vec3(0.040, 0.029, 0.042)), 0.016);
-  d = smin(d, egg(h - vec3(0.0, -0.092 - uFace.w * 0.035, 0.128 - uFace.w * 0.012), vec3(0.034, 0.023, 0.032)), 0.024);
-  d = smin(d, ear(h, 1.0, uEars.xz), 0.030);
-  d = smin(d, ear(h, -1.0, uEars.yw), 0.030);
+  float d = egg(h - vec3(0.0, 0.018, -0.012), vec3(0.150, 0.124, 0.148));
+  // Cheeks, and the bone below each eye.
+  d = smin(d, egg(m - vec3(0.080, -0.046, 0.050), vec3(0.074, 0.064, 0.078)), 0.05);
+  d = smin(d, egg(m - vec3(0.052, -0.034, 0.104), vec3(0.046, 0.030, 0.040)), 0.030);
+  // Brow and bridge of the nose, narrow between the eyes.
+  d = smin(d, cone(h, vec4(0.0, 0.062, 0.108, 0.030), vec4(0.0, 0.004, 0.138, 0.0125)), 0.026);
+  d = smin(d, cone(h, vec4(0.0, 0.004, 0.138, 0.0125), vec4(0.0, -0.030, 0.180, 0.0165)), 0.018);
+  // The two pads where the whiskers grow, and the chin below them.
+  d = smin(d, egg(m - vec3(0.031, -0.062, 0.152), vec3(0.042, 0.031, 0.043)), 0.013);
+  d = smin(d, egg(h - vec3(0.0, -0.097 - uFace.w * 0.035, 0.136 - uFace.w * 0.012), vec3(0.037, 0.024, 0.035)), 0.018);
+  d = smin(d, ear(h, 1.0, uEars.xz), 0.022);
+  d = smin(d, ear(h, -1.0, uEars.yw), 0.022);
 
   float side = h.x < 0.0 ? uFace.x : uFace.y;
   vec3 e = m - EYE;
   float ball = length(e) - BALL;
   // The socket, then the lids with their opening.
-  d = smax(d, -(length(e) - BALL * 1.02), 0.012);
+  d = smax(d, -(length(e) - BALL * 1.03), 0.007);
   float lid = max(length(e) - BALL * 1.07, opening(e, side) * BALL * 0.8);
   lid = max(lid, -(e.z + 0.012));
   d = smin(d, lid, 0.006);
 
   float front = smoothstep(0.02, 0.15, h.z);
   float fur = mix(0.021, 0.0055, front * smoothstep(0.10, 0.02, abs(h.y + 0.01)));
-  fur = mix(fur, 0.004, smoothstep(0.10, 0.17, h.y));
-  fur = mix(fur, 0.030, smoothstep(0.08, 0.13, m.x) * smoothstep(0.0, -0.07, h.y) * (1.0 - front * 0.6));
+  fur = mix(fur, 0.0045, smoothstep(0.05, 0.20, h.y));
+  fur = mix(fur, 0.023, smoothstep(0.08, 0.13, m.x) * smoothstep(0.0, -0.07, h.y) * (1.0 - front * 0.6));
   fur = mix(fur, 0.0011, smoothstep(BALL * 1.6, BALL * 1.15, length(e)));
-  fur = mix(fur, 0.0012, smoothstep(0.020, 0.006, length((h - vec3(0.0, -0.026, 0.185)) * vec3(0.8, 1.0, 0.8))));
+  fur = mix(fur, 0.0012, smoothstep(0.020, 0.006, length((h - vec3(0.0, -0.030, 0.196)) * vec3(0.8, 1.0, 0.8))));
   return vec3(d, ball, fur);
 }
 
@@ -220,7 +242,7 @@ vec3 eyeball(vec3 p, vec3 n, vec3 rd, float sun) {
   float rays = noise(vec3(a * 9.0, r * 5.0, side * 9.0)) * 0.6 + noise(vec3(a * 26.0, r * 9.0, 4.0 + side)) * 0.4;
   vec3 iris = mix(vec3(0.23, 0.30, 0.055), vec3(0.62, 0.37, 0.055), smoothstep(0.20, 0.74, r));
   iris *= uIris * (0.30 + 1.15 * rays);
-  iris = mix(iris, vec3(0.05, 0.045, 0.02), smoothstep(0.70, 0.88, r));
+  iris = mix(iris, vec3(0.020, 0.016, 0.008), smoothstep(0.66, 0.86, r));
 
   float wide = uFace.z, tall = mix(0.62, 0.60, wide);
   float half_ = mix(0.055, 0.56, wide) * sqrt(max(0.0, 1.0 - uv.y * uv.y / (tall * tall)));
@@ -238,10 +260,10 @@ vec3 eyeball(vec3 p, vec3 n, vec3 rd, float sun) {
   // The window in it, with its bars, and a spark of the lamp.
   vec3 m = reflect(rd, n);
   vec2 w = vec2(dot(m, normalize(cross(vec3(0.0, 1.0, 0.0), SKY))), m.y - SKY.y);
-  float pane = smoothstep(0.21, 0.18, abs(w.x)) * smoothstep(0.26, 0.23, abs(w.y));
-  pane *= smoothstep(0.008, 0.022, abs(w.x)) * smoothstep(0.008, 0.022, abs(w.y));
+  float pane = smoothstep(0.22, 0.12, abs(w.x)) * smoothstep(0.27, 0.17, abs(w.y));
+  pane *= 0.35 + 0.65 * smoothstep(0.004, 0.040, abs(w.x)) * smoothstep(0.004, 0.040, abs(w.y));
   pane *= step(0.0, dot(m, SKY));
-  c += SKY_LIGHT * pane * 1.25 * mix(0.3, 1.0, lid);
+  c += SKY_LIGHT * pane * 0.80 * mix(0.2, 1.0, lid);
   c += SUN_LIGHT * 0.5 * pow(max(dot(m, normalize(vec3(-0.5, 0.75, 0.6))), 0.0), 900.0);
   c += vec3(0.05, 0.06, 0.09) * pow(1.0 - max(dot(-rd, n), 0.0), 3.0);
   return c;
@@ -733,6 +755,17 @@ void main() {
         coat = mix(coat, vec3(0.44, 0.42, 0.39), white * uTabby);
       }
 
+      // The nose is leather, and the inside of an ear is thin.
+      vec2 np = vec2(abs(h.x), h.y + 0.030);
+      float nose = smoothstep(0.0018, -0.0018, max(np.x * 0.78 - np.y * 0.62 - 0.0118, np.y - 0.0100 + np.x * np.x * 14.0)) * smoothstep(0.155, 0.170, h.z);
+      // Two nostrils, like commas on their side.
+      float nostril = smoothstep(0.0032, 0.0012, length((np - vec2(0.0088 + 0.12 * np.y, -0.0022)) * vec2(0.62, 1.25))) * nose;
+      // The line below it, and the mouth: two curves under the pads.
+      float cleft = smoothstep(0.0024, 0.0006, np.x) * step(h.y, -0.038) * step(-0.074, h.y) * step(0.14, h.z);
+      float lip = -0.074 - 0.013 * sin(min(np.x / 0.036, 1.0) * 3.14159 * 0.62) + 0.30 * max(np.x - 0.030, 0.0);
+      cleft = max(cleft, smoothstep(0.0030, 0.0006, abs(h.y - lip)) * smoothstep(0.052, 0.040, np.x) * step(0.10, h.z));
+      float bare = hollowOfEar(h);
+
       float at = t, slope = 0.0;
       for (int i = 0; i < 40; i++) {
         p = ro + rd * at;
@@ -756,27 +789,31 @@ void main() {
         if (depth > 0.08) for (int k = 0; k < 7; k++) strand += noise((s + way * (float(k) - 3.0) * 0.0042) * fine) / 7.0;
         else strand = 0.5;
         strand = clamp((strand - 0.5) * 3.4 + 0.5, 0.0, 1.0);
-        float dense = smoothstep(depth * (0.92 + clump * 0.5) - 0.10, depth * (0.92 + clump * 0.5) + 0.16, strand);
+        float reach = depth * (0.92 + clump * (length(h) < 0.26 ? 0.22 : 0.5));
+        float dense = smoothstep(reach - 0.10, reach + 0.16, strand);
         if (depth < 0.10) dense = 1.0;
         float a = dense * mix(0.95, 0.42, depth);
         float gloss = (0.35 + 1.1 * strand) * mix(0.35, 1.15, depth);
 
         vec3 skin = vec3(0.0);
-        // The nose is leather, and the inside of an ear is thin.
-        vec2 np = h.xy - vec2(0.0, -0.026);
-        float nose = smoothstep(0.002, -0.002, max(abs(np.x) * 0.80 - np.y * 0.55 - 0.0105, np.y - 0.0085 + abs(np.x) * 0.12)) * smoothstep(0.15, 0.165, h.z);
-        float cleft = smoothstep(0.0028, 0.0008, abs(h.x)) * step(h.y, -0.034) * step(-0.072, h.y) * step(0.13, h.z);
         skin += hair(coat, bent, n, rd, SUN, SUN_HAIR * sun, gloss);
         skin += hair(coat, bent, n, rd, SKY, SKY_LIGHT * 1.15 * hollow, gloss);
         skin += hair(coat, bent, n, rd, normalize(vec3(-0.7, 0.35, 0.65)), vec3(0.24, 0.20, 0.22) * hollow, gloss);
         skin += coat * vec3(0.40, 0.46, 0.66) * hollow * (0.4 + depth);
         if (nose > 0.0) {
           float wet = pow(max(dot(reflect(rd, n), SKY), 0.0), 22.0);
-          vec3 leather = vec3(0.030, 0.024, 0.024) * (0.5 + 0.8 * noise(h * 420.0)) + SKY_LIGHT * wet * 0.16;
-          skin = mix(skin, leather, nose);
+          vec3 leather = vec3(0.046, 0.034, 0.034) * (0.6 + 0.7 * noise(h * 420.0)) * (0.5 + 0.9 * hollow) + SKY_LIGHT * wet * 0.13;
+          skin = mix(skin, leather * (1.0 - 0.92 * nostril), nose);
           a = mix(a, 1.0, nose);
         }
-        skin *= 1.0 - 0.8 * cleft;
+        if (bare > 0.0) {
+          // Thin skin that the light comes through, with some long hairs before it.
+          vec3 inner = vec3(0.062, 0.040, 0.041) * (0.30 + 0.9 * hollow) * (0.75 + 0.5 * noise(h * 90.0));
+          float side = sign(h.x), across = abs(h.x) + h.y * 0.42;
+          float tuft = smoothstep(0.42, 0.62, noise(vec3(across * 620.0, h.y * 38.0, side)) * 0.65 + 0.35 * noise(vec3(across * 260.0, h.y * 20.0, 5.0)));
+          skin = mix(skin, inner, bare * (1.0 - 0.80 * tuft));
+        }
+        skin *= 1.0 - 0.9 * cleft;
         seen += left * a * skin;
         left *= 1.0 - a;
         if (left < 0.03 || depth <= 0.0) { left = 0.0; break; }
