@@ -38,6 +38,9 @@ function partAt(stage: Stage, x: number, y: number, look = stage.look): Part | n
   return null;
 }
 
+/** The blue screen: what it says, and for how many ms. Then he starts up again. */
+const UPDATE: [number | "boot", number][] = [[0, 450], [7, 400], [12, 400], [31, 400], [30, 500], [99, 1300], [100, 700], ["boot", 2400]];
+
 export function CatRoom() {
   const picture = useRef<HTMLCanvasElement>(null);
   const hairs = useRef<HTMLCanvasElement>(null);
@@ -52,7 +55,8 @@ export function CatRoom() {
   const answer = useRef<HTMLDivElement>(null);
   const [line, setLine] = useState("");
   const [log, setLog] = useState<{ id: number; text: string }[]>([]);
-  const [blue, setBlue] = useState<number | null>(null);
+  const [blue, setBlue] = useState<number | "boot" | null>(null);
+  const wake = useRef(() => {}); // ends the blue screen now
   const [crash, setCrash] = useState<{ text: string; lost?: string } | null>(null);
   const [deed, setDeed] = useState<string | null>(null);
   const [earned, setEarned] = useState<string[]>([]);
@@ -77,7 +81,7 @@ export function CatRoom() {
       const say = window.setTimeout(() => setBroken(true));
       return () => window.clearTimeout(say);
     }
-    let gone = 0, hung = "", guest: Guest | null = null, hushed = 0, cleared = 0, lines = 0, blueing = 0;
+    let gone = 0, hung = "", guest: Guest | null = null, hushed = 0, cleared = 0, lines = 0, blueing = 0, covered = false; // by the blue screen: nobody sees the room
     let endings = Math.floor(Math.random() * ENDINGS.length);
     const ends: Record<string, number> = {};
     const praise = (id: string) => {
@@ -102,16 +106,21 @@ export function CatRoom() {
       cleared = window.setTimeout(() => setCrash(null), 11500);
     };
     binx.onBlue = () => {
-      window.clearInterval(blueing);
-      let at = 0;
-      const steps = [0, 7, 12, 31, 30, 99, 99, 99, 99, 100];
-      setBlue(0);
-      blueing = window.setInterval(() => {
-        if (++at < steps.length) return setBlue((now) => now === null ? null : steps[at]);
-        window.clearInterval(blueing);
+      window.clearTimeout(blueing);
+      wake.current = () => {
+        window.clearTimeout(blueing);
+        wake.current = () => {};
+        covered = false;
         setBlue(null);
         binx.afterBlue();
-      }, 800);
+      };
+      const show = (at: number) => {
+        if (at === UPDATE.length) return wake.current();
+        setBlue(UPDATE[at][0]);
+        blueing = window.setTimeout(() => show(at + 1), UPDATE[at][1]);
+      };
+      covered = true;
+      show(0);
     };
     binx.onLog = (text) => {
       const id = ++lines;
@@ -160,7 +169,8 @@ export function CatRoom() {
       const dt = Math.min(0.1, (now - then) / 1000);
       then = now;
       voice.current?.purr(binx.purr);
-      stage.draw(binx.update(dt, now / 1000, canvas.clientWidth / canvas.clientHeight), now, guest?.look, guest?.crash);
+      const look = binx.update(dt, now / 1000, canvas.clientWidth / canvas.clientHeight);
+      if (!covered) stage.draw(look, now, guest?.look, guest?.crash);
       const wide = canvas.clientWidth / canvas.clientHeight;
       if (hung !== wide.toFixed(2)) {
         hung = wide.toFixed(2);
@@ -198,7 +208,7 @@ export function CatRoom() {
       cancelAnimationFrame(frame);
       voice.current?.on(false);
       window.clearTimeout(hello);
-      window.clearInterval(blueing);
+      window.clearTimeout(blueing);
       window.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerdown", press);
       window.removeEventListener("keydown", key);
@@ -233,8 +243,19 @@ export function CatRoom() {
       <ol className={styles.log} aria-live="polite">
         {log.map((l) => <li key={l.id}>{l.text}</li>)}
       </ol>
-      {blue !== null && (
-        <div className={styles.blue} role="status" onClick={() => setBlue(null)}>
+      {blue === "boot" && (
+        <div className={`${styles.blue} ${styles.boot}`} role="status" onClick={() => wake.current()}>
+          <svg viewBox="0 0 64 60" aria-hidden="true">
+            <ellipse cx="9" cy="28" rx="6.5" ry="9" transform="rotate(-24 9 28)" /><ellipse cx="23" cy="13" rx="7" ry="10.5" transform="rotate(-8 23 13)" />
+            <ellipse cx="41" cy="13" rx="7" ry="10.5" transform="rotate(8 41 13)" /><ellipse cx="55" cy="28" rx="6.5" ry="9" transform="rotate(24 55 28)" />
+            <path d="M32 28c9 0 18 11 18 20 0 7-6 9-10 8-3-1-5-2-8-2s-5 1-8 2c-4 1-10-1-10-8 0-9 9-20 18-20z" />
+          </svg>
+          <i aria-hidden="true">{[0, 1, 2, 3, 4].map((n) => <b key={n} style={{ animationDelay: `${n * 0.13}s` }} />)}</i>
+          <p>Starting cat</p>
+        </div>
+      )}
+      {typeof blue === "number" && (
+        <div className={styles.blue} role="status" onClick={() => wake.current()}>
           <div>
             <p className={styles.sad} aria-hidden="true">:(</p>
             <p>Your cat ran into a problem and needs a nap. We&rsquo;re just collecting some fluff, and then he&rsquo;ll restart for you.</p>

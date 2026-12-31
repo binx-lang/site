@@ -198,9 +198,9 @@ test("two cats never move together", async () => {
 });
 
 // Found by Israel: his mouth and nose were painted on the paw in front of them.
-test("the nose, the mouth and the ears are painted on the head only", () => {
+test("the nose and the mouth are painted on the head only", () => {
   const code = readFileSync(new URL("./shader.ts", import.meta.url), "utf8");
-  for (const part of ["float nose = ", "cleft = max(", "float bare = "]) {
+  for (const part of ["float nose = ", "float cleft = "]) {
     const line = code.split("\n").find((l) => l.trim().startsWith(part));
     assert.match(line ?? "", /\* here;$/, part);
   }

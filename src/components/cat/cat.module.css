@@ -281,3 +281,12 @@
 .blue > div { display: grid; gap: 1.1rem; max-width: 46rem; }
 .blue .sad { font-size: clamp(4.5rem, 12vw, 8.5rem); line-height: 1; }
 .blue small { font-size: 0.62em; opacity: 0.9; }
+
+/* He starts up again: a paw, and five dots that go round. */
+.boot { align-content: center; justify-items: center; gap: 2.6rem; background: #000; font-size: 1.05rem; }
+.boot svg { width: 7rem; fill: #2f8fff; }
+.boot i { position: relative; width: 2.6rem; height: 2.6rem; }
+.boot b { position: absolute; inset: 0; animation: round 1.5s cubic-bezier(0.45, 0.1, 0.55, 0.9) infinite both; }
+.boot b::before { content: ""; position: absolute; left: 50%; top: 0; width: 0.32rem; height: 0.32rem; border-radius: 50%; background: #fff; }
+@keyframes round { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .boot b { animation: none; } }

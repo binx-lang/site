@@ -401,7 +401,7 @@ export class Binx {
   onBlue: () => void = () => {};
   /** The screen turns blue. He knows whose fault it is. */
   blue() {
-    this.go({ name: "blue", left: 14, pose: "sit", look: "you", eyes: { open: 0.42, pupil: 0.1, back: 0.3 } });
+    this.go({ name: "blue", left: 10, pose: "sit", look: "you", eyes: { open: 0.42, pupil: 0.1, back: 0.3 } });
     this.note("blue");
     this.onBlue();
   }
