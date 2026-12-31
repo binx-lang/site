@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container, Dices, CloudSun, LockKeyhole, Cable, Receipt, Layers } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container, Dices, CloudSun, LockKeyhole, Cable, Receipt, Layers, IdCard } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1424,6 +1424,66 @@ fn main() -> ! {
 }`,
     "binx",
   );
+  const sqlserverCode = await highlight(
+    `import sqlserver
+
+type Order {
+  id: Int
+  city: String
+  total: Decimal
+}
+
+fn main() -> ! {
+  // Encrypted, and the server's certificate checked, by itself.
+  let db = sqlserver.pool("sqlserver://app@db/?database=shop", 10)
+
+  let city = "Laval"
+  let orders: List[Order] = db.query("select id, city, total
+    from orders where city = {city}")
+  for o in orders {
+    print("{o.id}: {o.total} $")
+  }
+
+  // Both, or none.
+  let product = 7
+  db.transaction(fn(tx) -> ! {
+    tx.exec("update stock set left_over = left_over - 1
+      where product = {product}")
+    tx.exec("insert into sales (product) values ({product})")
+  })
+  db.close()
+}`,
+    "binx",
+  );
+  const ldapCode = await highlight(
+    `import http
+import ldap
+
+type Login {
+  user: String
+  #[Sensitive]
+  password: String
+}
+
+fn login(people: ldap.Place, req: http.Request) -> http.Response! {
+  let given: Login = req.validated()
+
+  // What somebody types is only ever a value, never a filter.
+  let who = people.sign_in("(uid={given.user})", given.password)?
+  http.text("Hello, {who.entry.text("cn") ?? given.user}")
+}
+
+fn main() -> ! {
+  // StartTLS, always: a password never goes out in the open.
+  let cafe = ldap.connect("ldap://cafe.example/dc=cafe,dc=example")
+  let people = cafe.at("ou=people,dc=cafe,dc=example").only(["cn"])
+
+  http.routes()
+    .post('/login', fn(req) => login(people, req))
+    .serve(8080)
+}`,
+    "binx",
+  );
   const vaultCode = await highlight(
     `import vault
 
@@ -2482,6 +2542,37 @@ fn main() -> ! {
                     ),
                   },
                   {
+                    names: ["sqlserver"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Database className="text-brand size-5" />
+                  <h4 className="me-auto">sqlserver</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/sqlserver</span>
+                </div>
+                <p className="home-body mt-3">
+                  Microsoft SQL Server and Azure SQL. Rows fill your own types, a pool shares a few connections among many processes, and bulk loads, procedures and tables as
+                  values are here too.
+                </p>
+                <p className="home-body mt-3">
+                  Encrypted from the start, with the certificate checked. Values never become SQL, and a password doesn&apos;t go out in the open unless you say so twice.
+                </p>
+                <p className="home-body mt-3">
+                  Written from Microsoft&apos;s specification and tested with a pretend server, which Go&apos;s and Rust&apos;s own clients accept as well: not tried on a real one
+                  yet. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/sqlserver" className="home-link inline-flex items-center gap-1">
+                    The sqlserver package <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: sqlserverCode }} />
+            </article>
+                    ),
+                  },
+                  {
                     names: ["mongodb"],
                     card: (
             <article className="home-pkg" data-reveal="">
@@ -3048,6 +3139,36 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: vaultCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["ldap"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <IdCard className="text-brand size-5" />
+                  <h4 className="me-auto">ldap</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/ldap</span>
+                </div>
+                <p className="home-body mt-3">
+                  People sign in to your program with the account they have at work: OpenLDAP, Active Directory, FreeIPA. It also finds and changes people and groups, and can
+                  follow what changes.
+                </p>
+                <p className="home-body mt-3">
+                  A name that somebody types can never change the question, and a wrong name and a wrong password get the same answer. Passwords go only over TLS.
+                </p>
+                <p className="home-body mt-3">
+                  Tested with a real OpenLDAP. What only Active Directory does was tried with a pretend server, not a real one yet. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/ldap" className="home-link inline-flex items-center gap-1">
+                    ldap <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: ldapCode }} />
             </article>
                     ),
                   },
