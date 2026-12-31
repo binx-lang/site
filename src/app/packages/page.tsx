@@ -1,4 +1,4 @@
-import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container } from "lucide-react";
+import { Grid3x3, Shrink, Activity, Eye, Asterisk, Calculator, FolderTree, Gauge, Archive, ArrowDownAZ, ArrowRight, CaseSensitive, Box, Braces, CalendarClock, Clock, Cloud, Database, Dna, FileArchive, FileCode, FileCog, FileDiff, FileSliders, FileText, Fingerprint, Globe, Hash, ImageIcon, Inbox, KeyRound, Landmark, Languages, ListChecks, Lock, LogIn, MemoryStick, Network, Package, Palette, Regex, ScrollText, ShieldBan, Sigma, Smartphone, SquareTerminal, Table, Tags, Waypoints, Zap, Binary, Globe2, QrCode, ShieldCheck, CodeXml, Settings2, RotateCw, FlaskConical, TextSearch, MapPin, Signpost, Blocks, Highlighter, BookOpenCheck, CloudCog, PlugZap, ShipWheel, Container, Dices, CloudSun } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -1310,6 +1310,70 @@ fn main() -> ! {
   tunnel.close()
   web.close()
 }`,
+    "binx",
+  );
+  const blake3Code = await highlight(
+    `import blake3
+
+fn main() -> ! {
+  // A file of any size, on several cores.
+  print(blake3.hash_file("menu.pdf")?.hex())
+
+  // A list to send with the files, and its check on the other side.
+  let folder = blake3.Folder("invoices")
+  let list = folder.list(["2026-12.pdf", "2027-01.pdf"])
+  for file in folder.check(list) {
+    print(file.text())  // 2026-12.pdf: OK
+  }
+}`,
+    "binx",
+  );
+  const azureCode = await highlight(
+    `import azure
+
+fn main() -> ! {
+  let session = azure.session()
+
+  // A file of any size goes up in pieces.
+  let menus = session.storage("montrealshop")?.blobs().container("menus")
+  menus.blob("menu.pdf")?.upload().content_type("application/pdf").send_file("menu.pdf")
+
+  // A link that opens this file only, for an hour.
+  let grant = azure.grant([azure.CanRead], 3_600)
+  print(menus.blob("menu.pdf")?.signed_address(grant))
+
+  let password = session.vault("montreal-shop")?.get("database")?.value.reveal()
+  connect(password)
+}
+
+fn connect(_password: String) {}`,
+    "binx",
+  );
+  const proptestCode = await highlight(
+    `import proptest
+
+// Shares a bill between friends, in cents.
+fn share(bill: Int, friends: Int) -> List[Int] {
+  List.filled(friends, bill / friends)
+}
+
+fn test_shares() {
+  proptest.always("the shares make the whole bill", fn(any) {
+    let bill = any.named("bill").int_between(0, 100_000)
+    let friends = any.named("friends").int_between(1, 20)
+
+    var sum = 0
+    for cents in share(bill, friends) {
+      sum += cents
+    }
+    sum == bill
+  })
+}
+
+// "the shares make the whole bill" isn't true for this input:
+//
+//     bill     1
+//     friends  2`,
     "binx",
   );
   const quicCode = await highlight(
@@ -2805,6 +2869,32 @@ fn main() -> ! {
             </article>
                     ),
                   },
+                  {
+                    names: ["blake3"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Fingerprint className="text-brand size-5" />
+                  <h4 className="me-auto">blake3</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/blake3</span>
+                </div>
+                <p className="home-body mt-3">
+                  The BLAKE3 hash: is this file the one that was sent? A file of any size, on several cores, without having it in memory.
+                </p>
+                <p className="home-body mt-3">
+                  It also signs messages between your programs, makes one key for each use, and checks a list of files that a stranger sent without leaving its folder. The official answers, and every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/blake3" className="home-link inline-flex items-center gap-1">
+                    blake3 <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: blake3Code }} />
+            </article>
+                    ),
+                  },
                 ],
               },
               {
@@ -3809,6 +3899,32 @@ fn main() -> ! {
                 text: "Programs for the terminal, and knowing how they do once they run.",
                 cards: [
                   {
+                    names: ["azure"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CloudSun className="text-brand size-5" />
+                  <h4 className="me-auto">azure</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/azure</span>
+                </div>
+                <p className="home-body mt-3">
+                  Azure&apos;s files, queues and passwords. It finds the credentials where Azure&apos;s own tools do, keeps them fresh, and tries again when that is safe.
+                </p>
+                <p className="home-body mt-3">
+                  Large files go up in pieces, and a signed address opens one file for an hour. It was written from Microsoft&apos;s documentation and is tested against pretend servers, not yet with a real account. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/azure" className="home-link inline-flex items-center gap-1">
+                    azure <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: azureCode }} />
+            </article>
+                    ),
+                  },
+                  {
                     names: ["gcp"],
                     card: (
             <article className="home-pkg" data-reveal="">
@@ -3913,6 +4029,33 @@ fn main() -> ! {
                 </div>
               </div>
               <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: sshCode }} />
+            </article>
+                    ),
+                  },
+                  {
+                    names: ["proptest"],
+                    card: (
+            <article className="home-pkg" data-reveal="">
+              <div className="home-pkg-text">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Dices className="text-brand size-5" />
+                  <h4 className="me-auto">proptest</h4>
+                  <span className="home-tag">binx add github.com/binx-packages/proptest</span>
+                </div>
+                <p className="home-body mt-3">
+                  Tests that make their own inputs. Say what is always true, and it tries hundreds of values that nobody thinks of. When one breaks the rule, it
+                  shows you the smallest one that does.
+                </p>
+                <p className="home-body mt-3">
+                  That input is kept in a file and tried first from then on. On its first day it found a mistake in two of our own packages. Every line covered.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <a href="https://github.com/binx-packages/proptest" className="home-link inline-flex items-center gap-1">
+                    proptest <ArrowRight className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="home-pkg-code" dangerouslySetInnerHTML={{ __html: proptestCode }} />
             </article>
                     ),
                   },
