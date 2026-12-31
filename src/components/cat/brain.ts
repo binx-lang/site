@@ -1,18 +1,20 @@
 import { clone, ease, place, POSES, walk, type Joints, type Root, type V3 } from "./body";
 import * as say from "./lines";
 import type { Mood } from "./lines";
-import { headAxes, type Look } from "./stage";
+import { BLACK, headAxes, type Kind, type Look } from "./stage";
 
 export type Part = "nose" | "head" | "tail" | "paw" | "body";
 type Eyes = { open: number; pupil: number; back: number }; // lids, pupils, ears laid back
 type Act = {
   name: string; left: number; pose: keyof typeof POSES;
-  look?: "mouse" | "you" | "off"; eyes?: Partial<Eyes>;
+  look?: "mouse" | "you" | "off" | "mug";
+  eyes?: Partial<Eyes>;
+  far?: boolean; // it takes him out of sight
   each?: (dt: number, t: number) => void; end?: () => void;
 };
 
-export type Memory = { trust: number; treats: number; visits: number; deeds: string[]; gift: boolean };
-const FRESH: Memory = { trust: 0, treats: 0, visits: 0, deeds: [], gift: false };
+export type Memory = { trust: number; treats: number; visits: number; deeds: string[]; when: Record<string, number>; gift: boolean };
+const FRESH: Memory = { trust: 0, treats: 0, visits: 0, deeds: [], when: {}, gift: false };
 const KEY = "binx.cat";
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -34,42 +36,48 @@ export class Binx {
   purr = 0; // how loud
   look: Look;
 
-  private joints: Joints = clone(POSES.sit);
-  private shown: Joints = clone(POSES.sit);
-  private root: Root = { x: 0, z: 0, turn: HOME };
-  private goal = { x: 0, z: 0, turn: HOME, speed: 0.6 };
-  private steps = 0;
-  private act: Act = { name: "sit", left: 4, pose: "sit" };
-  private temper = 0; // 0 calm, 1 leaves
-  private energy = 0.7;
-  private blink = 2;
-  private slowBlink = 0;
-  private eyes: Eyes = { open: 0.9, pupil: 0.3, back: 0 };
-  private puff = 0;
-  private near = 0; // the camera, close to his face
-  private toNear = 0;
-  private quiet = 0; // seconds since anybody did anything
-  private spoke = 0;
-  private boops = 0;
-  private touches = 0;
-  private here = 0;
-  private recent: string[] = [];
-  private fall = { on: false, x: 0, y: 0, spin: 0, lies: 0 }; // the block
+  protected joints: Joints = clone(POSES.sit);
+  protected shown: Joints = clone(POSES.sit);
+  protected root: Root = { x: 0, z: 0, turn: HOME };
+  protected goal = { x: 0, z: 0, turn: HOME, speed: 0.6 };
+  protected steps = 0;
+  protected act: Act = { name: "sit", left: 4, pose: "sit" };
+  protected temper = 0; // 0 calm, 1 leaves
+  protected energy = 0.7;
+  protected blink = 2;
+  protected slowBlink = 0;
+  protected eyes: Eyes = { open: 0.9, pupil: 0.3, back: 0 };
+  protected puff = 0;
+  protected near = 0; // the camera, close to his face
+  protected toNear = 0;
+  protected quiet = 0; // seconds since anybody did anything
+  protected spoke = 0;
+  protected boops = 0;
+  protected touches = 0;
+  protected here = 0;
+  protected recent: string[] = [];
+  protected hanging = 0; // seconds until he speaks about a new frame
+  protected fall = { on: false, x: 0, y: 0, spin: 0, lies: 0 }; // the block
   onWord: (word: string) => void = () => {};
-  onSound: (what: "meow" | "thud" | "chirp") => void = () => {};
+  onSound: (what: "meow" | "thud" | "chirp" | "squeak" | "crash") => void = () => {};
 
-  constructor(private speak: (text: string, long?: boolean) => void, private deed: (id: string) => void, private calm: boolean) {
+  constructor(protected speak: (text: string, long?: boolean) => void, protected deed: (id: string) => void, protected calm: boolean, protected kind: Kind = BLACK) {
     this.look = {
       joints: this.shown, root: this.root, yaw: HOME, pitch: 0, roll: 0, gaze: [0, 0, 1], open: [0.9, 0.9], pupil: 0.3, jaw: 0,
       ears: [0, 0, 0, 0], breath: 0, puff: 0, eye: [0, 0.78, 3.7], at: [0, 0.54, 0], zoom: 4.1,
       block: { at: [STOOL[0], STOOL[1] + HALF, STOOL[2]], half: HALF, turn: -0.35, tip: 0 }, stool: STOOL,
+      toy: { at: [0, 0, 0], turn: 0, tip: 0, here: false }, mug: { at: [0, 0, 0], turn: 0, tip: 0, here: false }, kind: this.kind,
     };
+    this.begin();
+  }
+
+  protected begin() {
     try { this.memory = { ...FRESH, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { /* a visitor who keeps nothing */ }
     this.memory.visits++;
     this.keep();
   }
 
-  private keep() { try { localStorage.setItem(KEY, JSON.stringify(this.memory)); } catch { /* the same */ } }
+  protected keep() { try { localStorage.setItem(KEY, JSON.stringify(this.memory)); } catch { /* the same */ } }
 
   /** Says one of `lines`, not one he said lately. */
   tell(lines: string[], long = false) {
@@ -80,35 +88,52 @@ export class Binx {
     this.speak(line, long);
   }
 
-  private earn(id: string) {
+  earn(id: string) {
     if (this.memory.deeds.includes(id)) return;
     this.memory.deeds.push(id);
+    this.memory.when[id] = Date.now();
+    this.hanging = 7;
     this.keep();
     this.deed(id);
   }
 
-  private trust(n: number) {
+  protected trust(n: number) {
     this.memory.trust = clamp(this.memory.trust + n, 0, 100);
     if (this.memory.trust >= 30) this.earn("tolerated");
     this.keep();
   }
 
-  private annoy(n: number) {
+  protected annoy(n: number) {
     this.temper = clamp(this.temper + n * (1.2 - this.memory.trust / 140), 0, 1.2);
     if (this.temper > 0.55) this.mood = "annoyed";
     if (this.temper >= 1) { this.earn("disturber"); this.turnAway(); }
   }
 
+  onForgotten: () => void = () => {};
+  /** Nothing about this visitor stays. */
+  forget() {
+    this.memory = { ...FRESH, deeds: [], when: {} };
+    try { localStorage.removeItem(KEY); } catch { /* nothing was kept */ }
+    this.onForgotten();
+    this.tell(["Who are you?", "Have we met? No? Good."]);
+  }
+
+  protected words() { return say.IDLE[this.mood]; }
+
   get doing() { return this.act.name; }
 
   // ------------------------------------------------------------ what he does
 
-  private go(act: Act) {
+  protected go(act: Act) {
+    // What ended may send him home; one that takes him out of sight goes its own way.
+    const { goal } = this;
     this.act.end?.();
+    if (act.far) this.goal = goal;
+    else if (Math.abs(this.goal.x) > 1) this.goal = { x: 0, z: 0, turn: HOME, speed: 1.3 };
     this.act = act;
   }
 
-  private rest(pose: "sit" | "loaf" = Math.random() < 0.35 ? "loaf" : "sit") {
+  protected rest(pose: "sit" | "loaf" = Math.random() < 0.35 ? "loaf" : "sit") {
     this.goal = { x: this.goal.x, z: 0, turn: HOME * (this.root.x > 0.3 ? -1 : 1), speed: 0.6 };
     this.go({ name: pose, left: between(6, 13), pose });
   }
@@ -120,21 +145,21 @@ export class Binx {
     this.go({ name: "away", left: between(9, 15), pose: "sit", look: "off", end: () => { this.goal.turn = HOME; } });
   }
 
-  private sleep() {
+  sleep() {
     this.mood = "sleepy";
     this.go({ name: "sleep", left: between(25, 50), pose: "sleep", look: "off", eyes: { open: 0 }, end: () => { this.energy = 0.95; } });
   }
 
-  private wake() {
+  protected wake() {
     this.energy = Math.max(this.energy, 0.6);
     this.mood = Math.random() < 0.5 ? "annoyed" : "curious";
     this.tell(say.WOKEN);
     this.stretch();
   }
 
-  private stretch() { this.go({ name: "stretch", left: 3.4, pose: "stretch", eyes: { open: 0.25 } }); }
+  protected stretch() { this.go({ name: "stretch", left: 3.4, pose: "stretch", eyes: { open: 0.25 } }); }
 
-  private groom() {
+  groom() {
     this.go({
       name: "groom", left: between(5, 8), pose: "groom", look: "off", eyes: { open: 0.3 },
       each: (_, t) => {
@@ -147,15 +172,15 @@ export class Binx {
     });
   }
 
-  private stare() { this.go({ name: "stare", left: 10, pose: "sit", look: "you", eyes: { open: 1.02, pupil: 0.12 } }); }
+  protected stare() { this.go({ name: "stare", left: 10, pose: "sit", look: "you", eyes: { open: 1.02, pupil: 0.12 } }); }
 
-  private zoomies() {
+  zoomies() {
     if (this.calm) return this.groom();
     this.tell(say.ZOOM);
     let way = Math.random() < 0.5 ? 1 : -1, runs = 0;
     this.goal = { x: way * 3.4, z: PAST, turn: 0, speed: 4.2 };
     this.go({
-      name: "zoomies", left: 7, pose: "stand", look: "off", eyes: { open: 1, pupil: 0.85, back: 0.5 },
+      name: "zoomies", far: true, left: 7, pose: "stand", look: "off", eyes: { open: 1, pupil: 0.85, back: 0.5 },
       each: () => {
         this.puff = Math.max(this.puff, 0.5);
         if (Math.abs(this.root.x - this.goal.x) < 0.1 && runs < 3) { runs++; way = -way; this.goal.x = runs === 3 ? 0 : way * 3.4; }
@@ -164,37 +189,37 @@ export class Binx {
     });
   }
 
-  private stroll(then?: () => void) {
-    const x = Math.abs(this.root.x) > 0.3 ? 0 : (Math.random() < 0.6 ? -between(0.45, 0.8) : between(0.3, 0.42));
+  stroll(then?: () => void) {
+    const x = Math.abs(this.root.x) > 0.3 ? 0 : (Math.random() < 0.6 && !this.guest ? -between(0.45, 0.8) : between(0.3, 0.42));
     this.goal = { x, z: between(-0.1, 0.25), turn: HOME, speed: 0.62 };
     this.go({ name: "walk", left: 8, pose: "stand", each: () => { if (this.still()) this.act.left = 0; }, end: then });
   }
 
-  private comeClose() {
+  comeClose() {
     if (this.calm) return this.stare();
     this.toNear = 1;
     this.tell(say.CLOSE);
     this.go({ name: "close", left: 6, pose: "sit", look: "you", eyes: { open: 1, pupil: 0.6 }, end: () => { this.toNear = 0; } });
   }
 
-  private scare() {
+  scare() {
     this.puff = 1;
     this.tell(say.SCARED);
     this.go({ name: "scared", left: 2.6, pose: "stand", look: "off", eyes: { open: 1.05, pupil: 1, back: 0.7 } });
   }
 
-  private gift() {
+  protected gift() {
     this.memory.gift = true;
     this.earn("gift");
     this.goal = { x: 3.4, z: PAST, turn: 0, speed: 0.9 };
     this.go({
-      name: "gift", left: 12, pose: "stand",
+      name: "gift", far: true, left: 12, pose: "stand",
       each: () => { if (this.root.x > 3.3) this.goal.x = 0; else if (this.goal.x === 0 && this.still()) this.act.left = 0; },
       end: () => { this.tell(say.GIFT, true); },
     });
   }
 
-  private knock() {
+  knock() {
     this.goal = { x: 0.52, z: 0.0, turn: 1.25, speed: 0.6 };
     let pushed = false;
     const push = () => {
@@ -215,7 +240,7 @@ export class Binx {
   }
 
   // The block falls, bounces, and lies there until somebody (who?) puts it back.
-  private drop(dt: number) {
+  protected drop(dt: number) {
     const { block } = this.look, f = this.fall;
     if (f.on) {
       f.y -= 5.2 * dt;
@@ -241,9 +266,159 @@ export class Binx {
     }
   }
 
-  private still() { return Math.hypot(this.goal.x - this.root.x, this.goal.z - this.root.z) < 0.03; }
+  // ------------------------------------------------------------ the gopher
 
-  private next() {
+  protected held = false; // the toy, in his mouth
+
+  /** Brings his toy; plays with it when it's here already. */
+  fetch() {
+    const { toy } = this.look;
+    if (toy.here) {
+      const side = toy.at[0] > this.root.x ? 1 : -1;
+      this.goal = { x: toy.at[0] - side * 0.40, z: toy.at[2] - 0.22, turn: side * 0.95, speed: 0.7 };
+      return this.go({
+        name: "walk", left: 7, pose: "stand", look: "off", each: () => { if (this.still()) this.act.left = 0; },
+        end: () => this.go({
+          name: "play", left: 4.5, pose: "loaf", look: "off", eyes: { open: 1, pupil: 0.95 },
+          each: (_, t) => { this.joints.pitch += 0.05; this.look.roll += Math.sin(t * 17) * 0.05; toy.tip = 1.25 + Math.sin(t * 17) * 0.18; toy.turn += Math.sin(t * 9) * 0.02; },
+          end: () => { this.tell(say.PLAY, true); this.goal = { x: 0, z: 0, turn: HOME, speed: 0.6 }; },
+        }),
+      });
+    }
+    this.goal = { x: 3.4, z: PAST, turn: 0, speed: 1.3 };
+    this.go({
+      name: "fetch", far: true, left: 14, pose: "stand", look: "off",
+      each: () => {
+        if (!this.held && this.root.x > 3.3) {
+          this.held = true;
+          toy.here = true;
+          Object.assign(this.goal, { x: 0.12, z: 0.36, speed: 0.75 });
+        } else if (this.held && this.still()) this.act.left = 0;
+      },
+      end: () => {
+        if (!this.held) return;
+        this.held = false;
+        // It lands on its back, a little to the side.
+        Object.assign(toy, { at: [this.root.x - 0.5, 0.078, this.root.z - 0.08], turn: 0.5, tip: 1.25 });
+        this.onSound("squeak");
+        this.goal = { x: this.root.x, z: this.root.z - 0.2, turn: -0.3, speed: 0.4 };
+        this.tell(say.TOY, true);
+      },
+    });
+  }
+
+  protected carry() {
+    if (!this.held) return;
+    const { look } = this, o = place(look.joints.head, this.root), [r, u, f] = headAxes(look.yaw, look.pitch, look.roll);
+    const at = o.map((x, i) => x + r[i] * 0.01 - u[i] * 0.115 + f[i] * 0.185) as V3;
+    at[1] -= 0.035;
+    Object.assign(look.toy, { at, turn: look.yaw + 0.25, tip: 0.35 + Math.sin(this.steps * 12) * 0.12 });
+  }
+
+  /** Somebody has left a mug of coffee on his rug. He has opinions. */
+  coffee() {
+    const { mug } = this.look;
+    if (mug.here) return;
+    this.goal = { x: -0.12, z: 0, turn: 0.5, speed: 0.7 };
+    this.tell(say.SMELL);
+    // It comes sliding in from the right, as if somebody behind the wall gave it a push.
+    Object.assign(mug, { here: true, at: [3.0, 0, 0.36], turn: 0.6, tip: 0 });
+    let away = 0, spoke = 0;
+    this.go({
+      name: "despise", left: 12.5, pose: "sit", look: "mug", eyes: { open: 0.36, pupil: 0.08, back: 0.55 },
+      each: (dt) => {
+        const s = 12.5 - this.act.left;
+        if (s < 3) {
+          mug.at[0] = toward(mug.at[0], 0.55, 2.1, dt);
+          mug.turn = 0.25 + (mug.at[0] - 0.55) * 2.2;
+        }
+        // A long look. Another at you: is this yours? Back at the mug.
+        this.act.look = s > 5 && s < 6.6 ? "you" : "mug";
+        if (s > 3.4 && spoke === 0) { spoke = 1; this.tell(say.DESPISE, true); }
+        if (s > 8) this.act.pose = s < 9.9 ? "bat" : "sit";
+        if (s > 8.7 && s < 12.4) {
+          if (!away) { away = 1.0; this.onSound("thud"); }
+          away += dt * 1.5;
+          mug.at[0] += away * dt;
+          mug.turn -= dt * 2.6;
+          if (mug.at[0] > 3.2) mug.here = false;
+        }
+        if (s > 10 && spoke === 1) { spoke = 2; this.act.look = "you"; this.tell(say.COLLECTED, true); }
+        if (s > 10) this.act.look = "you";
+      },
+      end: () => { mug.here = false; this.goal = { x: 0, z: 0, turn: HOME, speed: 0.6 }; },
+    });
+  }
+
+  squeak() { this.onSound("squeak"); this.look.toy.turn += 0.25; this.tell(say.SQUEAK); }
+
+  // ------------------------------------------------------------ company
+
+  protected guest: Guest | null = null;
+  onGuest: (guest: Guest | null) => void = () => {};
+  protected told = false;
+  protected killed = false; // by the visitor, with `kill`
+  onCrash: (who: say.Visitor, killed: boolean) => void = () => {};
+  onGuestSpeaks: (text: string) => void = () => {};
+  get company() { return this.guest; }
+
+  /** `spawn cat`: another one walks in. */
+  spawn(who?: keyof typeof say.VISITORS): void {
+    if (this.guest) return this.tell(say.FULL_HOUSE, true);
+    if (this.act.name === "sleep") this.act.left = 0;
+    this.earn("parent");
+    const names = Object.keys(say.VISITORS) as (keyof typeof say.VISITORS)[];
+    who ??= any(names.filter((n) => n !== this.last));
+    this.last = who;
+    const guest = this.guest = new Guest((text) => this.onGuestSpeaks(text), who, this.calm, this.narrow);
+    this.onGuest(guest);
+    if (this.narrow) this.goal = { x: 0.42, z: -0.05, turn: -0.2, speed: 0.6 };
+    else if (this.root.x < -0.2) this.goal = { x: 0.2, z: 0, turn: HOME, speed: 0.6 };
+    window.setTimeout(() => { if (this.guest === guest) this.tell(guest.who.binx, true); }, 5200);
+  }
+  protected last = "";
+  protected narrow = false;
+
+  /** Asks the other cat to go. False: there is none. */
+  dismiss() {
+    const some = this.cats > 1;
+    this.crowd = 0;
+    this.killed = !!this.guest;
+    this.guest?.leaves();
+    return some;
+  }
+
+  protected crowd = 0; // spawned, and not to be seen
+  /** Everybody in the room, seen or not. */
+  get cats() { return 1 + (this.guest ? 1 : 0) + this.crowd; }
+
+  /** `spawn 1000000 cats`: they are here somewhere, and he runs for it. */
+  scatter(many: number) { this.crowd += many; this.zoomies(); }
+
+  protected host(dt: number, t: number, wide: number) {
+    const { guest, look } = this;
+    if (!guest) return;
+    Object.assign(guest.mouse, this.mouse);
+    const seen = guest.update(dt, t, wide);
+    Object.assign(seen, { eye: look.eye, at: look.at, zoom: look.zoom, block: look.block, toy: look.toy, mug: look.mug });
+    if (guest.crashing && !this.told) {
+      this.told = true;
+      this.onCrash(guest.who, this.killed);
+      this.onSound("crash");
+    }
+    if (guest.gone) {
+      this.guest = null;
+      this.told = this.killed = false;
+      this.onGuest(null);
+      // The rest of the program goes on.
+      this.go({ name: "unmoved", left: 7, pose: this.act.pose === "stand" ? "sit" : this.act.pose, look: "you", eyes: { open: 0.62, pupil: 0.15 } });
+      window.setTimeout(() => this.tell([guest.who.left, ...say.UNMOVED], true), 2600);
+    }
+  }
+
+  protected still() { return Math.hypot(this.goal.x - this.root.x, this.goal.z - this.root.z) < 0.03; }
+
+  protected next() {
     if (this.temper > 0.5) this.mood = "annoyed";
     else if (this.energy < 0.25) this.mood = "sleepy";
     else if (Math.random() < 0.55) this.mood = any<Mood>(["happy", "curious", "playful", "suspicious", this.memory.trust > 25 ? "happy" : "curious"]);
@@ -260,13 +435,15 @@ export class Binx {
     if (p < 0.44) return this.stretch();
     if (p < 0.49) return this.comeClose();
     if (p < 0.52) return this.scare();
+    if (p < 0.58) return this.fetch();
+    if (p < 0.63) return this.coffee();
     this.rest();
   }
 
   // ------------------------------------------------------------ what you do
 
   /** Somebody did something. False: he pretends not to have noticed. */
-  private noticed(): boolean {
+  protected noticed(): boolean {
     this.quiet = 0;
     if (this.act.name === "sleep") { this.wake(); return false; }
     if (this.act.name === "away" && Math.random() < 0.75) { this.tell(say.IGNORE); return false; }
@@ -355,6 +532,8 @@ export class Binx {
   update(dt: number, t: number, wide: number): Look {
     const { act, root, look, mouse } = this;
     this.drop(dt);
+    this.carry();
+    if (this.hanging > 0 && (this.hanging -= dt) <= 0 && act.name !== "sleep") this.tell(say.HUNG, true);
     this.quiet += dt; this.here += dt; this.spoke += dt;
     this.energy = clamp(this.energy + (act.name === "sleep" ? 0.02 : -0.0032) * dt, 0, 1);
     this.temper = Math.max(0, this.temper - dt * 0.018);
@@ -362,7 +541,7 @@ export class Binx {
     this.purr = act.name === "petted" ? 1 : toward(this.purr, 0, 0.8, dt);
     if (this.here > 600) this.earn("still");
     if ((act.left -= dt) < 0) this.next();
-    if (this.spoke > 17 && this.act.name !== "sleep" && Math.random() < dt * 0.08) this.tell(say.IDLE[this.mood]);
+    if (this.spoke > 17 && this.act.name !== "sleep" && Math.random() < dt * 0.08) this.tell(this.words());
 
     // Something quick is prey.
     mouse.speed = toward(mouse.speed, 0, 3, dt);
@@ -405,11 +584,12 @@ export class Binx {
 
     // The head follows what it looks at, slowly; the eyes are quicker.
     this.near = toward(this.near, this.toNear, 1.6, dt);
+    if (Math.abs(this.near - this.toNear) < 0.002) this.near = this.toNear; // the room can be kept again
     const mode = this.act.look ?? "mouse";
     const head = place(j.head, root);
-    const target: V3 = mode === "you" ? look.eye
+    const target: V3 = mode === "you" ? look.eye : mode === "mug" ? [look.mug.at[0], 0.1, look.mug.at[2]]
       : mode === "off" || !mouse.here ? [head[0] + Math.sin(root.turn + Math.sin(t * 0.23) * 0.7) * 2, head[1] - 0.12 + Math.sin(t * 0.17) * 0.12, head[2] + Math.cos(root.turn + Math.sin(t * 0.23) * 0.7) * 2]
-      : [mouse.x * wide * 0.72, 0.54 + mouse.y * 0.72, 1.6];
+      : [mouse.x * wide * 0.72, 0.50 + mouse.y * 0.72, 1.6];
     const d: V3 = [target[0] - head[0], target[1] - head[1], target[2] - head[2]], len = Math.hypot(...d);
     const to = Math.atan2(d[0], d[2]) - root.turn, turned = Math.atan2(Math.sin(to), Math.cos(to));
     const yaw = root.turn + (Math.abs(turned) > 2.3 ? 0 : clamp(turned, -1.25, 1.25) * 0.8);
@@ -446,9 +626,73 @@ export class Binx {
     // The camera, and what happens when he comes to it.
     const n = this.near * this.near * (3 - 2 * this.near);
     look.eye = [head[0] * n * 0.6, 0.78 + n * 0.17, 3.7 - n * 1.0];
-    look.at = [head[0] * n * 0.95, 0.54 + n * 0.38 - clamp(1.1 - wide, 0, 0.5) * 0.6, 0];
+    look.at = [head[0] * n * 0.95, 0.50 + n * 0.42 - clamp(1.1 - wide, 0, 0.5) * 0.6, 0];
     // On a narrow screen he stands a little further away.
     look.zoom = (4.1 + n * 7.2) * clamp(wide / 0.95, 0.68, 1);
+    this.narrow = wide < 1;
+    this.host(dt, t, wide);
     return look;
+  }
+}
+
+const KINDS: Record<keyof typeof say.VISITORS, Kind> = {
+  rusty: { size: 0.95, skull: 1.02, coat: [0.215, 0.078, 0.020], iris: [0.75, 1.5, 0.8], tabby: 1 },
+  dolly: { size: 1.02, skull: 1, coat: [0.070, 0.074, 0.088], iris: [0.5, 1.1, 4.5], tabby: 0 },
+  pid: { size: 0.56, skull: 1.3, coat: [0.0056, 0.0051, 0.005], iris: [0.45, 1.05, 5.5], tabby: 0 },
+};
+
+/** A cat that was spawned: comes in, stays for a while, and ends. */
+export class Guest extends Binx {
+  who: say.Visitor;
+  gone = false;
+  private leaving = false; // it crashed
+
+  constructor(speak: (text: string) => void, name: keyof typeof say.VISITORS, calm: boolean, narrow: boolean) {
+    super(speak, () => {}, calm, KINDS[name]);
+    this.who = say.VISITORS[name];
+    this.root.x = -3.5;
+    this.root.z = 0.3;
+    this.root.turn = Math.PI / 2;
+    this.look.yaw = Math.PI / 2;
+    this.mood = name === "pid" ? "playful" : "curious";
+    this.goal = { x: narrow ? -0.56 : -0.98, z: 0.2, turn: 0.55, speed: name === "pid" ? 1.25 : 0.8 };
+    this.go({ name: "walk", left: 9, pose: "stand", look: "off", each: () => { if (this.still()) this.act.left = 0; }, end: () => this.tell(this.who.came, true) });
+  }
+
+  protected begin() { this.memory = { trust: 20, treats: 0, visits: 0, deeds: [], when: {}, gift: true }; }
+  protected keep() {}
+  earn() {}
+  protected drop() {}
+  protected words() { return this.who.idle; }
+
+  protected next() {
+    if (this.here > 60) return this.leaves();
+    const p = Math.random();
+    if (p < 0.3) return this.groom();
+    if (p < 0.42) return this.go({ name: "stretch", left: 3.4, pose: "stretch", eyes: { open: 0.25 } });
+    this.go({ name: "sit", left: between(5, 10), pose: p < 0.7 ? "sit" : "loaf" });
+  }
+
+  touch() { this.tell(this.who.touched); this.slowBlink = 1; this.trusts(); }
+  private trusts() { this.go({ name: "petted", left: 3, pose: "sit", look: "you", eyes: { open: 0.3 } }); }
+
+  /** 0: whole; 1: nothing left of him. */
+  crash = 0;
+  private since = 0;
+
+  leaves() {
+    if (this.leaving) return;
+    this.leaving = true;
+    // Stands still in the middle of whatever it was, and goes to pieces.
+    this.go({ name: "crash", left: 99, pose: this.act.pose, look: "you", eyes: { open: 1.05, pupil: 1, back: 0.6 } });
+  }
+  get crashing() { return this.leaving; }
+
+  update(dt: number, t: number, wide: number): Look {
+    if (!this.leaving) return super.update(dt, t, wide);
+    this.since += dt;
+    this.crash = clamp((this.since - 0.15) / 2.1, 0.001, 1);
+    if (this.crash === 1) this.gone = true;
+    return this.since < 0.5 ? super.update(dt, t, wide) : this.look;
   }
 }

@@ -62,6 +62,11 @@ export const POSES: Record<string, Joints> = {
     frontR: [[0.1, 0.52, 0.1], [0.17, 0.4, 0.22], [0.1, 0.62, 0.32], [0.045, 0.76, 0.34]],
     head: [0.03, 0.89, 0.19], neck: [0.01, 0.76, 0.08], pitch: 0.42, roll: -0.18,
   },
+  bat: {
+    ...sit,
+    frontR: [[0.1, 0.5, 0.12], [0.17, 0.33, 0.26], [0.2, 0.17, 0.42], [0.22, 0.09, 0.52]],
+    chest: [0.02, 0.58, 0.05], neck: [0.03, 0.74, 0.12], head: [0.05, 0.87, 0.23], pitch: 0.14,
+  },
   reach: {
     ...sit,
     frontR: [[0.1, 0.54, 0.12], [0.2, 0.46, 0.3], [0.3, 0.44, 0.48], [0.36, 0.42, 0.56]],
@@ -70,9 +75,9 @@ export const POSES: Record<string, Joints> = {
 };
 
 const RADII = {
-  front: [0.088, 0.062, 0.044, 0.05],
-  back: [0.15, 0.092, 0.046, 0.047],
-  tail: [0.05, 0.043, 0.04, 0.038, 0.034, 0.024],
+  front: [0.088, 0.057, 0.039, 0.047],
+  back: [0.147, 0.086, 0.040, 0.046],
+  tail: [0.046, 0.038, 0.034, 0.031, 0.026, 0.015],
 };
 
 export const clone = (j: Joints): Joints => structuredClone(j);
@@ -122,4 +127,29 @@ export function walk(j: Joints, step: number, k: number) {
   }
   const bob = Math.sin(step * Math.PI * 4) * 0.008 * k;
   for (const p of [j.pelvis, j.belly, j.chest, j.neck, j.head]) p[1] += bob;
+}
+
+/** The cones of the legs and the tail, among all of them: what can come between you and his face. */
+export const LIMBS = [3, 20] as const;
+
+/**
+ * Whether a limb stands between the eye and a place. A paw he licks is in
+ * front of his whiskers, and hides them.
+ */
+export function hidden(p: V3, eye: V3, a: ArrayLike<number>, b: ArrayLike<number>): boolean {
+  const d: V3 = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+  for (let i = LIMBS[0] * 4; i < LIMBS[1] * 4; i += 4) {
+    // The nearest places of two lines: eye to p, and one end of the cone to the other.
+    const ex = b[i] - a[i], ey = b[i + 1] - a[i + 1], ez = b[i + 2] - a[i + 2];
+    const rx = eye[0] - a[i], ry = eye[1] - a[i + 1], rz = eye[2] - a[i + 2];
+    const ee = ex * ex + ey * ey + ez * ez + 1e-9, de = d[0] * ex + d[1] * ey + d[2] * ez;
+    const dr = d[0] * rx + d[1] * ry + d[2] * rz, er = ex * rx + ey * ry + ez * rz;
+    const flat = dd * ee - de * de;
+    let s = flat > 1e-9 ? Math.min(1, Math.max(0, (de * er - dr * ee) / flat)) : 0;
+    const t = Math.min(1, Math.max(0, (de * s + er) / ee));
+    s = Math.min(1, Math.max(0, (de * t - dr) / dd));
+    const far = Math.hypot(rx + d[0] * s - ex * t, ry + d[1] * s - ey * t, rz + d[2] * s - ez * t);
+    if (far < a[i + 3] + (b[i + 3] - a[i + 3]) * t + 0.006) return true;
+  }
+  return false;
 }

@@ -65,6 +65,33 @@ export class Voice {
 
   chirp() { this.call(520, 880, 760, 0.22, 0.35); }
 
+  squeak() {
+    const { c } = this, t = c.currentTime, v = c.createOscillator(), g = c.createGain();
+    v.type = "triangle";
+    v.frequency.setValueAtTime(900, t);
+    v.frequency.linearRampToValueAtTime(1650, t + 0.07);
+    v.frequency.linearRampToValueAtTime(1050, t + 0.19);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+    v.connect(g).connect(this.out);
+    v.start(t);
+    v.stop(t + 0.25);
+  }
+
+  /** Something breaks, digitally. */
+  crash() {
+    const { c } = this, t = c.currentTime, v = c.createOscillator(), g = c.createGain();
+    v.type = "square";
+    for (let i = 0; i < 22; i++) v.frequency.setValueAtTime(60 + Math.random() * 900 * (1 - i / 26), t + i * 0.075);
+    g.gain.setValueAtTime(0.10, t);
+    for (let i = 0; i < 22; i++) g.gain.setValueAtTime(Math.random() < 0.3 ? 0 : 0.10 * (1 - i / 24), t + i * 0.075 + 0.03);
+    g.gain.setValueAtTime(0, t + 1.7);
+    v.connect(g).connect(this.out);
+    v.start(t);
+    v.stop(t + 1.75);
+  }
+
   thud() {
     const { c } = this, t = c.currentTime, v = c.createOscillator(), g = c.createGain();
     v.frequency.setValueAtTime(190, t);

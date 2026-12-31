@@ -18,6 +18,7 @@
 }
 
 .bubble {
+  z-index: 1;
   position: absolute;
   left: 0;
   top: 0;
@@ -41,6 +42,7 @@
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.92rem;
   font-weight: 500;
+  white-space: pre-wrap;
 }
 @keyframes pop {
   from { opacity: 0; transform: scale(0.7); }
@@ -99,4 +101,146 @@
   position: absolute;
   inset: auto 1rem 3rem;
   text-align: center;
+}
+
+/* The certificates on the wall. */
+.frame {
+  position: absolute;
+  cursor: zoom-in;
+  border-radius: 2px;
+}
+.frame:hover { box-shadow: 0 0 0 2px rgb(255 226 150 / 45%); }
+.frame:focus-visible { outline: 2px solid #f2c94c; outline-offset: 3px; }
+
+.paper {
+  margin: auto;
+  width: min(34rem, calc(100vw - 2rem));
+  border: 1.1rem solid #a97c2c;
+  border-image: linear-gradient(135deg, #fbe7a3, #c8942f 25%, #f6d77f 50%, #8f6117 75%, #e2b551) 1;
+  background: linear-gradient(#f6ecd2, #e6d7b0);
+  color: #2a2014;
+  font-family: Georgia, serif;
+  text-align: center;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 60%);
+}
+.paper::backdrop { background: rgb(8 10 24 / 72%); }
+.paper > div {
+  margin: 0.8rem;
+  padding: 1.8rem 1.4rem 1.4rem;
+  border: 3px double #8c6d2f;
+}
+.paper h2 { margin: 0.7rem 0; font-size: clamp(1.7rem, 6vw, 2.5rem); font-style: italic; font-weight: 700; line-height: 1.15; }
+.paper .small { margin-bottom: 1rem; color: #6e5422; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+.paper footer { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin: 2rem 0 1.4rem; font-size: 0.92rem; text-align: left; }
+.paper svg { display: block; width: 2.6rem; margin-bottom: 0.3rem; fill: #1d1a22; transform: rotate(-9deg); }
+.paper button { cursor: pointer; padding: 0.55rem 1.1rem; border-radius: 0.35rem; background: #2a2014; color: #f6ecd2; font-family: var(--font-sans), sans-serif; font-size: 0.92rem; font-weight: 600; }
+.paper button:focus-visible { outline: 2px solid #8c6d2f; outline-offset: 2px; }
+
+/* The line where commands are typed. */
+.prompt {
+  pointer-events: auto;
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+  font-family: var(--font-geist-mono), monospace;
+}
+.prompt label { color: #f2c94c; font-weight: 700; }
+.prompt input {
+  width: min(22rem, 70vw);
+  height: 2.5rem;
+  padding: 0 0.8rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 0.4rem;
+  background: rgb(9 10 18 / 78%);
+  color: #fff;
+  font-size: 1rem;
+}
+.prompt input::placeholder { color: rgb(255 255 255 / 45%); }
+.prompt input:focus-visible { outline: 2px solid #f2c94c; outline-offset: 1px; }
+
+.credit {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+  cursor: pointer;
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.credit:hover { color: #fff; }
+.credit:focus-visible { outline: 2px solid #f2c94c; outline-offset: 3px; }
+@media (max-width: 60rem) { .credit { right: auto; left: 50%; bottom: 0.4rem; transform: translateX(-50%); } .buttons { padding-bottom: 2.1rem; } }
+
+.about {
+  margin: auto;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 3rem);
+  border-radius: 0.6rem;
+  background: #11131f;
+  color: #dcdeea;
+  font-size: 0.97rem;
+  line-height: 1.55;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 60%);
+}
+.about::backdrop { background: rgb(8 10 24 / 72%); }
+.about > div { padding: 1.6rem 1.7rem; }
+.about h2 { color: #fff; font-size: 1.45rem; font-weight: 700; margin-bottom: 0.5rem; }
+.about h3 { color: #f2c94c; font-weight: 700; margin: 1.1rem 0 0.2rem; }
+.about ul { display: grid; gap: 0.45rem; padding-left: 1.1rem; list-style: disc; }
+.about a { text-decoration: underline; }
+.about code { padding: 0.08em 0.35em; border-radius: 0.25rem; background: rgb(255 255 255 / 10%); font-family: var(--font-geist-mono), monospace; font-size: 0.92em; }
+.about button { cursor: pointer; }
+.about button:focus-visible { outline: 2px solid #f2c94c; outline-offset: 2px; }
+.forget { margin-top: 0.4rem; text-decoration: underline; color: #fff; }
+.done { display: block; margin: 1.5rem auto 0; padding: 0.6rem 1.2rem; border-radius: 0.4rem; background: #f2c94c; color: #15161c; font-weight: 700; }
+
+/* A cat has crashed. The page hasn't. */
+.crash {
+  position: absolute;
+  left: 50%;
+  top: 1.1rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  transform: translateX(-50%);
+  padding: 0.9rem 2.6rem 0.9rem 1.1rem;
+  border: 1px solid #ff5f56;
+  border-left-width: 5px;
+  border-radius: 0.4rem;
+  background: rgb(16 8 12 / 94%);
+  box-shadow: 0 16px 50px rgb(80 0 0 / 45%);
+  color: #f3dcdc;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+/* With room beside him, it doesn't cover his face. */
+@media (min-width: 80rem) { .crash { left: 1rem; max-width: calc(50% - 6rem); transform: none; font-size: 0.8rem; } }
+.crash pre { overflow-x: auto; font-family: inherit; white-space: pre; }
+.crash pre::first-line { color: #ff7b72; font-weight: 700; }
+.crash .lost { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed rgb(255 95 86 / 45%); animation: pop 0.2s ease-out; }
+.crash button { position: absolute; right: 0.5rem; top: 0.35rem; width: 1.8rem; height: 1.8rem; cursor: pointer; color: #fff; font-size: 1.2rem; }
+@media (max-width: 40rem) { .crash { top: auto; bottom: 0.5rem; z-index: 2; width: calc(100% - 1.5rem); font-size: 0.72rem; } .crash pre { white-space: pre-wrap; } }
+.room[data-crash]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 160px rgb(255 30 20 / 55%);
+  animation: alarm 0.7s ease-out;
+  opacity: 0;
+}
+@keyframes alarm { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .room[data-crash] .canvas { animation: shake 0.45s linear; }
+}
+@keyframes shake {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-7px, 3px); }
+  35% { transform: translate(6px, -4px); }
+  55% { transform: translate(-4px, -2px); }
+  75% { transform: translate(3px, 2px); }
 }
