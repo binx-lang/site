@@ -145,5 +145,26 @@ test("67: his paws go up and down in turn, and he puts them back", async () => {
     live(1);
     const after = it.update(1 / 30, t, 1.6);
     assert.equal(after.weigh, undefined);
+    assert.equal(it.doing, "innocent");
   }
+});
+
+// Found while looking at 67: whatever interrupted him on his way to the toy began that way again, for ever.
+test("he plays with his toy when he gets there, and can be stopped on the way", async () => {
+  Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} }, window: { setTimeout: () => 0 } });
+  const { Binx: Real } = await import("./brain");
+  const start = () => {
+    const it = new Real(() => {}, () => {}, false);
+    Object.assign(it.look.toy, { here: true, at: [-0.5, 0.078, 0.2] });
+    it.fetch();
+    return it;
+  };
+  const stopped = start();
+  stopped.update(1 / 30, 1, 1.6);
+  assert.equal(stopped.doing, "walk");
+  stopped.sixSeven();
+  assert.equal(stopped.doing, "six seven");
+  const left = start(), did = new Set<string>();
+  for (let i = 0; i < 9 * 30; i++) { left.update(1 / 30, i / 30, 1.6); did.add(left.doing); }
+  assert.ok(did.has("play"), [...did].join());
 });

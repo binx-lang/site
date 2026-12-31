@@ -10,7 +10,9 @@ type Act = {
   look?: "mouse" | "you" | "off" | "mug" | "crab";
   eyes?: Partial<Eyes>;
   far?: boolean; // it takes him out of sight
-  each?: (dt: number, t: number) => void; end?: () => void;
+  each?: (dt: number, t: number) => void;
+  end?: () => void; // over, or interrupted: puts things back. It never starts another act
+  then?: () => void; // over by itself: what follows
 };
 
 export type Memory = { trust: number; treats: number; visits: number; deeds: string[]; when: Record<string, number>; gift: boolean };
@@ -182,12 +184,15 @@ export class Binx {
     if (!this.noticed()) return;
     this.note("six");
     this.tell(say.SIX, true);
-    this.weigh();
+    // It never happened.
+    this.weigh(() => {
+      this.tell(say.SEVEN, true);
+      this.go({ name: "innocent", left: 6, pose: "sit", look: "off", eyes: { open: 0.6, pupil: 0.2 } });
+    });
     if (this.guest && !this.guest.crashing) this.guest.weigh();
-    window.setTimeout(() => { if (this.act.name === "sit" || this.act.name === "loaf") this.tell(say.SEVEN, true); }, 8200);
   }
 
-  protected weigh() {
+  protected weigh(then?: () => void) {
     const beat = this.calm ? 0.45 : 1.15, high = this.calm ? 0.05 : 0.15;
     let s = 0, said = 0;
     this.goal = { x: this.root.x, z: this.root.z, turn: 0, speed: 0.6 };
@@ -203,7 +208,7 @@ export class Binx {
         this.look.weigh = { left: k * Math.max(0.12, up), right: k * Math.max(0.12, -up) };
         if (k > 0 && said < 6 && (said % 2 ? up < -0.7 : up > 0.7)) this.onSound(said++ % 2 ? "seven" : "six");
       },
-      end: () => { this.look.weigh = undefined; this.goal.turn = HOME; },
+      end: () => { this.look.weigh = undefined; this.goal.turn = HOME; }, then,
     });
   }
 
@@ -312,7 +317,7 @@ export class Binx {
       this.goal = { x: toy.at[0] - side * 0.40, z: toy.at[2] - 0.22, turn: side * 0.95, speed: 0.7 };
       return this.go({
         name: "walk", left: 7, pose: "stand", look: "off", each: () => { if (this.still()) this.act.left = 0; },
-        end: () => this.go({
+        then: () => this.go({
           name: "play", left: 4.5, pose: "loaf", look: "off", eyes: { open: 1, pupil: 0.95 },
           each: (_, t) => { this.joints.pitch += 0.05; this.look.roll += Math.sin(t * 17) * 0.05; toy.tip = 1.25 + Math.sin(t * 17) * 0.18; toy.turn += Math.sin(t * 9) * 0.02; },
           end: () => { this.tell(say.PLAY, true); this.goal = { x: 0, z: 0, turn: HOME, speed: 0.6 }; },
@@ -624,7 +629,7 @@ export class Binx {
     this.touches = Math.max(0, this.touches - dt * 0.22);
     this.purr = act.name === "petted" ? 1 : toward(this.purr, 0, 0.8, dt);
     if (this.here > 600) this.earn("still");
-    if ((act.left -= dt) < 0) this.next();
+    if ((act.left -= dt) < 0) { if (act.then) act.then(); else this.next(); }
     if (this.spoke > 17 && this.act.name !== "sleep" && Math.random() < dt * 0.08) this.tell(this.words());
 
     // Something quick is prey.
