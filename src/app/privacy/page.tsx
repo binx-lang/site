@@ -31,7 +31,7 @@ export default function PrivacyPage() {
 
           {(counts || times) && <h2>What we count</h2>}
           {counts && (<>
-          <p>With Google Analytics, we see:</p>
+          <p>We see:</p>
           <ul>
             <li>which pages are opened, for how long, and whether they&apos;re read to the end;</li>
             <li>the country, the region and the city, guessed from your internet address, and often only near;</li>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
             </li>
           </ul>
           <p>
-            Your browser sends this to Google, which processes it for us, also outside your country. Like any site your browser talks to, Google receives
+            We count with Google Analytics: your browser sends this to Google, which processes it for us, also outside your country. Like any site your browser talks to, Google receives
             your internet address with it; we never see it. Two cookies, whose names begin with <code>_ga</code>, stay in your browser for up to two
             years, to tell a new visitor from one who comes back. Google says more about it in{" "}
             <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites</a>.
