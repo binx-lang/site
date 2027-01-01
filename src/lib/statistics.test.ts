@@ -9,7 +9,7 @@ import { beforeEach, test } from "node:test";
 registerHooks({
   resolve: (name: string, context: unknown, next: (name: string, context: unknown) => unknown) => next(/^\.\/\w+$/.test(name) ? `${name}.ts` : name, context),
 });
-const { choice, choose, isAsking, start } = await import("./statistics");
+const { choice, choose, isAsking, start, tell } = await import("./statistics");
 
 let kept: Map<string, string>;
 let loaded: string[];
@@ -93,4 +93,19 @@ test("a browser that asks not to be tracked, or keeps nothing, is a no", () => {
   browser({ closed: true });
   choose("yes");
   assert.equal(choice(), "no");
+});
+
+test("a page is told once, by its path, with the site that led to the first one", () => {
+  const said: string[] = [];
+  globalThis.fetch = (async (url: string, init: { body: string }) => void said.push(`${url} ${init.body}`)) as unknown as typeof fetch;
+  Object.assign(document, { referrer: "https://news.example.com/item?id=7" });
+  page.hostname = "localhost";
+  tell("/docs");
+  assert.equal(said.length, 0);
+  page.hostname = "binx-lang.org";
+  page.hash = "#code=cHJpbnQoMSk=";
+  for (const path of ["/playground", "/playground", "/docs"]) tell(path);
+  assert.equal(said.length, 2);
+  assert.match(said[0], /^\/visit \{"page":"\/playground","from":"news\.example\.com","visit":\d+\}$/);
+  assert.match(said[1], /"page":"\/docs","from":""/);
 });

@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { CommandPalette } from "@/components/command-palette";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Speed } from "@/components/speed";
 import { Statistics } from "@/components/statistics";
 import { ThemeProvider } from "@/components/theme-provider";
 import { paletteIndex } from "@/lib/palette-index";
@@ -39,6 +40,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <div className="flex flex-1 flex-col">{children}</div>
             <SiteFooter />
             <Statistics />
+            {/* Only where Vercel builds the site: elsewhere its script isn't there. */}
+            {process.env.VERCEL && <Speed />}
           </CommandPalette>
         </ThemeProvider>
       </body>

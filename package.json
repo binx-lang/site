@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start -p 2999",
     "lint": "eslint",
-    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts",
+    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts src/lib/visit.test.ts",
     "check:code": "node scripts/check-code.mjs"
   },
   "dependencies": {
@@ -26,6 +26,7 @@
     "@shikijs/rehype": "^4.6.1",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
+    "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
     "codemirror": "^6.0.2",
     "github-slugger": "^2.0.0",

@@ -1,8 +1,11 @@
 /*
-  Counting visits with Google Analytics, through the Google Tag Manager container
-  below. Nothing of Google's loads, and nothing is sent, before a visitor says yes;
-  the answer stays in their own browser. A browser that asks sites not to track
-  (Global Privacy Control) is a no.
+  Counting visits, in two ways. Every page opened is counted without knowing who
+  opened it: `tell` says it to this site, which passes it on (lib/visit.ts).
+
+  How a visit goes, from page to page, is Google Analytics' own script, through the
+  Google Tag Manager container below. It recognizes a browser, so it loads only
+  after a yes; the answer stays in the visitor's own browser. A browser that asks
+  sites not to track (Global Privacy Control) is a no.
 */
 
 import { SITE_DOMAIN } from "./site";
@@ -102,4 +105,23 @@ export function start() {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER}`;
   document.head.append(script);
+}
+
+// Kept nowhere: a page loaded again is another visit.
+const visit = 1 + Math.floor(Math.random() * (2 ** 31 - 1));
+let told = "";
+
+/** Says that a page was opened: its path, and the name of the site that led here.
+    Never the rest of the address, which can hold somebody's code. */
+export function tell(page: string) {
+  if (location.hostname !== SITE_DOMAIN || navigator.webdriver || page === told) return;
+  let from = "";
+  try {
+    if (!told) from = new URL(document.referrer).hostname;
+  } catch {
+    // Nobody led here.
+  }
+  told = page;
+  const body = JSON.stringify({ page, from: from === SITE_DOMAIN ? "" : from, visit });
+  fetch("/visit", { method: "POST", body, keepalive: true }).catch(() => {});
 }
