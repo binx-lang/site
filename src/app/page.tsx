@@ -1,4 +1,4 @@
-import { Hammer, Star } from "lucide-react";
+import { Hammer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -28,7 +28,6 @@ const bx = String.raw;
 const proto = String.raw;
 
 const BENCH = "https://github.com/binx-lang/compiler/tree/main/bench";
-const REPOSITORY = "https://github.com/binx-lang/compiler";
 const RELEASE = "https://github.com/binx-lang/compiler/releases/latest";
 
 // ===================================================================== hero
@@ -658,19 +657,12 @@ export default async function Home() {
           </p>
           <div className="home-in mt-10" style={{ "--d": "260ms" } as React.CSSProperties}>
             <InstallCommand />
-            <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <a href={RELEASE} className="home-button home-button-primary">
-                Download from GitHub
-              </a>
-              <Link href="/playground" className="home-button">
-                Try it in your browser
-              </Link>
-              <a href={REPOSITORY} className="home-button">
-                <Star className="size-4" aria-hidden="true" />
-                Star on GitHub
-              </a>
-            </div>
-            <p className="home-systems">Compiles to native programs, for Macs with Apple Silicon and for Linux.</p>
+            <p className="home-systems">
+              Compiles to native programs, for Macs with Apple Silicon and for Linux. You can also <a href={RELEASE}>download it</a>.
+            </p>
+            <Link href="/playground" className="home-button home-button-primary home-try">
+              Try it in your browser
+            </Link>
             <p className="home-young">
               <Hammer className="size-5" aria-hidden="true" />
               <span>

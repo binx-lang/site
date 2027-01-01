@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { usePalette } from "@/components/command-palette";
+import { GitHubMark } from "@/components/github-mark";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { HEADER_SECTIONS } from "@/lib/site";
+import { HEADER_SECTIONS, REPOSITORY } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
@@ -65,6 +66,14 @@ export function SiteHeader() {
               <kbd className="rounded border px-1.5 font-mono text-[10px]">⌘K</kbd>
             </span>
           </button>
+          <a
+            href={REPOSITORY}
+            aria-label="BinX on GitHub: read the code, give it a star"
+            title="BinX on GitHub"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex size-9 items-center justify-center rounded-lg transition-colors"
+          >
+            <GitHubMark className="size-[1.15rem]" />
+          </a>
           <ThemeSwitcher className="hidden md:flex" />
           <MobileMenu />
         </div>

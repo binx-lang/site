@@ -543,6 +543,21 @@
   margin-top: 1rem;
   font-size: 0.875rem;
   color: var(--muted-foreground);
+  text-wrap: balance;
+}
+.home-systems a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.home-systems a:hover {
+  color: var(--foreground);
+}
+/* The one button at the top: installing is the line above it. */
+.home-try {
+  margin-top: 2rem;
+  height: 3rem;
+  padding-inline: 1.75rem;
+  font-size: 1rem;
 }
 /* Said plainly, where nobody misses it: what's here may still change. */
 .home-young {

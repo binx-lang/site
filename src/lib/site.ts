@@ -14,6 +14,9 @@ export const SECTIONS = [
 
 export const HEADER_SECTIONS = SECTIONS.filter((s) => ["/docs", "/playground", "/science", "/packages", "/roadmap"].includes(s.href));
 
+/** The compiler's code, where people give it a star. */
+export const REPOSITORY = "https://github.com/binx-lang/compiler";
+
 /** Placeholder domain until the project's real one is chosen: change it here only. */
 export const SITE_DOMAIN = "binx-lang.org";
 export const SECURITY_EMAIL = `security@${SITE_DOMAIN}`;
