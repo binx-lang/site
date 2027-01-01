@@ -459,6 +459,7 @@
 .home-button {
   /* The shape of the site's other buttons (h-11 rounded-xl px-5 text-sm). */
   display: inline-flex;
+  gap: 0.5rem;
   height: 2.75rem;
   align-items: center;
   border-radius: var(--radius-xl);
@@ -1170,6 +1171,64 @@
     grid-template-columns: 1fr 1fr;
     gap: 5rem;
   }
+}
+
+/* Caught at the build: two cards, each with the compiler's own words. */
+.home-caught {
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 900px) {
+  .home-caught {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.home-caught article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: 1.75rem;
+  background: var(--home-soft);
+}
+.home-caught h3 {
+  font-size: 1.4rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.home-caught h3 + p {
+  margin-block: 0.75rem 1.75rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.home-caught .home-window {
+  margin-top: auto;
+  margin-bottom: 1.5rem;
+  box-shadow: none;
+}
+.home-caught .home-link {
+  align-self: flex-start;
+}
+.home-caught .home-message {
+  padding-block: 1.25rem;
+  font-size: 0.74rem;
+  white-space: pre;
+}
+/* Sentences wrap; the code and the arrows under it keep their places. */
+.home-message span {
+  display: block;
+}
+.home-message .home-message-text {
+  white-space: pre-wrap;
+}
+.home-message strong {
+  font-weight: 600;
+  color: oklch(0.55 0.2 27);
+}
+.dark .home-message strong {
+  color: oklch(0.72 0.17 25);
 }
 
 /* What will you build. */

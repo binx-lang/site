@@ -1,4 +1,4 @@
-import { Hammer } from "lucide-react";
+import { Hammer, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -28,6 +28,7 @@ const bx = String.raw;
 const proto = String.raw;
 
 const BENCH = "https://github.com/binx-lang/compiler/tree/main/bench";
+const REPOSITORY = "https://github.com/binx-lang/compiler";
 const RELEASE = "https://github.com/binx-lang/compiler/releases/latest";
 
 // ===================================================================== hero
@@ -91,7 +92,7 @@ const NUMBERS = [
       { name: "Go net/http", value: 103000, note: "76 MB" },
     ],
     format: (v: number) => v.toLocaleString("en-US"),
-    detail: "2,000 connections at once, every header checked.",
+    detail: "2,000 connections at once from wrk, every header checked.",
     source: `${BENCH}/compare`,
     sourceLabel: "bench/compare",
   },
@@ -134,6 +135,39 @@ const NUMBERS = [
     detail: "Each language's most used decimal library. Every check on.",
     source: `${BENCH}/compute/money_lib`,
     sourceLabel: "bench/compute",
+  },
+];
+
+// ======================================================= caught at the build
+// What `binx check` says: each message comes from a real run (the second one's
+// help is shortened).
+
+const CAUGHT = [
+  {
+    name: "Your SQL is checked.",
+    text: "BinX reads your migrations when it compiles. A misspelled column stops the build, rows fill your own types, and a value inside the SQL always travels apart from it, so nobody can inject any.",
+    file: "orders.bx",
+    message: `error: the table \`orders\` has no column \`totl\`
+ --> orders.bx:4:20
+  |
+4 |   db.query("select totl from orders where id = {id}")
+  |                    ^^^^
+  = help: did you mean \`total\`? (migrations/001_orders.sql)`,
+    href: "/docs/databases",
+    more: "Databases in BinX",
+  },
+  {
+    name: "Packages ask first.",
+    text: "A package can't reach the network, your files or other programs unless your binx.json allows it, while building and while running. An update that suddenly wants more stops the build.",
+    file: "main.bx",
+    message: `error: the package weather uses the network (\`import http\`), which binx.json doesn't allow it
+ --> weather/weather.bx:1:8
+  |
+1 | import http
+  |        ^^^^
+  = help: if it should reach the network, run \`binx allow weather\``,
+    href: "/docs/packages#permissions-what-a-package-can-reach",
+    more: "Package permissions",
   },
 ];
 
@@ -631,8 +665,12 @@ export default async function Home() {
               <Link href="/playground" className="home-button">
                 Try it in your browser
               </Link>
+              <a href={REPOSITORY} className="home-button">
+                <Star className="size-4" aria-hidden="true" />
+                Star on GitHub
+              </a>
             </div>
-            <p className="home-systems">For Macs with Apple Silicon and for Linux.</p>
+            <p className="home-systems">Compiles to native programs, for Macs with Apple Silicon and for Linux.</p>
             <p className="home-young">
               <Hammer className="size-5" aria-hidden="true" />
               <span>
@@ -742,6 +780,41 @@ export default async function Home() {
             <summary>Every benchmark, with how it was measured</summary>
             <AllBenchmarks />
           </details>
+        </div>
+      </section>
+
+      {/* ================================================ caught at the build */}
+      <section className="home-section" aria-labelledby="caught-title">
+        <div className="home-wrap">
+          <header className="home-head" data-reveal="">
+            <h2 id="caught-title" className="home-title">
+              {stop("Mistakes stop at the build.")}
+            </h2>
+            <p className="home-sub">Before anything runs, BinX has read your SQL, and knows what every package can reach.</p>
+          </header>
+          <div className="home-caught">
+            {CAUGHT.map((c) => (
+              <article key={c.name} data-reveal="">
+                <h3>{c.name}</h3>
+                <p>{c.text}</p>
+                <figure className="home-window home-window-small" aria-label={`What binx check says about ${c.file}`}>
+                  <figcaption className="home-window-bar">$ binx check {c.file}</figcaption>
+                  <pre className="home-code home-message" tabIndex={0}>
+                    {c.message.split("\n").map((line, i) => (
+                      <span key={i} className={/^error|^ +=/.test(line) ? "home-message-text" : undefined}>
+                        {line.startsWith("error") ? <strong>error</strong> : null}
+                        {line.replace(/^error/, "")}
+                        {"\n"}
+                      </span>
+                    ))}
+                  </pre>
+                </figure>
+                <Link href={c.href} className="home-link">
+                  {c.more}
+                </Link>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
