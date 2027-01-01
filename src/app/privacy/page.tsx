@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { PageHero } from "@/components/home/kit";
 import { StatisticsChoice } from "@/components/statistics";
+import { ANALYTICS_ID, GOOGLE_TAG } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 // What the settings (.env) have on.
-const asks = Boolean(process.env.NEXT_PUBLIC_GOOGLE_TAG);
-const counts = asks && Boolean(process.env.GOOGLE_ANALYTICS_ID);
+const asks = Boolean(GOOGLE_TAG);
+const counts = asks && Boolean(ANALYTICS_ID);
 const times = Boolean(process.env.VERCEL);
 
 export default function PrivacyPage() {

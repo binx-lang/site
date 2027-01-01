@@ -8,10 +8,11 @@
   sites not to track (Global Privacy Control) is a no.
 */
 
+import { GOOGLE_TAG } from "./settings";
 import { SITE_DOMAIN } from "./site";
 
-/** From the settings (.env). Empty: everything below is off. */
-const CONTAINER = process.env.NEXT_PUBLIC_GOOGLE_TAG ?? "";
+/** Empty: everything below is off. */
+const CONTAINER = GOOGLE_TAG;
 const KEPT = "binx-statistics";
 
 /** "ask": not answered yet. */

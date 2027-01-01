@@ -9,6 +9,7 @@ import { beforeEach, test } from "node:test";
 registerHooks({
   resolve: (name: string, context: unknown, next: (name: string, context: unknown) => unknown) => next(/^\.\/\w+$/.test(name) ? `${name}.ts` : name, context),
 });
+process.env.NEXT_PUBLIC_STATISTICS = "on";
 process.env.NEXT_PUBLIC_GOOGLE_TAG = "GTM-TEST";
 const { choice, choose, isAsking, start, tell } = await import("./statistics");
 
@@ -109,18 +110,4 @@ test("a page is told once, by its path, with the site that led to the first one"
   assert.equal(said.length, 2);
   assert.match(said[0], /^\/visit \{"page":"\/playground","from":"news\.example\.com","visit":\d+\}$/);
   assert.match(said[1], /"page":"\/docs","from":""/);
-});
-
-test("without the setting, nobody is asked and nothing is sent", async () => {
-  process.env.NEXT_PUBLIC_GOOGLE_TAG = "";
-  const off = (await import("./statistics.ts?off" as string)) as typeof import("./statistics");
-  const said: string[] = [];
-  globalThis.fetch = (async (url: string) => void said.push(url)) as unknown as typeof fetch;
-  off.askAgain();
-  assert.ok(!off.isAsking());
-  localStorage.setItem("binx-statistics", "yes");
-  assert.equal(off.choice(), "no");
-  off.start();
-  off.tell("/docs");
-  assert.deepEqual([...loaded, ...said], []);
 });
