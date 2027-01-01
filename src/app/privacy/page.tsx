@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 
 import { PageHero } from "@/components/home/kit";
 import { StatisticsChoice } from "@/components/statistics";
-import { ANALYTICS_ID, GOOGLE_TAG } from "@/lib/settings";
+import { ANALYTICS_ID } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What this site counts, what it asks you first, and how to change your answer.",
+  description: "What this site counts, what it never counts, and how to turn it off.",
 };
 
 // What the settings (.env) have on.
-const asks = Boolean(GOOGLE_TAG);
-const counts = asks && Boolean(ANALYTICS_ID);
+const counts = Boolean(ANALYTICS_ID);
 const times = Boolean(process.env.VERCEL);
 
 export default function PrivacyPage() {
@@ -21,60 +20,61 @@ export default function PrivacyPage() {
         eyebrow="Project"
         title="Privacy"
         lede={
-          asks
-            ? "We count which pages are opened, without knowing who opened them. Anything more, we ask you first."
+          counts
+            ? "We count visits to learn what people look for here. We don't ask who you are, we sell nothing, and you can turn it off."
             : "This site doesn't follow the people who read it."
         }
       />
       <div className="home-wrap home-reading">
         <article className="prose-binx max-w-[74ch]">
-          {asks && <StatisticsChoice />}
+          {counts && <StatisticsChoice />}
 
-          {(counts || times) && <h2>What we always count</h2>}
-          {counts && (<p>
-            That a page was opened, the name of the site that led to it, if any, and roughly where in the world it was opened: the country, the region and
-            the city. The place is guessed from your internet address, and is often only near. Your browser says so to this site, and this site says so to
-            Google Analytics, so Google doesn&apos;t get your internet address, your browser or a cookie from it. Nothing is kept in your browser for it, and
-            a page you load again is counted as another visit. With a yes, the visit is counted in the way below instead.
-          </p>)}
-          {times && (<p>
-            We measure how fast pages load, with Vercel, the company that hosts this site. It notes the page, the kind of browser, device and connection,
-            and the country, and not who you are: what tells one visitor from another changes every day.
-          </p>)}
-
-          {asks && (<>
-          <h2>What we ask you first</h2>
+          {(counts || times) && <h2>What we count</h2>}
+          {counts && (<>
+          <p>We see:</p>
+          <ul>
+            <li>which pages are opened, for how long, and whether they&apos;re read to the end;</li>
+            <li>the country, the region and the city, guessed from your internet address, and often only near;</li>
+            <li>the site that led you here, if any;</li>
+            <li>the kind of browser and device, and its language;</li>
+            <li>
+              that the install command was copied, a download or a link to another site was used, or a program was run in the playground. Not which
+              program.
+            </li>
+          </ul>
           <p>
-            With a yes, this site loads Google Analytics in your browser, through Google Tag Manager. It shows us how a visit goes: which pages follow one
-            another, whether they were read to the end, and which files and links to other sites were used. It also tells us the kind of browser and device,
-            its language, and roughly where in the world it is, also the city.
-          </p>
-          <p>
-            This goes to Google, which processes it for us, also outside your country. It keeps two cookies in your browser, whose names begin with{" "}
-            <code>_ga</code>, for up to two years, to tell a new visitor from one who comes back. Google says more about it in{" "}
+            We count with Google Analytics: your browser sends this to Google, which processes it for us, also outside your country. Like any site your browser talks to, Google receives
+            your internet address with it; we never see it. Two cookies, whose names begin with <code>_ga</code>, stay in your browser for up to two
+            years, to tell a new visitor from one who comes back. Google says more about it in{" "}
             <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites</a>.
           </p>
           </>)}
+          {times && (<p>
+            We also measure how fast pages load, with Vercel, the company that hosts this site. It notes the page, the kind of browser, device and
+            connection, and the country, and not who you are: what tells one visitor from another changes every day.
+          </p>)}
 
           <h2>What we never count</h2>
           <ul>
-            <li>Your code. The playground&apos;s page is counted like any other, but never what you write in it, or the code in a link you share.</li>
+            <li>Your name or your email: this site has no accounts, and never asks for them.</li>
+            <li>Your code: neither what you write in the playground, nor the code in a link you share.</li>
             <li>What you type to search the docs.</li>
             <li>Anything for advertising: that part is switched off.</li>
           </ul>
 
-          {asks && (<>
-          <h2>Changing your mind</h2>
+          {counts && (<>
+          <h2>Turning it off</h2>
           <p>
-            The button above asks you again, whenever you like. With a no, the cookies are removed and Google&apos;s script is gone. If your browser asks sites not
-            to track you (Global Privacy Control), that is a no from the start.
+            The button above does it, whenever you like: the cookies are removed, Google&apos;s script is gone, and the site works as before. If your browser
+            asks sites not to track you (Global Privacy Control), it&apos;s off from the start. You don&apos;t have to take our word for any of this: the
+            site&apos;s code is public, and <a href="https://github.com/binx-lang/site/blob/main/src/lib/statistics.ts">this is the part that counts</a>.
           </p>
           </>)}
 
           <h2>What stays in your browser</h2>
           <p>
-            {asks ? "Your answer, the theme" : "The theme"} you chose, your last searches, and what Binx remembers of you on <a href="/cat">his page</a>.
-            None of it is sent to us. This site has no accounts and asks for no name or email.
+            {counts ? "Your answer, the theme" : "The theme"} you chose, your last searches, and what Binx remembers of you on <a href="/cat">his page</a>.
+            None of it is sent to us.
           </p>
         </article>
       </div>

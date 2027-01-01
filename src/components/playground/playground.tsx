@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { binxHighlight, binxLanguage } from "@/components/playground/binx-language";
+import { did } from "@/lib/statistics";
 import { cn } from "@/lib/utils";
 
 export interface PlaygroundExample {
@@ -303,6 +304,7 @@ export function Playground({ examples, initial }: { examples: PlaygroundExample[
     setStatus(null);
     launch();
     setRunning(true);
+    did("run_code");
     const w = new Worker("/playground/worker.js");
     runner.current = w;
     let total = 0;

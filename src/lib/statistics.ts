@@ -1,22 +1,23 @@
 /*
-  Counting visits, in two ways. Every page opened is counted without knowing who
-  opened it: `tell` says it to this site, which passes it on (lib/visit.ts).
+  Counting visits, with Google Analytics: which pages are read and for how long, the
+  country and the city, the site that led here, and a few things people do (`did`).
+  Never a name, an email, or anything for advertising.
 
-  How a visit goes, from page to page, is Google Analytics' own script, through the
-  Google Tag Manager container below. It recognizes a browser, so it loads only
-  after a yes; the answer stays in the visitor's own browser. A browser that asks
-  sites not to track (Global Privacy Control) is a no.
+  Everybody is told (components/statistics.tsx) and can turn it off; the answer stays
+  in the visitor's own browser. A browser that asks sites not to track (Global
+  Privacy Control) has it off from the start.
 */
 
-import { GOOGLE_TAG } from "./settings";
+import { ANALYTICS_ID } from "./settings";
 import { SITE_DOMAIN } from "./site";
 
-/** Empty: everything below is off. */
-const CONTAINER = GOOGLE_TAG;
 const KEPT = "binx-statistics";
 
-/** "ask": not answered yet. */
-export type Choice = "yes" | "no" | "ask";
+/** "told": counted, and the notice is still on the screen. */
+export type Choice = "yes" | "no" | "told";
+
+/** What people do, beside reading. */
+export type Deed = "copy_install" | "download" | "open_github" | "run_code";
 
 declare global {
   interface Window {
@@ -34,22 +35,23 @@ export function subscribe(listener: () => void) {
 
 const changed = () => listeners.forEach((f) => f());
 
-/** What the visitor chose. Storage can be closed (private windows): then, no. */
+/** What the visitor chose. Storage can be closed (private windows): a "no" couldn't
+    be kept there, so it's a no. */
 export function choice(): Choice {
-  if (!CONTAINER) return "no";
+  if (!ANALYTICS_ID) return "no";
   try {
     const kept = localStorage.getItem(KEPT);
     if (kept === "yes" || kept === "no") return kept;
-    return (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl ? "no" : "ask";
+    return (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl ? "no" : "told";
   } catch {
     return "no";
   }
 }
 
-/** Is the question on the screen? */
-export const isAsking = () => !!CONTAINER && (asking || choice() === "ask");
+/** Is the notice on the screen? */
+export const isAsking = () => !!ANALYTICS_ID && (asking || choice() === "told");
 
-/** Shows the question again, from the footer. */
+/** Shows the notice again, from the privacy page. */
 export function askAgain() {
   asking = true;
   changed();
@@ -64,7 +66,7 @@ export function choose(answer: "yes" | "no") {
   }
   asking = false;
   changed();
-  if (answer === "no" && before === "yes") {
+  if (answer === "no" && before !== "no") {
     forget();
     // The only way to take a script out of a page that has it.
     location.reload();
@@ -82,20 +84,21 @@ function forget() {
   }
 }
 
+// Google's script reads the `arguments` object itself, not a list.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function gtag(..._: unknown[]) {
+  // eslint-disable-next-line prefer-rest-params
+  window.dataLayer?.push(arguments);
+}
+
 /** Loads Google's script, once, and only on the public site: our own visits while
-    we work on it aren't counted. */
-export function start() {
-  if (!CONTAINER || location.hostname !== SITE_DOMAIN || window.dataLayer) return;
+    we work on it aren't counted. `titles` has every page's, by its address. */
+export function start(titles: Record<string, string> = {}) {
+  if (!ANALYTICS_ID || location.hostname !== SITE_DOMAIN || window.dataLayer) return;
   // A shared playground link has the code in its address, which is nobody else's
   // business.
   if (location.hash.startsWith("#code=")) return;
-  const data: unknown[] = (window.dataLayer = []);
-  // Google's script reads the `arguments` object itself, not a list.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  function gtag(..._: unknown[]) {
-    // eslint-disable-next-line prefer-rest-params
-    data.push(arguments);
-  }
+  window.dataLayer = [];
   // Statistics, and never advertising.
   gtag("consent", "default", {
     analytics_storage: "granted",
@@ -104,27 +107,29 @@ export function start() {
     ad_personalization: "denied",
   });
   gtag("js", new Date());
+
+  // Google's script counts a page by itself when the address changes. It has to find
+  // the new page's title already there, so this looks at the address first: the one of
+  // the document is still the page's before.
+  const named = () => ({ page_title: titles[location.pathname] ?? location.pathname });
+  const push = history.pushState;
+  history.pushState = function (...to: Parameters<History["pushState"]>) {
+    push.apply(this, to);
+    gtag("set", named());
+  };
+  addEventListener("popstate", () => gtag("set", named()));
+  gtag("config", ANALYTICS_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.("a")?.href ?? "";
+    if (link.startsWith("https://github.com/binx-lang/")) did(link.includes("/releases") ? "download" : "open_github");
+  });
+
   const script = document.createElement("script");
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER}`;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_ID}`;
   document.head.append(script);
 }
 
-// Kept nowhere: a page loaded again is another visit.
-const visit = 1 + Math.floor(Math.random() * (2 ** 31 - 1));
-let told = "";
-
-/** Says that a page was opened: its path, and the name of the site that led here.
-    Never the rest of the address, which can hold somebody's code. */
-export function tell(page: string) {
-  if (!CONTAINER || location.hostname !== SITE_DOMAIN || navigator.webdriver || page === told) return;
-  let from = "";
-  try {
-    if (!told) from = new URL(document.referrer).hostname;
-  } catch {
-    // Nobody led here.
-  }
-  told = page;
-  const body = JSON.stringify({ page, from: from === SITE_DOMAIN ? "" : from, visit });
-  fetch("/visit", { method: "POST", body, keepalive: true }).catch(() => {});
-}
+/** Says that somebody did this. Never with what they wrote or looked for. */
+export const did = (deed: Deed) => gtag("event", deed);

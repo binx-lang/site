@@ -22,14 +22,14 @@ The copy holds:
 
 ## Counting visits
 
-Four settings, explained in [`.env`](.env); a host's own settings win over the file.
+Two settings, explained in [`.env`](.env); a host's own settings win over the file.
 
 | Setting | Does |
 |---|---|
-| `NEXT_PUBLIC_STATISTICS` | `on` counts visits. `off` asks nothing and sends Google nothing. A change needs a new deployment |
-| `NEXT_PUBLIC_GOOGLE_TAG` | Asks visitors, and loads Google Tag Manager for those who say yes |
-| `GOOGLE_ANALYTICS_ID` | Counts every page opened, without an address or a cookie (`src/lib/visit.ts`) |
-| `GOOGLE_ANALYTICS_SECRET` | What Google wants for that. Only in the host's settings, never in a file. Without it, those pages aren't counted |
+| `NEXT_PUBLIC_STATISTICS` | `on` counts visits. `off` shows no notice and sends Google nothing. A change needs a new deployment |
+| `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | The site's number at Google Analytics |
+
+Visitors are told, and can turn it off (`src/lib/statistics.ts`). Beside pages, these are counted: `copy_install`, `download`, `open_github`, `run_code`.
 
 Only `binx-lang.org` counts: a copy of the site or `localhost` never does. What visitors are told is the page `/privacy`.
 
