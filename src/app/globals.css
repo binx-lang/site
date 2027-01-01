@@ -652,7 +652,7 @@
   .home-window-tabs [role="tablist"] {
     gap: 0;
   }
-  .home-window-tabs button {
+  .home-window-tabs [role="tablist"] button {
     padding-inline: 0.5rem;
   }
 }
