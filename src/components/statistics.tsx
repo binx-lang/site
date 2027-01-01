@@ -30,7 +30,7 @@ export function Statistics() {
     >
       <p className="font-medium">May we see how your visit goes?</p>
       <p className="text-muted-foreground mt-1 text-sm">
-        Pages are counted without knowing who you are. With a yes, Google Analytics also shows us the way from one page to the next. Never for ads.{" "}
+        Pages are counted with the city they were opened in, and not who you are. With a yes, Google Analytics also shows us the way from one page to the next. Never for ads.{" "}
         <Link href="/privacy" className="text-foreground underline underline-offset-2">
           More about it
         </Link>

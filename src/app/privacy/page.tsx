@@ -32,9 +32,10 @@ export default function PrivacyPage() {
 
           {(counts || times) && <h2>What we always count</h2>}
           {counts && (<p>
-            That a page was opened, and the name of the site that led to it, if any. Your browser says so to this site, and this site says so to Google
-            Analytics, so Google doesn&apos;t get your address, your browser or a cookie from it. Nothing is kept in your browser for it, and a page you
-            load again is counted as another visit.
+            That a page was opened, the name of the site that led to it, if any, and roughly where in the world it was opened: the country, the region and
+            the city. The place is guessed from your internet address, and is often only near. Your browser says so to this site, and this site says so to
+            Google Analytics, so Google doesn&apos;t get your internet address, your browser or a cookie from it. Nothing is kept in your browser for it, and
+            a page you load again is counted as another visit. With a yes, the visit is counted in the way below instead.
           </p>)}
           {times && (<p>
             We measure how fast pages load, with Vercel, the company that hosts this site. It notes the page, the kind of browser, device and connection,
@@ -46,7 +47,7 @@ export default function PrivacyPage() {
           <p>
             With a yes, this site loads Google Analytics in your browser, through Google Tag Manager. It shows us how a visit goes: which pages follow one
             another, whether they were read to the end, and which files and links to other sites were used. It also tells us the kind of browser and device,
-            its language, and roughly where in the world it is.
+            its language, and roughly where in the world it is, also the city.
           </p>
           <p>
             This goes to Google, which processes it for us, also outside your country. It keeps two cookies in your browser, whose names begin with{" "}

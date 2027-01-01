@@ -1,7 +1,8 @@
 /*
   Counting a page without knowing who opened it. The browser tells this site which
   page was opened, and the site tells Google Analytics: Google never sees the
-  visitor's address, browser or cookies, only what's in `report` below.
+  visitor's address, browser or cookies, only what's in `report` below, and the
+  country, region and city, which the host works out from the address (`place`).
 
   Anybody can send a request here, so what it says is checked: a page this site has,
   the name of another site, and a number. Nothing else gets through.
@@ -18,7 +19,32 @@ let counted = 0;
 
 interface Report {
   client_id: string;
+  user_location?: Place;
   events: { name: "page_view"; params: Record<string, string | number> }[];
+}
+
+interface Place {
+  country_id: string;
+  region_id?: string;
+  city?: string;
+}
+
+/** Roughly where a request comes from, as Vercel writes it above each one. Another host
+    has other names for it: then there is no place, until they are added here. */
+export function place(headers: Headers): Place | undefined {
+  const country = headers.get("x-vercel-ip-country") ?? "";
+  if (!/^[A-Z]{2}$/.test(country)) return undefined;
+  const found: Place = { country_id: country };
+  const region = headers.get("x-vercel-ip-country-region") ?? "";
+  if (/^[A-Z0-9]{1,3}$/.test(region)) found.region_id = `${country}-${region}`;
+  try {
+    // "Montr%C3%A9al"
+    const city = decodeURIComponent(headers.get("x-vercel-ip-city") ?? "");
+    if (city.length <= 80 && /^\p{L}[\p{L}\p{M}\d .,'’()/-]*$/u.test(city)) found.city = city;
+  } catch {
+    // Not written as it should be: no city.
+  }
+  return found;
 }
 
 /** What Google is told about a page, or null when the request isn't one to count. */
@@ -50,6 +76,8 @@ export async function count(req: Request, pages: ReadonlySet<string>, property: 
   if (Number(req.headers.get("content-length") ?? MOST_BYTES + 1) > MOST_BYTES) return false;
   const body = report(await req.text(), pages);
   if (!body) return false;
+  const where = place(req.headers);
+  if (where) body.user_location = where;
   const this_minute = Math.floor(now / 60_000);
   if (this_minute !== minute) [minute, counted] = [this_minute, 0];
   if (++counted > MOST_A_MINUTE) return false;
