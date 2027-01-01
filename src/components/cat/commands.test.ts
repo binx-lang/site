@@ -26,7 +26,7 @@ function cat(cats: number, company: unknown = null) {
   return { it: it as unknown as Binx, asked };
 }
 
-// Found by Israel on the first evening: with two cats in the room, `binx check` said "1 cat".
+// Found on the first evening: with two cats in the room, `binx check` said "1 cat".
 test("binx check counts every cat", () => {
   assert.equal(census({ cats: 1 }), "0 errors, 0 warnings, 1 cat.");
   assert.equal(census({ cats: 2 }), "0 errors, 0 warnings, 2 cats.");
@@ -85,7 +85,7 @@ test("a cat that crashes says where, as a BinX program does", async () => {
   }
 });
 
-// Found by Israel: while he licked a paw, his whiskers were drawn in front of it.
+// While he licked a paw, his whiskers were drawn in front of it.
 test("a raised paw hides the whiskers behind it, and nothing else does", async () => {
   // @ts-expect-error the same
   const { hidden, LIMBS } = await import("./body.ts");
@@ -172,7 +172,7 @@ test("he plays with his toy when he gets there, and can be stopped on the way", 
   assert.ok(did.has("play"), [...did].join());
 });
 
-// Found by Israel: with two cats in the room, both moved their ears at the same moment.
+// With two cats in the room, both moved their ears at the same moment.
 test("two cats never move together", async () => {
   Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
   // @ts-expect-error node reads the file as it is, and wants its whole name
@@ -200,7 +200,7 @@ test("two cats never move together", async () => {
   assert.ok(seen.slice(0, 60).some(([a, b]) => Math.abs(a.breath - b.breath) > 0.0003));
 });
 
-// Found by Israel: his mouth and nose were painted on the paw in front of them.
+// His mouth and nose were painted on the paw in front of them.
 test("the nose and the mouth are painted on the head only", () => {
   const code = readFileSync(new URL("./shader.ts", import.meta.url), "utf8");
   for (const part of ["float nose = ", "float cleft = "]) {
