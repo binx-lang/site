@@ -84,7 +84,7 @@ const SHOWCASES: Showcase[] = [
   },
 ];
 
-// Counting k-mers in 200 million bases (bench/science in the compiler's repository).
+// Counting k-mers in 200 million bases (bench/dna-words in the compiler's repository).
 const KMER_BENCH: [string, number, string][] = [
   ["BinX", 0.26, "all checks on"],
   ["Rust", 0.26, ""],
@@ -222,7 +222,10 @@ export default async function SciencePage() {
           <div className="home-number" data-reveal="">
             <Bars rows={KMER_BENCH} max={48.7} format={(v) => `${v.toFixed(2)} s`} log />
             <p className="home-number-detail">
-              Seconds, lower is better; the bars are on a logarithmic scale. Source and script: <code>bench/science/</code>
+              Seconds, lower is better; the bars are on a logarithmic scale. Source and script:{" "}
+              <a href="https://github.com/binx-lang/compiler/tree/main/bench/dna-words" className="home-link" target="_blank" rel="noreferrer">
+                bench/dna-words
+              </a>
             </p>
           </div>
         </div>

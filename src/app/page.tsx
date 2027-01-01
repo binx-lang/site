@@ -227,8 +227,8 @@ const NUMBERS = [
     ],
     format: (v: number) => v.toLocaleString("en-US"),
     detail: "2,000 connections at once from wrk, every header checked.",
-    source: `${BENCH}/compare`,
-    sourceLabel: "bench/compare",
+    source: `${BENCH}/json-server`,
+    sourceLabel: "bench/json-server",
   },
   {
     figure: "1,000,000",
@@ -241,8 +241,8 @@ const NUMBERS = [
     // Megabytes, so the column lines up: 2.5 GB is 2,500 MB.
     format: (v: number) => `${v.toLocaleString("en-US")} MB`,
     detail: "Peak memory. Each one waits on a channel, then answers.",
-    source: `${BENCH}/compare`,
-    sourceLabel: "bench/compare",
+    source: `${BENCH}/million-processes`,
+    sourceLabel: "bench/million-processes",
   },
   {
     figure: "0.20 s",
@@ -254,8 +254,8 @@ const NUMBERS = [
     ],
     format: (v: number) => `${v.toFixed(2)} s`,
     detail: "Each group answers on a channel of its own.",
-    source: `${BENCH}/compare`,
-    sourceLabel: "bench/compare",
+    source: `${BENCH}/process-groups`,
+    sourceLabel: "bench/process-groups",
   },
   {
     figure: "0.08 s",
@@ -267,8 +267,8 @@ const NUMBERS = [
     ],
     format: (v: number) => `${v.toFixed(2)} s`,
     detail: "Each language's most used decimal library. Every check on.",
-    source: `${BENCH}/compute/money_lib`,
-    sourceLabel: "bench/compute",
+    source: `${BENCH}/invoices`,
+    sourceLabel: "bench/invoices",
   },
 ];
 
@@ -1143,8 +1143,8 @@ export default async function Home() {
               <p>
                 The cobol package reads mainframe records with the names from their copybook. 2 GB of them in 0.28 s, every check on; GnuCOBOL takes 10.9 s.
               </p>
-              <a href={`${BENCH}/cobol`} className="home-link" target="_blank" rel="noreferrer">
-                bench/cobol
+              <a href={`${BENCH}/mainframe-records`} className="home-link" target="_blank" rel="noreferrer">
+                bench/mainframe-records
               </a>
             </article>
             <article data-reveal="">
@@ -1224,7 +1224,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "JSON server",
     text: "The same JSON server in each language, on one Apple M1 Mac, 2,000 connections at once, best of 3 runs. Each BinX connection is its own process. Hand-written C, with one event loop per core and no safety checks, is still faster.",
     unit: "requests a second",
-    source: "compare",
+    source: "json-server",
     rows: [
       ["C (hand-written)", 159700, "1 MB"],
       ["BinX", 149000, "7 MB"],
@@ -1240,7 +1240,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "A million processes",
     text: "One million processes alive at once, each waiting on a channel. A BinX process starts with a 256-byte stack that grows when needed. The middle of 7 runs.",
     unit: "peak memory",
-    source: "compare",
+    source: "million-processes",
     lower: true,
     rows: [
       ["BinX", 353, "0.85 s"],
@@ -1255,7 +1255,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "Two million processes, in groups",
     text: "20,000 groups of 100 processes. Each process sends one answer on its group's own channel, and the group adds them up. The middle of 7 runs.",
     unit: "seconds",
-    source: "compare",
+    source: "process-groups",
     lower: true,
     rows: [
       ["BinX", 0.2, "94 MB"],
@@ -1270,7 +1270,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "DNA reads",
     text: "Statistics for one million reads (318 MB). BinX's default build checks every addition for overflow and every index for bounds, which C and Rust's release builds skip; the tuned build skips them too, and ties C.",
     unit: "seconds",
-    source: "bio",
+    source: "dna-reads",
     lower: true,
     rows: [
       ["C", 0.99, "no checks"],
@@ -1285,7 +1285,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "Planets",
     text: "An n-body simulation of the planets, in Float.",
     unit: "seconds",
-    source: "compute",
+    source: "planets",
     lower: true,
     rows: [
       ["BinX", 0.64, "checked"],
@@ -1299,7 +1299,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "Maps",
     text: "A million Int keys and 200,000 String keys. BinX's Map keeps a compact list of entries; C has no map, so its version carries a typical hand-written one.",
     unit: "seconds",
-    source: "compute",
+    source: "maps",
     lower: true,
     rows: [
       ["BinX", 0.2, "checked"],
@@ -1313,7 +1313,7 @@ const TABLES: { title: string; text: string; unit: string; source: string; rows:
     title: "Mainframe records",
     text: "Totalling 2 GB of COBOL records (21.5 million: EBCDIC text, COMP-3 packed balances), read with the names from the copybook. Same totals for all.",
     unit: "seconds",
-    source: "cobol",
+    source: "mainframe-records",
     lower: true,
     rows: [
       ["BinX", 0.24, "tuned like Rust"],
