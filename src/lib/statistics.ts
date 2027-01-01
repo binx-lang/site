@@ -84,14 +84,6 @@ function forget() {
   }
 }
 
-/** A page's name in the reports: "Home", "Docs: web", "Playground". */
-export function pageName(path: string): string {
-  const [first, ...rest] = path.split("/").filter(Boolean).map((part) => part.replaceAll("-", " "));
-  if (!first) return "Home";
-  const place = first[0].toUpperCase() + first.slice(1);
-  return rest.length ? `${place}: ${rest.join(", ")}` : place;
-}
-
 // Google's script reads the `arguments` object itself, not a list.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function gtag(..._: unknown[]) {
@@ -100,8 +92,8 @@ function gtag(..._: unknown[]) {
 }
 
 /** Loads Google's script, once, and only on the public site: our own visits while
-    we work on it aren't counted. */
-export function start() {
+    we work on it aren't counted. `titles` has every page's, by its address. */
+export function start(titles: Record<string, string> = {}) {
   if (!ANALYTICS_ID || location.hostname !== SITE_DOMAIN || window.dataLayer) return;
   // A shared playground link has the code in its address, which is nobody else's
   // business.
@@ -117,16 +109,16 @@ export function start() {
   gtag("js", new Date());
 
   // Google's script counts a page by itself when the address changes. It has to find
-  // the new page's name already there, so this looks at the address first.
-  const named = () => ({ page_title: pageName(location.pathname) });
+  // the new page's title already there, so this looks at the address first: the one of
+  // the document is still the page's before.
+  const named = () => ({ page_title: titles[location.pathname] ?? location.pathname });
   const push = history.pushState;
   history.pushState = function (...to: Parameters<History["pushState"]>) {
     push.apply(this, to);
     gtag("set", named());
   };
   addEventListener("popstate", () => gtag("set", named()));
-  gtag("set", named());
-  gtag("config", ANALYTICS_ID, { ...named(), allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag("config", ANALYTICS_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
 
   document.addEventListener("click", (event) => {
     const link = (event.target as Element | null)?.closest?.("a")?.href ?? "";

@@ -11,15 +11,15 @@ const button = "hover:bg-accent flex-1 cursor-pointer rounded-sm border px-3 py-
 const link = "text-foreground underline underline-offset-2";
 
 /** Says, once, that visits are counted, and lets people turn it off. */
-export function Statistics() {
+export function Statistics({ titles }: { titles: Record<string, string> }) {
   const chosen = useSyncExternalStore(subscribe, choice, () => "no" as const);
   const asking = useSyncExternalStore(subscribe, isAsking, () => false);
   const page = usePathname();
 
   useEffect(() => {
     // Asked here, and not read from `chosen`, which is a "no" until the page is ready.
-    if (choice() !== "no") start();
-  }, [chosen, page]);
+    if (choice() !== "no") start(titles);
+  }, [chosen, page, titles]);
 
   if (!asking) return null;
   return (

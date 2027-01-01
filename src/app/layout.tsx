@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Speed } from "@/components/speed";
 import { Statistics } from "@/components/statistics";
 import { ThemeProvider } from "@/components/theme-provider";
+import { HOME_TITLE, pageTitles, TITLE_END } from "@/lib/page-titles";
 import { paletteIndex } from "@/lib/palette-index";
 
 import "./globals.css";
@@ -19,13 +20,13 @@ export const metadata: Metadata = {
   // The public address: links shared from the site (previews, canonical
   // addresses) point here, whichever server renders the page.
   metadataBase: new URL("https://binx-lang.org"),
-  title: { default: "BinX: joyful to write, seriously fast", template: "%s · BinX" },
+  title: { default: HOME_TITLE, template: `%s${TITLE_END}` },
   description:
     "BinX is a language that's a pleasure to write, with the power to run millions of processes in very little memory. No garbage collector, no null, and one small file to deploy.",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const index = await paletteIndex();
+  const [index, titles] = await Promise.all([paletteIndex(), pageTitles()]);
   return (
     <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${geistMono.variable}`}>
       <head>
@@ -39,7 +40,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <SiteHeader />
             <div className="flex flex-1 flex-col">{children}</div>
             <SiteFooter />
-            <Statistics />
+            <Statistics titles={titles} />
             {/* Only where Vercel builds the site: elsewhere its script isn't there. */}
             {process.env.VERCEL && <Speed />}
           </CommandPalette>

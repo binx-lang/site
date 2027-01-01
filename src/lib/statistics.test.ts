@@ -1,6 +1,7 @@
 // npm test: visits are counted on the public site, unless somebody turned it off.
 
 import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 // @ts-expect-error newer than the types this project has
 import { registerHooks } from "node:module";
 import { beforeEach, test } from "node:test";
@@ -11,7 +12,7 @@ registerHooks({
 });
 process.env.NEXT_PUBLIC_STATISTICS = "on";
 process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID = "G-TEST";
-const { choice, choose, did, isAsking, pageName, start } = await import("./statistics");
+const { choice, choose, did, isAsking, start } = await import("./statistics");
 
 let kept: Map<string, string>;
 let loaded: string[];
@@ -61,10 +62,10 @@ test("a new visitor is told, and counted, without advertising", () => {
   start();
   start();
   assert.deepEqual(loaded, ["https://www.googletagmanager.com/gtag/js?id=G-TEST"]);
-  const [consent, , , config] = said();
+  const [consent, , config] = said();
   assert.deepEqual(consent.slice(0, 2), ["consent", "default"]);
   assert.deepEqual(consent[2], { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
-  assert.deepEqual(config, ["config", "G-TEST", { page_title: "Home", allow_google_signals: false, allow_ad_personalization_signals: false }]);
+  assert.deepEqual(config, ["config", "G-TEST", { allow_google_signals: false, allow_ad_personalization_signals: false }]);
 });
 
 test("an OK takes the notice away", () => {
@@ -74,14 +75,15 @@ test("an OK takes the notice away", () => {
   assert.equal(reloads, 0);
 });
 
-test("a page's name is there before Google's script looks at the new address", () => {
-  start();
-  history.pushState({}, "", "/docs/getting-started");
-  assert.deepEqual(said().at(-1), ["set", { page_title: "Docs: getting started" }]);
+test("a page's title is there before Google's script looks at the new address", () => {
+  start({ "/": "BinX", "/docs/web": "Requests · BinX" });
+  history.pushState({}, "", "/docs/web");
+  assert.deepEqual(said().at(-1), ["set", { page_title: "Requests · BinX" }]);
   page.pathname = "/";
   heard.popstate({});
-  assert.deepEqual(said().at(-1), ["set", { page_title: "Home" }]);
-  assert.equal(pageName("/playground"), "Playground");
+  assert.deepEqual(said().at(-1), ["set", { page_title: "BinX" }]);
+  history.pushState({}, "", "/not-a-page");
+  assert.deepEqual(said().at(-1), ["set", { page_title: "/not-a-page" }]);
 });
 
 test("what people do is said by its name only", () => {
@@ -126,4 +128,14 @@ test("a browser that asks not to be tracked, or keeps nothing, is a no", () => {
   browser({ closed: true });
   choose("yes");
   assert.equal(choice(), "no");
+});
+
+test("every page that isn't a doc has its title in the list", () => {
+  const list = readFileSync("src/lib/page-titles.ts", "utf8");
+  const pages = readdirSync("src/app", { withFileTypes: true }).filter((f) => f.isDirectory() && existsSync(`src/app/${f.name}/page.tsx`));
+  assert.ok(pages.length > 9);
+  for (const { name } of pages) {
+    const title = /title: "([^"]+)"/.exec(readFileSync(`src/app/${name}/page.tsx`, "utf8"))?.[1];
+    assert.ok(list.includes(`  ${name}: "${title}",`), `${name}: ${title}`);
+  }
 });
