@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start -p 2999",
     "lint": "eslint",
-    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts",
+    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts",
     "check:code": "node scripts/check-code.mjs"
   },
   "dependencies": {
