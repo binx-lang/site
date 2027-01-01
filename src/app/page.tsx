@@ -627,6 +627,12 @@ export default async function Home() {
               Install
             </Link>
           </div>
+          <p className="home-young home-in" style={{ "--d": "340ms" } as React.CSSProperties}>
+            BinX is still in development, so some features may change.{" "}
+            <Link href="/docs/stability" className="home-link">
+              What to expect
+            </Link>
+          </p>
         </div>
 
         <div className="home-stage">
@@ -835,7 +841,7 @@ export default async function Home() {
             {stop("Write it once, and it keeps compiling.")}
           </h2>
           <p>
-            Code written for edition 2027 compiles, unchanged, with every future BinX. A change that would break code waits for a new edition, which you move to
+            From version 1.0, code written for edition 2027 compiles, unchanged, with every future BinX. A change that would break code waits for a new edition, which you move to
             when you choose: <code>binx upgrade</code> shows what changes and fixes it for you. Packages on different editions work together in one program.
           </p>
           <p className="home-lasting-links">

@@ -10,7 +10,8 @@
 
 import { SITE_DOMAIN } from "./site";
 
-const CONTAINER = "GTM-P3Z2L4SL";
+/** From the settings (.env). Empty: everything below is off. */
+const CONTAINER = process.env.NEXT_PUBLIC_GOOGLE_TAG ?? "";
 const KEPT = "binx-statistics";
 
 /** "ask": not answered yet. */
@@ -34,6 +35,7 @@ const changed = () => listeners.forEach((f) => f());
 
 /** What the visitor chose. Storage can be closed (private windows): then, no. */
 export function choice(): Choice {
+  if (!CONTAINER) return "no";
   try {
     const kept = localStorage.getItem(KEPT);
     if (kept === "yes" || kept === "no") return kept;
@@ -44,7 +46,7 @@ export function choice(): Choice {
 }
 
 /** Is the question on the screen? */
-export const isAsking = () => asking || choice() === "ask";
+export const isAsking = () => !!CONTAINER && (asking || choice() === "ask");
 
 /** Shows the question again, from the footer. */
 export function askAgain() {
@@ -82,7 +84,7 @@ function forget() {
 /** Loads Google's script, once, and only on the public site: our own visits while
     we work on it aren't counted. */
 export function start() {
-  if (location.hostname !== SITE_DOMAIN || window.dataLayer) return;
+  if (!CONTAINER || location.hostname !== SITE_DOMAIN || window.dataLayer) return;
   // A shared playground link has the code in its address, which is nobody else's
   // business.
   if (location.hash.startsWith("#code=")) return;
@@ -114,7 +116,7 @@ let told = "";
 /** Says that a page was opened: its path, and the name of the site that led here.
     Never the rest of the address, which can hold somebody's code. */
 export function tell(page: string) {
-  if (location.hostname !== SITE_DOMAIN || navigator.webdriver || page === told) return;
+  if (!CONTAINER || location.hostname !== SITE_DOMAIN || navigator.webdriver || page === told) return;
   let from = "";
   try {
     if (!told) from = new URL(document.referrer).hostname;

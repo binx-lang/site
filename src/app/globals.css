@@ -501,6 +501,16 @@
   margin-inline-start: -0.06em;
 }
 
+/* What to know before starting. */
+.home-young {
+  margin: 1.5rem auto 0;
+  max-width: 34rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
 /* ---------------------------------------------------------------- hero */
 
 .home-hero {

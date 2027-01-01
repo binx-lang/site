@@ -9,7 +9,6 @@
 
 import { SITE_DOMAIN } from "./site";
 
-const PROPERTY = "G-XK745VBKTM";
 const MOST_BYTES = 1_000;
 /** For each copy of the site that runs: a flood stops here, and not in the reports. */
 const MOST_A_MINUTE = 1_000;
@@ -44,9 +43,9 @@ export function report(text: string, pages: ReadonlySet<string>): Report | null 
   return { client_id: `${said.visit}.${said.visit}`, events: [{ name: "page_view", params }] };
 }
 
-/** Counts a request's page. Without the secret (a copy of the site, a laptop), nothing is sent. */
-export async function count(req: Request, pages: ReadonlySet<string>, secret: string | undefined, now = Date.now()): Promise<boolean> {
-  if (!secret || req.headers.get("origin") !== `https://${SITE_DOMAIN}`) return false;
+/** Counts a request's page. Without both settings (a copy of the site, a laptop), nothing is sent. */
+export async function count(req: Request, pages: ReadonlySet<string>, property: string | undefined, secret: string | undefined, now = Date.now()): Promise<boolean> {
+  if (!property || !secret || req.headers.get("origin") !== `https://${SITE_DOMAIN}`) return false;
   if (/bot|crawl|spider|headless|preview/i.test(req.headers.get("user-agent") ?? "bot")) return false;
   if (Number(req.headers.get("content-length") ?? MOST_BYTES + 1) > MOST_BYTES) return false;
   const body = report(await req.text(), pages);
@@ -55,7 +54,7 @@ export async function count(req: Request, pages: ReadonlySet<string>, secret: st
   if (this_minute !== minute) [minute, counted] = [this_minute, 0];
   if (++counted > MOST_A_MINUTE) return false;
   try {
-    await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${PROPERTY}&api_secret=${encodeURIComponent(secret)}`, {
+    await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(property)}&api_secret=${encodeURIComponent(secret)}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),

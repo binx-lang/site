@@ -32,8 +32,8 @@ function request(text: string, more: Record<string, string> = {}) {
 }
 
 test("a page is counted with its address, the site that led to it, and a number", async () => {
-  assert.ok(await count(request(said()), PAGES, "s3"));
-  assert.equal(sent[0].url, "https://www.google-analytics.com/mp/collect?measurement_id=G-XK745VBKTM&api_secret=s3");
+  assert.ok(await count(request(said()), PAGES, "G-1", "s3"));
+  assert.equal(sent[0].url, "https://www.google-analytics.com/mp/collect?measurement_id=G-1&api_secret=s3");
   const params = JSON.parse(sent[0].body).events[0].params;
   assert.equal(params.page_location, "https://binx-lang.org/docs");
   assert.equal(params.page_referrer, "https://github.com/");
@@ -41,7 +41,7 @@ test("a page is counted with its address, the site that led to it, and a number"
 });
 
 test("nothing about the visitor gets to Google", async () => {
-  await count(request(said({ name: "Léa", email: "lea@example.com" })), PAGES, "s3");
+  await count(request(said({ name: "Léa", email: "lea@example.com" })), PAGES, "G-1", "s3");
   for (const secret of ["203.0.113.7", "Safari", "GA1", "Léa", "example.com"]) assert.ok(!sent[0].body.includes(secret), secret);
 });
 
@@ -58,24 +58,25 @@ test("who led here is the name of a site, or nothing", () => {
 });
 
 test("other sites, programs and huge requests count nothing", async () => {
-  assert.ok(!(await count(request(said(), { origin: "https://evil.example" }), PAGES, "s3")));
-  assert.ok(!(await count(request(said(), { "user-agent": "Googlebot/2.1" }), PAGES, "s3")));
-  assert.ok(!(await count(request(said(), { "content-length": "5000000" }), PAGES, "s3")));
-  assert.ok(!(await count(request(said()), PAGES, undefined)));
+  assert.ok(!(await count(request(said(), { origin: "https://evil.example" }), PAGES, "G-1", "s3")));
+  assert.ok(!(await count(request(said(), { "user-agent": "Googlebot/2.1" }), PAGES, "G-1", "s3")));
+  assert.ok(!(await count(request(said(), { "content-length": "5000000" }), PAGES, "G-1", "s3")));
+  assert.ok(!(await count(request(said()), PAGES, "G-1", undefined)));
+  assert.ok(!(await count(request(said()), PAGES, "", "s3")));
   assert.equal(sent.length, 0);
 });
 
 test("a flood stops at a thousand a minute, and the next minute counts again", async () => {
   const at = 9_000_000_000_000;
   let counted = 0;
-  for (let i = 0; i < 1_200; i++) if (await count(request(said()), PAGES, "s3", at)) counted++;
+  for (let i = 0; i < 1_200; i++) if (await count(request(said()), PAGES, "G-1", "s3", at)) counted++;
   assert.equal(counted, 1_000);
-  assert.ok(await count(request(said()), PAGES, "s3", at + 60_000));
+  assert.ok(await count(request(said()), PAGES, "G-1", "s3", at + 60_000));
 });
 
 test("Google being away is nobody's problem", async () => {
   globalThis.fetch = (async () => {
     throw new Error("no network");
   }) as unknown as typeof fetch;
-  assert.equal(await count(request(said()), PAGES, "s3", 9_100_000_000_000), false);
+  assert.equal(await count(request(said()), PAGES, "G-1", "s3", 9_100_000_000_000), false);
 });

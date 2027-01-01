@@ -20,6 +20,18 @@ The copy holds:
 | `content/examples/` (from `../binx/examples/`) | The playground's and Science page's examples |
 | `public/playground/binx.wasm` | The playground's checker, formatter and interpreter, built from the compiler (see `../binx/wasm/`) |
 
+## Counting visits
+
+Three settings, explained in [`.env`](.env); a host's own settings win over the file.
+
+| Setting | Does | Empty |
+|---|---|---|
+| `NEXT_PUBLIC_GOOGLE_TAG` | Asks visitors, and loads Google Tag Manager for those who say yes | Nothing is asked, and nothing about visits goes to Google |
+| `GOOGLE_ANALYTICS_ID` | Counts every page opened, without an address or a cookie (`src/lib/visit.ts`) | Pages aren't counted |
+| `GOOGLE_ANALYTICS_SECRET` | What Google wants for that. Only in the host's settings, never in a file | Pages aren't counted |
+
+Only `binx-lang.org` counts: a copy of the site or `localhost` never does. What visitors are told is the page `/privacy`.
+
 ## License
 
 Apache License, Version 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The BinX name and cat logo are not covered by the license.

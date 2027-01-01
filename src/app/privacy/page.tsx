@@ -8,30 +8,39 @@ export const metadata: Metadata = {
   description: "What this site counts, what it asks you first, and how to change your answer.",
 };
 
+// What the settings (.env) have on.
+const asks = Boolean(process.env.NEXT_PUBLIC_GOOGLE_TAG);
+const counts = asks && Boolean(process.env.GOOGLE_ANALYTICS_ID);
+const times = Boolean(process.env.VERCEL);
+
 export default function PrivacyPage() {
   return (
     <main id="main" className="home">
       <PageHero
         eyebrow="Project"
         title="Privacy"
-        lede="We count which pages are opened, without knowing who opened them. Anything more, we ask you first."
+        lede={
+          asks
+            ? "We count which pages are opened, without knowing who opened them. Anything more, we ask you first."
+            : "This site doesn't follow the people who read it."
+        }
       />
       <div className="home-wrap home-reading">
         <article className="prose-binx max-w-[74ch]">
-          <StatisticsChoice />
+          {asks && <StatisticsChoice />}
 
-          <h2>What we always count</h2>
-          <p>
+          {(counts || times) && <h2>What we always count</h2>}
+          {counts && (<p>
             That a page was opened, and the name of the site that led to it, if any. Your browser says so to this site, and this site says so to Google
             Analytics, so Google doesn&apos;t get your address, your browser or a cookie from it. Nothing is kept in your browser for it, and a page you
             load again is counted as another visit.
-          </p>
-
-          <p>
-            We also measure how fast pages load, with Vercel, the company that hosts this site. It notes the page, the kind of browser, device and connection,
+          </p>)}
+          {times && (<p>
+            We measure how fast pages load, with Vercel, the company that hosts this site. It notes the page, the kind of browser, device and connection,
             and the country, and not who you are: what tells one visitor from another changes every day.
-          </p>
+          </p>)}
 
+          {asks && (<>
           <h2>What we ask you first</h2>
           <p>
             With a yes, this site loads Google Analytics in your browser, through Google Tag Manager. It shows us how a visit goes: which pages follow one
@@ -43,6 +52,7 @@ export default function PrivacyPage() {
             <code>_ga</code>, for up to two years, to tell a new visitor from one who comes back. Google says more about it in{" "}
             <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites</a>.
           </p>
+          </>)}
 
           <h2>What we never count</h2>
           <ul>
@@ -51,14 +61,18 @@ export default function PrivacyPage() {
             <li>Anything for advertising: that part is switched off.</li>
           </ul>
 
+          {asks && (<>
           <h2>Changing your mind</h2>
           <p>
             The button above asks you again, whenever you like. With a no, the cookies are removed and Google&apos;s script is gone. If your browser asks sites not
             to track you (Global Privacy Control), that is a no from the start.
           </p>
+          </>)}
+
+          <h2>What stays in your browser</h2>
           <p>
-            Your answer stays in your browser, as do the theme you chose, your last searches and what Binx remembers of you on <a href="/cat">his page</a>.
-            This site has no accounts and asks for no name or email.
+            {asks ? "Your answer, the theme" : "The theme"} you chose, your last searches, and what Binx remembers of you on <a href="/cat">his page</a>.
+            None of it is sent to us. This site has no accounts and asks for no name or email.
           </p>
         </article>
       </div>
