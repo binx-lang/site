@@ -6,7 +6,6 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { choice, choose, isAsking, start, subscribe } from "@/lib/statistics";
 
-const CODE = "https://github.com/binx-lang/site/blob/main/src/lib/statistics.ts";
 const button = "hover:bg-accent mt-3 w-full cursor-pointer rounded-sm border px-3 py-2 text-sm font-medium transition-colors";
 const link = "text-foreground underline underline-offset-2";
 
@@ -29,14 +28,10 @@ export function Statistics({ titles }: { titles: Record<string, string> }) {
     >
       <p className="font-medium">Helping us make this site better</p>
       <p className="text-muted-foreground mt-1 text-sm">
-        We count visits to learn what people look for here. Only the basics: no names, no emails, no ads, and nothing is sold. You can see{" "}
+        We count visits to learn what people look for here. Only the basics: no names, no emails, no ads, and nothing is sold. More on our{" "}
         <Link href="/privacy" className={link}>
-          what we count
+          privacy page
         </Link>
-        , and{" "}
-        <a href={CODE} target="_blank" rel="noreferrer" className={link}>
-          the code that does it
-        </a>
         .
       </p>
       <button type="button" className={button} onClick={() => choose("yes")}>
