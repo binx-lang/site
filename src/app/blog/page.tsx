@@ -8,6 +8,8 @@ import { articles, dayText } from "@/lib/blog";
 export const metadata: Metadata = {
   title: "Blog",
   description: "News and articles about the BinX language.",
+  // Not linked from the site yet: search engines leave it out too.
+  robots: { index: false },
   alternates: { types: { "application/rss+xml": "/blog/feed.xml" } },
 };
 

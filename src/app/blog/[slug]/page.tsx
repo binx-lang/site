@@ -16,7 +16,7 @@ const find = async (slug: string) => (await articles()).find((a) => a.slug === s
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const a = await find((await params).slug);
   if (!a) return {};
-  return { title: a.title, description: a.summary, openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.day } };
+  return { title: a.title, description: a.summary, robots: { index: false }, openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.day } };
 }
 
 export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {

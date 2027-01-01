@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
           <h2>Your dot on the map</h2>
           <p>
-            On <a href="/places">the map of places</a>, the company that hosts this site tells us the city that your connection seems to come from, and the page
+            On the map of places that we are trying out, the company that hosts this site tells us the city that your connection seems to come from, and the page
             draws a dot there. Only you see it, and it isn&apos;t kept. The other dots are a list of cities, with nothing about who was there or when.
           </p>
 

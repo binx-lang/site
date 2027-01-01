@@ -5,7 +5,7 @@ import { HomeMotion } from "@/components/home/motion";
 import { PlacesMap } from "@/components/places-map";
 import { countries, landPath, places } from "@/lib/places";
 
-export const metadata: Metadata = { title: "Places", description: "The cities that people visited BinX from." };
+export const metadata: Metadata = { title: "Places", description: "The cities that people visited BinX from.", robots: { index: false } };
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
