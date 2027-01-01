@@ -21,6 +21,7 @@ import creator from "../../public/images/creator.webp";
 import handsLaptop from "../../public/images/hands-laptop.webp";
 import lighthouse from "../../public/images/lighthouse.webp";
 import stoneBridge from "../../public/images/stone-bridge.webp";
+import { REPOSITORY } from "@/lib/site";
 
 // Every BinX sample on this page is written as bx`...`: `npm run check:code`
 // (scripts/check-code.mjs) finds each one and compiles it with the real
@@ -535,7 +536,6 @@ fn main() -> ! {
     add: ["observe"],
     code: bx`import http
 import observe
-import { REPOSITORY } from "@/lib/site";
 
 fn app(req: http.Request) -> http.Response {
   http.text("Bonjour from {req.path}")
