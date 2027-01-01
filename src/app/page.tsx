@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Compare, type Sample } from "@/components/home/compare";
 import { StoryRest, StoryTeaser } from "@/components/home/creator-story";
+import { ChatScene } from "@/components/home/chat-scene";
 import { Examples } from "@/components/home/examples";
 import { InstallCommand } from "@/components/home/install";
 import { Banner, Bars, stop } from "@/components/home/kit";
@@ -76,6 +77,91 @@ const VISITS = [
     ],
     takes: 1600,
   },
+];
+
+const MILLION = bx`import process
+
+// Waits for the start, then answers with its own number.
+fn worker(number: Int, start: Channel[Bool], answers: Channel[Int]) {
+  let _ = start.receive()
+  answers.send(number)
+}
+
+fn main() {
+  let start: Channel[Bool] = channel()
+  let answers: Channel[Int] = channel()
+
+  for number in 0..1_000_000 {
+    spawn worker(number, start, answers)
+  }
+
+  let now = process.stats()
+  print("{now.processes} processes alive, in {now.memory / 1_000_000} MB")
+
+  start.close() // wakes every one of them
+
+  var sum = 0
+  for _ in 0..1_000_000 {
+    sum += answers.receive() ?? 0
+  }
+  print("all of them answered: {sum}")
+}`;
+
+// A real run too, on an M1 Mac with 8 cores: half a second to 0.7 in three runs.
+const ALIVE = [
+  {
+    cmd: "binx run million.bx",
+    out: ["1000001 processes alive, in 367 MB", "all of them answered: 499999500000"],
+    takes: 700,
+  },
+];
+
+// The whole example, with its page: examples/servers/chat.bx in the compiler's repository.
+const CHAT = bx`import http
+import websocket
+
+enum News {
+  Joined(visitor: websocket.Socket)
+  Said(text: String)
+}
+
+// One process knows who's here. Everybody tells it what happens.
+fn room(news: Channel[News]) {
+  var here: List[websocket.Socket] = []
+
+  while true {
+    match news.receive() {
+      some(Joined(visitor)) -> here.push(visitor)
+      some(Said(text)) -> here = websocket.send_to_all(here, text)
+      none -> return
+    }
+  }
+}
+
+// Each visitor has a process too.
+fn talk(visitor: websocket.Socket, news: Channel[News]) -> ! {
+  news.send(Joined(visitor))
+
+  while true {
+    match visitor.receive_text()? {
+      some(text) -> news.send(Said(text))
+      none -> return
+    }
+  }
+}
+
+fn main() -> ! {
+  let news: Channel[News] = channel()
+  spawn room(news)
+
+  http.serve(8080, fn(req) => websocket.accept(req, fn(visitor) => talk(visitor, news)))
+}`;
+
+// What two visitors of the server above got, in a real run.
+const SAID: { who: "left" | "right"; text: string }[] = [
+  { who: "left", text: "Salut! Anyone here?" },
+  { who: "right", text: "Yes, in the other window." },
+  { who: "left", text: "And we both see it at once." },
 ];
 
 const BOOKS = bx`import http
@@ -449,6 +535,7 @@ fn main() -> ! {
     add: ["observe"],
     code: bx`import http
 import observe
+import { REPOSITORY } from "@/lib/site";
 
 fn app(req: http.Request) -> http.Response {
   http.text("Bonjour from {req.path}")
@@ -657,8 +744,10 @@ const CALM = [
 ];
 
 export default async function Home() {
-  const [sites, books, greet, others, packages] = await Promise.all([
+  const [sites, million, chat, books, greet, others, packages] = await Promise.all([
     highlight(SITES),
+    highlight(MILLION),
+    highlight(CHAT),
     highlight(BOOKS),
     highlight(GREET),
     Promise.all(OTHER_LANGUAGES.map((o) => highlight(o.code, o.lang))),
@@ -731,16 +820,36 @@ export default async function Home() {
                 file: "sites.bx",
                 about: "a hundred websites checked at once",
                 html: sites,
-                exchanges: VISITS,
-                label: "What the program prints",
+                result: <Terminal exchanges={VISITS} label="What the program prints" />,
                 caption: "A hundred websites checked at once, each by a process of its own. The slowest one decides how long it takes, not all of them together.",
+              },
+              {
+                file: "million.bx",
+                about: "a million processes alive at once",
+                html: million,
+                result: <Terminal exchanges={ALIVE} label="What the program prints" />,
+                caption: "A million processes, and the one that started them. Closing one channel wakes them all, and each one answers.",
+              },
+              {
+                file: "chat.bx",
+                about: "a chat room over WebSocket",
+                html: chat,
+                result: <ChatScene said={SAID} />,
+                caption: (
+                  <span>
+                    A chat room&apos;s server, complete.{" "}
+                    <a href={`${REPOSITORY}/blob/main/examples/servers/chat.bx`} target="_blank" rel="noreferrer" className="home-link">
+                      With its page
+                    </a>
+                    , it&apos;s one file to run and open in two windows.
+                  </span>
+                ),
               },
               {
                 file: "books.bx",
                 about: "a JSON API with SQLite",
                 html: books,
-                exchanges: REPLIES,
-                label: "What the server answers",
+                result: <Terminal exchanges={REPLIES} label="What the server answers" />,
                 caption: "A JSON API with SQLite, complete. Ask for a book that isn't there, and the answer is a 404, by itself.",
               },
             ]}

@@ -642,6 +642,59 @@
   display: flex;
   gap: 0.25rem;
 }
+@media (max-width: 480px) {
+  .home-window-tabs {
+    padding-inline: 0.5rem;
+  }
+  .home-window-tabs .home-dots {
+    display: none;
+  }
+  .home-window-tabs [role="tablist"] {
+    gap: 0;
+  }
+}
+/* Two visitors of the chat, side by side. */
+.home-chat {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.home-chat-window {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  background: oklch(1 0 0 / 5%);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.home-chat-window .home-dots {
+  margin-bottom: 0.25rem;
+}
+.home-chat-window p {
+  max-width: 92%;
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.65rem;
+  background: oklch(1 0 0 / 9%);
+}
+.home-chat-window p.is-mine {
+  align-self: flex-end;
+  background: oklch(0.5 0.15 265);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-chat-window p {
+    animation: home-said 0.35s calc(0.5s + var(--i) * 1.1s) ease-out backwards;
+  }
+  @keyframes home-said {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
 .home-window-tabs button {
   cursor: pointer;
   border-radius: 0.5rem;

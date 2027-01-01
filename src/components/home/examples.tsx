@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 
-import { Terminal, type Exchange } from "@/components/home/terminal";
 import { cn } from "@/lib/utils";
 
-export type Example = { file: string; about: string; html: string; exchanges: Exchange[]; label: string; caption: string };
+export type Example = { file: string; about: string; html: string; result: ReactNode; caption: ReactNode };
 
 /** The window at the top: a few whole programs, one tab for each, and what each one does when it runs. */
 export function Examples({ examples }: { examples: Example[] }) {
@@ -59,7 +58,8 @@ export function Examples({ examples }: { examples: Example[] }) {
           <div key={e.file} className="home-code home-code-hero" dangerouslySetInnerHTML={{ __html: e.html }} />
         </div>
       </div>
-      <Terminal key={e.file} exchanges={e.exchanges} label={e.label} />
+      {/* key: what it does starts from the beginning. */}
+      <Fragment key={e.file}>{e.result}</Fragment>
       <p className="home-caption">{e.caption}</p>
     </>
   );
