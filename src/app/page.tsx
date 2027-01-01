@@ -1,4 +1,4 @@
-import { Hammer } from "lucide-react";
+import { Download, Hammer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -657,12 +657,16 @@ export default async function Home() {
           </p>
           <div className="home-in mt-10" style={{ "--d": "260ms" } as React.CSSProperties}>
             <InstallCommand />
-            <p className="home-systems">
-              Compiles to native programs, for Macs with Apple Silicon and for Linux. You can also <a href={RELEASE}>download it</a>.
-            </p>
-            <Link href="/playground" className="home-button home-button-primary home-try">
-              Try it in your browser
-            </Link>
+            <div className="home-ways">
+              <Link href="/playground" className="home-button home-button-primary">
+                Try it in your browser
+              </Link>
+              <a href={RELEASE} className="home-button" target="_blank" rel="noreferrer">
+                <Download className="size-4" aria-hidden="true" />
+                Download
+              </a>
+            </div>
+            <p className="home-systems">Compiles to native programs, for Macs with Apple Silicon and for Linux.</p>
             <p className="home-young">
               <Hammer className="size-5" aria-hidden="true" />
               <span>

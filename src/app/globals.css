@@ -540,24 +540,25 @@
   color: var(--foreground);
 }
 .home-systems {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
   font-size: 0.875rem;
   color: var(--muted-foreground);
   text-wrap: balance;
 }
-.home-systems a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+/* The two other ways to begin; the first one is the command above them. */
+.home-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
 }
-.home-systems a:hover {
-  color: var(--foreground);
-}
-/* The one button at the top: installing is the line above it. */
-.home-try {
-  margin-top: 2rem;
-  height: 3rem;
-  padding-inline: 1.75rem;
-  font-size: 1rem;
+@media (min-width: 480px) {
+  .home-ways .home-button {
+    height: 3rem;
+    padding-inline: 1.5rem;
+    font-size: 1rem;
+  }
 }
 /* Said plainly, where nobody misses it: what's here may still change. */
 .home-young {
@@ -2616,5 +2617,19 @@ a.home-card:hover {
 @media (hover: none) {
   .home[data-motion] .home-replay {
     opacity: 0.6;
+  }
+}
+
+/* The theme's menu opens from its button. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-menu[data-state="open"] {
+    transform-origin: var(--radix-popover-content-transform-origin);
+    animation: theme-menu 140ms ease-out;
+  }
+  @keyframes theme-menu {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(-4px);
+    }
   }
 }

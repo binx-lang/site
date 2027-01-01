@@ -8,7 +8,7 @@ import { usePalette } from "@/components/command-palette";
 import { GitHubMark } from "@/components/github-mark";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { ThemeMenu } from "@/components/theme-menu";
 import { HEADER_SECTIONS, REPOSITORY } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +59,7 @@ export function SiteHeader() {
             className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors sm:w-56 md:w-auto lg:w-56"
           >
             <Search className="size-4" />
-            {/* Icon only from md to lg, where the nav and the theme switcher need the room. */}
+            {/* Icon only from md to lg, where the nav needs the room. */}
             <span className="hidden sm:inline md:hidden lg:inline">Search…</span>
             <span className="ms-auto hidden items-center gap-1 sm:flex md:hidden lg:flex" aria-hidden="true">
               <kbd className="rounded border px-1.5 font-mono text-[10px]">/</kbd>
@@ -68,13 +68,15 @@ export function SiteHeader() {
           </button>
           <a
             href={REPOSITORY}
-            aria-label="BinX on GitHub: read the code, give it a star"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="BinX on GitHub: read the code, give it a star (opens in a new tab)"
             title="BinX on GitHub"
             className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex size-9 items-center justify-center rounded-lg transition-colors"
           >
             <GitHubMark className="size-[1.15rem]" />
           </a>
-          <ThemeSwitcher className="hidden md:flex" />
+          <ThemeMenu className="hidden md:flex" />
           <MobileMenu />
         </div>
       </div>
