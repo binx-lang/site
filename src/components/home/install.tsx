@@ -3,6 +3,8 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { did } from "@/lib/statistics";
+
 const COMMAND = "curl -fsSL https://binx-lang.org/install.sh | sh";
 
 /** The command that installs BinX, with a button that copies it. */
@@ -16,6 +18,7 @@ export function InstallCommand() {
     try {
       await navigator.clipboard.writeText(COMMAND);
       setCopied(true);
+      did("copy_install");
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {

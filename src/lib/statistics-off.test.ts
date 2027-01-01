@@ -1,4 +1,4 @@
-// npm test: with the switch off, nobody is asked and nothing is sent, whatever else is set.
+// npm test: with the switch off, nobody is told and nothing is sent, whatever else is set.
 
 import assert from "node:assert/strict";
 // @ts-expect-error newer than the types this project has
@@ -10,12 +10,11 @@ registerHooks({
   resolve: (name: string, context: unknown, next: (name: string, context: unknown) => unknown) => next(/^\.\/\w+$/.test(name) ? `${name}.ts` : name, context),
 });
 process.env.NEXT_PUBLIC_STATISTICS = "off";
-process.env.NEXT_PUBLIC_GOOGLE_TAG = "GTM-TEST";
-process.env.GOOGLE_ANALYTICS_ID = "G-TEST";
-const { ANALYTICS_ID, GOOGLE_TAG } = await import("./settings");
-const { askAgain, choice, isAsking, start, tell } = await import("./statistics");
+process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID = "G-TEST";
+const { ANALYTICS_ID } = await import("./settings");
+const { askAgain, choice, did, isAsking, start } = await import("./statistics");
 
-test("switched off, nobody is asked and nothing is sent", () => {
+test("switched off, nobody is told and nothing is sent", () => {
   const sent: unknown[] = [];
   const put = (name: string, value: unknown) => Object.defineProperty(globalThis, name, { value, configurable: true });
   put("window", {});
@@ -28,7 +27,7 @@ test("switched off, nobody is asked and nothing is sent", () => {
   assert.ok(!isAsking());
   assert.equal(choice(), "no");
   start();
-  tell("/docs");
+  did("download");
   assert.deepEqual(sent, []);
-  assert.equal(GOOGLE_TAG + ANALYTICS_ID, "");
+  assert.equal(ANALYTICS_ID, "");
 });
