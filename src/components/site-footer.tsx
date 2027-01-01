@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { FooterLinks } from "@/components/footer-links";
+import { REPORT } from "@/lib/site";
 import { Logo } from "@/components/logo";
 
 export function SiteFooter() {
@@ -16,6 +17,14 @@ export function SiteFooter() {
           <Link href="/privacy" className="hover:text-foreground underline-offset-2 hover:underline">
             Privacy
           </Link>
+          <a
+            href={REPORT}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-foreground underline-offset-2 hover:underline"
+          >
+            Report a bug
+          </a>
         </div>
         <FooterLinks />
       </div>

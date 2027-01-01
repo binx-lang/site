@@ -21,7 +21,7 @@ import creator from "../../public/images/creator.webp";
 import handsLaptop from "../../public/images/hands-laptop.webp";
 import lighthouse from "../../public/images/lighthouse.webp";
 import stoneBridge from "../../public/images/stone-bridge.webp";
-import { REPOSITORY } from "@/lib/site";
+import { REPORT, REPOSITORY } from "@/lib/site";
 
 // Every BinX sample on this page is written as bx`...`: `npm run check:code`
 // (scripts/check-code.mjs) finds each one and compiles it with the real
@@ -810,6 +810,10 @@ export default async function Home() {
               <span>
                 <strong>BinX is still in development,</strong> so some features may change.{" "}
                 <Link href="/docs/stability">What to expect</Link>
+                {" · "}
+                <a href={REPORT} target="_blank" rel="noreferrer">
+                  Found a bug? Tell us
+                </a>
               </span>
             </p>
           </div>
