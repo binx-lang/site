@@ -54,6 +54,12 @@ export default function PrivacyPage() {
             connection, and the country, and not who you are: what tells one visitor from another changes every day.
           </p>)}
 
+          <h2>Your dot on the map</h2>
+          <p>
+            On <a href="/places">the map of places</a>, the company that hosts this site tells us the city that your connection seems to come from, and the page
+            draws a dot there. Only you see it, and it isn&apos;t kept. The other dots are a list of cities, with nothing about who was there or when.
+          </p>
+
           <h2>What we never count</h2>
           <ul>
             <li>Your name or your email: this site has no accounts, and never asks for them.</li>
