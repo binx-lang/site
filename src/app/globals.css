@@ -538,13 +538,40 @@
 .home-install button:hover {
   color: var(--foreground);
 }
-.home-young {
-  margin: 1.5rem auto 0;
-  max-width: 34rem;
+.home-systems {
+  margin-top: 1rem;
   font-size: 0.875rem;
-  line-height: 1.6;
   color: var(--muted-foreground);
+}
+/* Said plainly, where nobody misses it: what's here may still change. */
+.home-young {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2rem auto 0;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid color-mix(in oklch, var(--warning) 45%, transparent);
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklch, var(--warning) 10%, var(--background));
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: start;
   text-wrap: pretty;
+}
+.home-young svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--warning);
+}
+.home-young strong {
+  font-weight: 600;
+}
+.home-young a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- hero */

@@ -1,3 +1,4 @@
+import { Hammer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -611,7 +612,7 @@ export default async function Home() {
       <section className="home-hero" aria-labelledby="hero-title">
         <div className="home-wrap text-center">
           <p className="home-launch home-in" style={{ "--d": "0ms" } as React.CSSProperties}>
-            Launching January 2027
+            A new, open-source language
           </p>
           <h1 id="hero-title" className="home-display home-in" style={{ "--d": "80ms" } as React.CSSProperties}>
             {stop("Joyful to write.")}
@@ -631,11 +632,13 @@ export default async function Home() {
                 Try it in your browser
               </Link>
             </div>
+            <p className="home-systems">For Macs with Apple Silicon and for Linux.</p>
             <p className="home-young">
-              For Macs with Apple Silicon and for Linux. BinX is still in development, so some features may change.{" "}
-              <Link href="/docs/stability" className="home-link">
-                What to expect
-              </Link>
+              <Hammer className="size-5" aria-hidden="true" />
+              <span>
+                <strong>BinX is still in development,</strong> so some features may change.{" "}
+                <Link href="/docs/stability">What to expect</Link>
+              </span>
             </p>
           </div>
         </div>
