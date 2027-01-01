@@ -155,7 +155,9 @@ fn main() -> ! {
   let news: Channel[News] = channel()
   spawn room(news)
 
-  http.serve(8080, fn(req) => websocket.accept(req, fn(visitor) => talk(visitor, news)))
+  http.serve(8080, fn(req) => {
+    websocket.accept(req, fn(visitor) => talk(visitor, news))
+  })
 }`;
 
 // What two visitors of the server above got, in a real run.

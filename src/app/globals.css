@@ -652,6 +652,9 @@
   .home-window-tabs [role="tablist"] {
     gap: 0;
   }
+  .home-window-tabs button {
+    padding-inline: 0.5rem;
+  }
 }
 /* Two visitors of the chat, side by side. */
 .home-chat {
