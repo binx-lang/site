@@ -14,7 +14,7 @@ Most programs won't notice an update. When a feature does have to change:
 - the [changelog](../CHANGELOG.md) says what changed, and what to write instead;
 - the compiler points at the line, as with any other mistake.
 
-`binx.json` can say which version a project needs ([how](packages.md)).
+`binx.json` can say which version a project needs ([how](packages.md)), and `BINX_VERSION=0.1.0` [installs that very one](getting-started.md#installing). So you decide when to move.
 
 The rules below are already how BinX is built. From 1.0 on, they're a promise.
 
