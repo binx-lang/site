@@ -17,6 +17,7 @@ const PAGES: Record<string, string> = {
   faq: "FAQ",
   ideas: "Ideas",
   packages: "Packages",
+  places: "Places",
   playground: "Playground",
   privacy: "Privacy",
   roadmap: "Roadmap",
