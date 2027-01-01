@@ -12,7 +12,7 @@ registerHooks({
 process.env.NEXT_PUBLIC_STATISTICS = "off";
 process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID = "G-TEST";
 const { ANALYTICS_ID } = await import("./settings");
-const { askAgain, choice, did, isAsking, start } = await import("./statistics");
+const { choice, did, isAsking, start } = await import("./statistics");
 
 test("switched off, nobody is told and nothing is sent", () => {
   const sent: unknown[] = [];
@@ -23,7 +23,6 @@ test("switched off, nobody is told and nothing is sent", () => {
   put("localStorage", { getItem: () => "yes", setItem() {} }); // Said yes on another day.
   put("document", { createElement: () => ({}), head: { append: (s: unknown) => sent.push(s) }, referrer: "" });
   put("fetch", async (url: string) => void sent.push(url));
-  askAgain();
   assert.ok(!isAsking());
   assert.equal(choice(), "no");
   start();
