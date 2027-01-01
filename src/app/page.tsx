@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Compare, type Sample } from "@/components/home/compare";
 import { StoryRest, StoryTeaser } from "@/components/home/creator-story";
+import { Examples } from "@/components/home/examples";
 import { InstallCommand } from "@/components/home/install";
 import { Banner, Bars, stop } from "@/components/home/kit";
 import { OTHER_LANGUAGES } from "@/components/home/languages";
@@ -31,6 +32,51 @@ const BENCH = "https://github.com/binx-lang/compiler/tree/main/bench";
 const RELEASE = "https://github.com/binx-lang/compiler/releases/latest";
 
 // ===================================================================== hero
+
+const SITES = bx`import fs
+import http
+import time
+
+// Each site has a process of its own: a slow one keeps nobody waiting.
+fn visit(site: String, answers: Channel[String]) {
+  answers.send(match http.timeout(5_000).get("https://{site}") {
+    ok(answer) -> "{answer.code} {site}"
+    err(e) -> "{site}: {e.message}"
+  })
+}
+
+fn main() -> ! {
+  let sites = fs.read("sites.txt").trim().split("\n")
+  let answers: Channel[String] = channel()
+  let began = time.now_ms()
+
+  for site in sites {
+    spawn visit(site, answers)
+  }
+
+  for _ in sites {
+    let answer = answers.receive() ?? ""
+    if not answer.starts_with("200") {
+      print(answer)
+    }
+  }
+  print("{sites.len()} sites in {(time.now_ms() - began) / 1000} seconds")
+}`;
+
+// What it prints: copied from a real run, over TLS, against a hundred pretend
+// sites that take from 0.2 to 1.8 seconds to answer, three of them broken.
+const VISITS = [
+  {
+    cmd: "binx run sites.bx",
+    out: [
+      "503 metro-plateau.example",
+      "404 library-laval.example",
+      "canoe.example: no complete answer in time (timeout)",
+      "100 sites in 5 seconds",
+    ],
+    takes: 1600,
+  },
+];
 
 const BOOKS = bx`import http
 import sqlite
@@ -611,7 +657,8 @@ const CALM = [
 ];
 
 export default async function Home() {
-  const [books, greet, others, packages] = await Promise.all([
+  const [sites, books, greet, others, packages] = await Promise.all([
+    highlight(SITES),
     highlight(BOOKS),
     highlight(GREET),
     Promise.all(OTHER_LANGUAGES.map((o) => highlight(o.code, o.lang))),
@@ -678,19 +725,26 @@ export default async function Home() {
         </div>
 
         <div className="home-stage">
-          <figure className="home-window home-rise" aria-label="books.bx: a JSON API with SQLite">
-            <figcaption className="home-window-bar">
-              <span className="home-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
-              <span>books.bx</span>
-            </figcaption>
-            <div className="home-code home-code-hero" dangerouslySetInnerHTML={{ __html: books }} />
-          </figure>
-          <Terminal exchanges={REPLIES} label="What the server answers" />
-          <p className="home-caption">A JSON API with SQLite, complete. Ask for a book that isn&apos;t there, and the answer is a 404, by itself.</p>
+          <Examples
+            examples={[
+              {
+                file: "sites.bx",
+                about: "a hundred websites checked at once",
+                html: sites,
+                exchanges: VISITS,
+                label: "What the program prints",
+                caption: "A hundred websites checked at once, each by a process of its own. The slowest one decides how long it takes, not all of them together.",
+              },
+              {
+                file: "books.bx",
+                about: "a JSON API with SQLite",
+                html: books,
+                exchanges: REPLIES,
+                label: "What the server answers",
+                caption: "A JSON API with SQLite, complete. Ask for a book that isn't there, and the answer is a 404, by itself.",
+              },
+            ]}
+          />
         </div>
       </section>
 

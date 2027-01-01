@@ -634,6 +634,29 @@
   color: var(--muted-foreground);
   border-bottom: 1px solid var(--border);
 }
+/* Several programs in one window: a tab for each. */
+.home-window-tabs {
+  padding-block: 0.5rem;
+}
+.home-window-tabs [role="tablist"] {
+  display: flex;
+  gap: 0.25rem;
+}
+.home-window-tabs button {
+  cursor: pointer;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.home-window-tabs button:hover {
+  color: var(--foreground);
+}
+.home-window-tabs button.is-active {
+  color: var(--foreground);
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+}
 .home-dots {
   display: flex;
   gap: 0.4rem;

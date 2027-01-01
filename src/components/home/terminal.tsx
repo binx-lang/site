@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 // A command and what it prints. `plain` shows the answer in the terminal's
 // own colour (a tool's messages) rather than as data.
-export type Exchange = { cmd: string; out: string[]; plain?: boolean };
+// `takes`: how long its answer lets itself be waited for, in milliseconds.
+export type Exchange = { cmd: string; out: string[]; plain?: boolean; takes?: number };
 
 // Timing, in milliseconds.
 const TYPE = 42; // per character typed
@@ -55,7 +56,7 @@ export function Terminal({
       } else if (state.typed < ex.cmd.length) {
         state = { ...state, typed: state.typed + 1 };
         // A little unevenness, as a person types.
-        wait = TYPE + ((state.typed * 37) % 5) * 9;
+        wait = state.typed === ex.cmd.length && ex.takes ? ex.takes : TYPE + ((state.typed * 37) % 5) * 9;
       } else if (!state.shown) {
         state = { ...state, shown: true };
         wait = state.at === exchanges.length - 1 ? REST : NEXT;
