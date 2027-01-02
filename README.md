@@ -33,6 +33,10 @@ Visitors are told, and can turn it off (`src/lib/statistics.ts`). Beside pages, 
 
 Only `binx-lang.org` counts: a copy of the site or `localhost` never does. What visitors are told is the page `/privacy`.
 
+## The map of places
+
+`/places` shows the cities people visited from. They're kept in a SQLite database at Turso (`src/lib/places-db.ts`), with two settings that only the host has: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Without them the map shows `src/lib/places.json`. That file is also where cities are added by hand. To take a city off the map: `delete from places where city = '...'`.
+
 ## License
 
 Apache License, Version 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The BinX name and cat logo are not covered by the license.

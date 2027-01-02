@@ -56,8 +56,9 @@ export default function PrivacyPage() {
 
           <h2>Your dot on the map</h2>
           <p>
-            On the map of places that we are trying out, the company that hosts this site tells us the city that your connection seems to come from, and the page
-            draws a dot there. Only you see it, and it isn&apos;t kept. The other dots are a list of cities, with nothing about who was there or when.
+            The company that hosts this site tells us the city that your connection seems to come from, and we put a dot there on a map of the places people
+            visit from, for everybody to see. We keep the city&apos;s name, its country and roughly where it is, once, however many people visit from it.
+            Nothing says who was there or when. {counts && <>If you turn the counting off, your city isn&apos;t added.</>}
           </p>
 
           <h2>What we never count</h2>

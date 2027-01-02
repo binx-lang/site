@@ -139,3 +139,23 @@ test("every page that isn't a doc has its title in the list", () => {
     assert.ok(list.includes(`  ${name}: "${title}",`), `${name}: ${title}`);
   }
 });
+
+test("a counted visitor's city goes on the map, once, and nobody else's", () => {
+  const sent: string[] = [];
+  const before = globalThis.fetch;
+  globalThis.fetch = (async (to: string, how: RequestInit) => {
+    sent.push(`${how.method} ${to} ${how.body ?? ""}`.trim());
+    return new Response(null, { status: 204 });
+  }) as typeof fetch;
+  try {
+    start();
+    start();
+    assert.deepEqual(sent, ["POST /places/here"]);
+    browser();
+    page.hostname = "localhost";
+    start();
+    assert.equal(sent.length, 1);
+  } finally {
+    globalThis.fetch = before;
+  }
+});

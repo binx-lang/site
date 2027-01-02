@@ -2,10 +2,9 @@ import LAND from "./land.json";
 import PLACES from "./places.json";
 
 /*
-  The map of /places. The dots that everybody sees come from places.json, a list of
-  cities copied now and then from the site's statistics: a name and where it is, and
-  nothing about who was there or when. A visitor's own dot is drawn while the page is
-  open, from what the host says of the connection, and is kept nowhere.
+  The map of /places. Its dots are the cities of the database (places-db.ts) and those
+  of places.json, seen before there was one: a name and where it is, and nothing about
+  who was there or when. A visitor's city is what the host says of the connection.
 */
 
 export type Place = { city: string; country: string; lat: number; lon: number };

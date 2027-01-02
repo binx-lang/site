@@ -117,6 +117,9 @@ export function start(titles: Record<string, string> = {}) {
     if (link.startsWith("https://github.com/binx-lang/")) did(link.includes("/releases") ? "download" : "open_github");
   });
 
+  // Their city goes on the map of /places. The host says which one it is.
+  void fetch("/places/here", { method: "POST", keepalive: true }).catch(() => {});
+
   const script = document.createElement("script");
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_ID}`;
