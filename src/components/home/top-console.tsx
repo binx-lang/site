@@ -1,31 +1,41 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { type Change, MOMENTS, ROWS, momentsOf, screensOf } from "@/components/home/top-story";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ROWS, Shop } from "@/components/home/top-shop";
+import { MOMENTS } from "@/components/home/top-story";
 
 const COMMAND = "binx top";
 const SECOND = 1000; // binx top draws its screen again every second
-const LATER = "/binx-top.json"; // what comes after the first minute
 
 /**
- * A real run of `binx top`, played at the speed it had: somebody types the command in an
- * empty console, and from there on time goes forward, for minutes. It's a café's shop that
- * has just started, with 1,200 visitors, whose payment service stops for a while
- * (scripts/binx-top has the programs and the recorder). The sentences beside it follow, and
- * lead to their moment when clicked. It waits while it isn't on screen; with reduced motion
- * it stands still.
+ * `binx top` at work: somebody types the command in an empty console, and from there on time
+ * goes forward, for as long as somebody watches. It looks at a café's shop that has just
+ * opened, whose payment service stops for a while; the shop is worked out here, in the
+ * browser (top-shop.ts). The sentences beside it follow, and lead to their moment when
+ * clicked. It waits while it isn't on screen; with reduced motion it stands still.
  */
-export function TopConsole({ start }: { start: Change[] }) {
-  const first = useMemo(() => screensOf(start), [start]);
-  const [screens, setScreens] = useState(first);
-  const moments = useMemo(() => momentsOf(screens), [screens]);
-  // Which second of the recording; -1 while the command is being typed.
-  const [at, setAt] = useState(-1);
+export function TopConsole() {
+  const shop = useRef<Shop | null>(null);
+  // What it shows: nothing yet while the command is being typed.
+  const [shown, setShown] = useState<{ screen: string[]; moment: number } | null>(null);
   const [typed, setTyped] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [visible, setVisible] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const asked = useRef(false);
+
+  const show = useCallback((s: Shop) => setShown({ screen: s.screen(), moment: s.moment }), []);
+
+  // Opens the shop again and goes to where a moment of the story begins.
+  const goTo = useCallback(
+    (moment: number, more = 0) => {
+      const s = (shop.current = new Shop());
+      do s.tick();
+      while (s.moment < moment);
+      for (let i = 0; i < more; i++) s.tick();
+      show(s);
+    },
+    [show],
+  );
 
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,46 +43,39 @@ export function TopConsole({ start }: { start: Change[] }) {
     const seen = new IntersectionObserver(
       ([e]) => {
         setVisible(e.isIntersecting);
-        if (begun || e.intersectionRatio < 0.5) return;
+        if (begun || e.intersectionRatio < 0.45) return;
         begun = true;
-        if (still) setAt(momentsOf(first).indexOf(1) + 6);
+        if (still) goTo(1, 3);
         else setPlaying(true);
       },
-      { threshold: [0, 0.5] },
+      { threshold: [0, 0.45] },
     );
     if (box.current) seen.observe(box.current);
     return () => seen.disconnect();
-  }, [first]);
-
-  // The minutes after the first one, asked for once, and only by who watches.
-  useEffect(() => {
-    if (at < 5 || asked.current) return;
-    asked.current = true;
-    fetch(LATER)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((more: Change[]) => setScreens([...first, ...screensOf(more, first.at(-1))]))
-      .catch(() => {}); // it stops at the end of the first minute
-  }, [at, first]);
+  }, [goTo]);
 
   useEffect(() => {
-    if (!playing || !visible || at === screens.length - 1) return;
-    if (at >= 0) {
-      const t = setTimeout(() => setAt(at + 1), SECOND);
+    if (!playing || !visible) return;
+    if (shown) {
+      const t = setTimeout(() => {
+        if (!shop.current) return;
+        shop.current.tick();
+        show(shop.current);
+      }, SECOND);
       return () => clearTimeout(t);
     }
     // An empty console for a moment, one letter after the other, and Enter.
     const done = typed === COMMAND.length;
-    const t = setTimeout(() => (done ? setAt(0) : setTyped(typed + 1)), typed === 0 ? 1400 : done ? 700 : COMMAND[typed] === " " ? 220 : 130);
+    const pause = typed === 0 ? 1400 : done ? 700 : COMMAND[typed] === " " ? 220 : 130;
+    const t = setTimeout(() => (done ? goTo(0) : setTyped(typed + 1)), pause);
     return () => clearTimeout(t);
-  }, [playing, visible, at, typed, screens.length]);
+  }, [playing, visible, shown, typed, goTo, show]);
 
   const again = () => {
-    setAt(-1);
+    setShown(null);
     setTyped(0);
     setPlaying(true);
   };
-
-  const moment = at < 0 ? -1 : moments[at];
 
   return (
     <div className="home-top" data-reveal="">
@@ -83,9 +86,9 @@ export function TopConsole({ start }: { start: Change[] }) {
             <span />
             <span />
           </span>
-          <span aria-hidden="true">{at < 0 ? "Terminal" : COMMAND}</span>
+          <span aria-hidden="true">{shown ? COMMAND : "Terminal"}</span>
           <span className="home-top-keys">
-            {at >= 0 && (
+            {shown && (
               <button type="button" onClick={again}>
                 Watch again
               </button>
@@ -97,7 +100,11 @@ export function TopConsole({ start }: { start: Change[] }) {
         </figcaption>
         <div ref={box} className="home-terminal-body home-top-screen" aria-hidden="true">
           {Array.from({ length: ROWS }, (_, i) =>
-            at < 0 ? (
+            shown ? (
+              <p key={i} data-look={looked(shown.screen[i], shown.moment) ? "" : undefined}>
+                {shown.screen[i]}
+              </p>
+            ) : (
               <p key={i}>
                 {i === 0 && (
                   <>
@@ -107,10 +114,6 @@ export function TopConsole({ start }: { start: Change[] }) {
                   </>
                 )}
               </p>
-            ) : (
-              <p key={i} data-look={MOMENTS[moment].line.test(screens[at][i]) ? "" : undefined}>
-                {screens[at][i]}
-              </p>
             ),
           )}
         </div>
@@ -118,7 +121,7 @@ export function TopConsole({ start }: { start: Change[] }) {
       <ol className="home-top-story">
         {MOMENTS.map((m, i) => (
           <li key={m.name}>
-            <button type="button" aria-current={i === Math.max(moment, 0) ? "step" : undefined} onClick={() => setAt(moments.indexOf(i))}>
+            <button type="button" aria-current={i === (shown?.moment ?? 0) ? "step" : undefined} onClick={() => goTo(i)}>
               <strong>{m.name}</strong>
               <span>{m.text}</span>
             </button>
@@ -128,3 +131,6 @@ export function TopConsole({ start }: { start: Change[] }) {
     </div>
   );
 }
+
+// The line that the sentence speaks of. (Not when every receipt has been sent.)
+const looked = (line: string, moment: number) => MOMENTS[moment].line.test(line) && !/^receipts +0 /.test(line);
