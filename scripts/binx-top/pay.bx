@@ -1,0 +1,16 @@
+// The payment service: answers in some milliseconds, and not at all between two moments.
+import http
+import os
+import time
+
+fn main() -> ! {
+  let from = time.now_ms() + (os.args()[0].to_int() ?? 0)
+  let to = time.now_ms() + (os.args()[1].to_int() ?? 0)
+  http.routes().post("/charge", fn(_r) -> http.Response {
+    while time.now_ms() > from and time.now_ms() < to {
+      time.sleep(50)
+    }
+    time.sleep(12)
+    http.text("charged")
+  }).serve(4430)
+}

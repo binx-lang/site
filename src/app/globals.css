@@ -1255,6 +1255,100 @@
   color: var(--muted-foreground);
 }
 
+/* binx top, recorded (components/home/top-console.tsx). */
+.home-top {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 1100px) {
+  .home-top {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: 2.5rem;
+    align-items: center;
+  }
+}
+.home-terminal-window .home-top-screen {
+  padding: 0.9rem clamp(0.9rem, 2vw, 1.4rem) 1rem;
+  /* On a phone the numbers that matter fit; the rest scrolls. */
+  font-size: clamp(0.58rem, 0.95vw, 0.76rem);
+  line-height: 1.42;
+  font-variant-ligatures: none;
+  color: oklch(0.84 0 0);
+}
+.home-top-screen p {
+  min-height: 1.42em;
+  width: max-content;
+  min-width: 100%;
+}
+.home-top-screen p[data-look] {
+  color: oklch(0.97 0 0);
+  background: oklch(0.72 0.12 265 / 28%);
+  box-shadow: -0.5rem 0 0 oklch(0.72 0.12 265 / 28%), 0.5rem 0 0 oklch(0.72 0.12 265 / 28%);
+}
+.home-top-play {
+  margin-inline-start: auto;
+  padding: 0.15rem 0.6rem;
+  border-radius: 0.3rem;
+  font-size: 0.75rem;
+  color: oklch(0.82 0 0);
+  cursor: pointer;
+}
+.home-top-play:hover {
+  background: oklch(1 0 0 / 10%);
+}
+.home-top-story button {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.85rem 0 0.85rem 1.1rem;
+  text-align: start;
+  border-inline-start: 2px solid var(--border);
+  opacity: 0.72;
+  cursor: pointer;
+  transition:
+    opacity 0.4s ease,
+    border-color 0.4s ease;
+}
+.home-top-story button:hover {
+  opacity: 0.9;
+}
+.home-top-story button[aria-current] {
+  opacity: 1;
+  border-color: oklch(0.6 0.15 265);
+}
+.home-top-story strong {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+.home-top-story span {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+/* Without room beside the console: above it, and only the sentence of this moment. */
+@media (max-width: 1099px) {
+  .home-top-story {
+    order: -1;
+    display: grid;
+  }
+  .home-top-story li {
+    grid-area: 1 / 1;
+  }
+  .home-top-story li:not(:has([aria-current])) {
+    visibility: hidden;
+  }
+}
+.home-top-note {
+  margin: 1.75rem auto 0;
+  max-width: 46rem;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
 /* AI. */
 .home-split {
   display: grid;

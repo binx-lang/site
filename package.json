@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "next start -p 2999",
     "lint": "eslint",
-    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts src/lib/statistics-off.test.ts src/lib/blog.test.ts src/lib/places.test.ts src/lib/places-db.test.ts src/lib/share.test.ts src/lib/visit-address.test.ts",
+    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts src/lib/statistics-off.test.ts src/lib/blog.test.ts src/lib/places.test.ts src/lib/places-db.test.ts src/lib/share.test.ts src/lib/visit-address.test.ts src/components/home/top-story.test.ts",
     "check:code": "node scripts/check-code.mjs"
   },
   "dependencies": {
