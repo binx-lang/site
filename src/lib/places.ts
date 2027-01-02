@@ -24,6 +24,28 @@ export function spot({ lat, lon }: { lat: number; lon: number }) {
   return { x: Math.round(((lon + 180) / 360) * WIDTH * 10) / 10, y: Math.round(y * 10) / 10 };
 }
 
+const names = new Intl.DisplayNames(["en"], { type: "region" });
+
+/** "Montréal, Canada"; the city alone when its country isn't known. */
+export function label({ city, country }: { city: string; country: string }) {
+  if (!/^[A-Z]{2}$/.test(country)) return city;
+  const name = names.of(country);
+  return name && name !== country ? `${city}, ${name}` : city;
+}
+
+/** The place whose dot is nearest to a point of the map, when one is within `reach`.
+    Of two at the same distance, the first. */
+export function nearest<P extends { lat: number; lon: number }>(list: P[], at: { x: number; y: number }, reach: number): P | null {
+  let found: P | null = null;
+  let best = reach;
+  for (const p of list) {
+    const { x, y } = spot(p);
+    const far = Math.hypot(x - at.x, y - at.y);
+    if (far < best || (!found && far === best)) [found, best] = [p, far];
+  }
+  return found;
+}
+
 /** The land, as one path of dots: each a line of no length with round ends. */
 export const landPath = () =>
   LAND.rows.map((row, r) => row.map((c) => `M${(c + 0.5) * LAND.step} ${(r + 0.5) * LAND.step}h0`).join("")).join("");
