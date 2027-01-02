@@ -2,13 +2,16 @@
 
 import { type PointerEvent, useEffect, useState } from "react";
 
-import { HEIGHT, WIDTH, countries, isNew, label, nearest, type Place, spot } from "@/lib/places";
+import { HEIGHT, WIDTH, countries, isNew, label, type Place, spot, under } from "@/lib/places";
 
 const EVERY = 10_000; // ms between two looks for new cities
 
 // How far from a dot its name shows, in pixels of the screen: the dots are small, and a
 // finger isn't.
 const REACH = { mouse: 14, finger: 26 };
+
+const DOT = 5; // a dot's radius, on the map
+const MOST = 8; // names shown at once
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const key = (p: Place) => `${p.city}, ${p.country}`;
@@ -19,7 +22,7 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
   const [you, setYou] = useState<Place | null>(null);
   const [list, setList] = useState(first);
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
-  const [shown, setShown] = useState<Place | null>(null);
+  const [shown, setShown] = useState<Place[]>([]);
 
   useEffect(() => {
     const stop = new AbortController();
@@ -62,11 +65,14 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
     const box = e.currentTarget.getBoundingClientRect();
     const scale = WIDTH / box.width;
     const reach = e.pointerType === "mouse" ? REACH.mouse : REACH.finger;
-    setShown(nearest(you ? [you, ...list] : list, { x: (e.clientX - box.left) * scale, y: (e.clientY - box.top) * scale }, reach * scale));
+    const at = { x: (e.clientX - box.left) * scale, y: (e.clientY - box.top) * scale };
+    // Dots that cover each other's middle are one to the eye. On a phone, so are those
+    // that are four pixels apart.
+    setShown(under(you ? [you, ...list] : list, at, reach * scale, Math.max(DOT, 4 * scale)));
   };
 
   const at = you && spot(you);
-  const name = shown && spot(shown);
+  const name = shown.length > 0 && spot(shown[0]);
   return (
     <div>
       <p className="min-h-16 text-center" aria-live="polite">
@@ -83,11 +89,11 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
           aria-label={`A map of the world with a dot for each city: ${list.map((p) => p.city).join(", ")}`}
-          className={`block w-full ${shown ? "cursor-pointer" : ""}`}
+          className={`block w-full ${name ? "cursor-pointer" : ""}`}
           onPointerMove={point}
           onPointerDown={point}
           // A finger that's lifted leaves too, and the name is still to be read.
-          onPointerLeave={(e) => e.pointerType === "mouse" && setShown(null)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setShown([])}
         >
           <path d={land} className="stroke-muted-foreground/35" strokeWidth="3.6" strokeLinecap="round" fill="none" />
           {list.map((p) => {
@@ -95,7 +101,7 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
             return (
               <g key={key(p)}>
                 {fresh.has(key(p)) && <circle cx={x} cy={y} r="14" className="fill-brand/40 origin-center [transform-box:fill-box] motion-safe:animate-ping" />}
-                <circle cx={x} cy={y} r="5" className="fill-brand" />
+                <circle cx={x} cy={y} r={DOT} className="fill-brand" />
               </g>
             );
           })}
@@ -107,7 +113,7 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
           )}
           {name && <circle cx={name.x} cy={name.y} r="10" className="stroke-brand" strokeWidth="2" fill="none" />}
         </svg>
-        {shown && name && (
+        {name && (
           <span
             className="bg-popover text-popover-foreground pointer-events-none absolute z-10 rounded-sm border px-2 py-1 text-sm font-medium whitespace-nowrap shadow-md"
             style={{
@@ -117,7 +123,12 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
               translate: `${name.x < WIDTH * 0.15 ? "-10%" : name.x > WIDTH * 0.85 ? "-90%" : "-50%"} ${name.y < HEIGHT * 0.15 ? "14px" : "calc(-100% - 14px)"}`,
             }}
           >
-            {label(shown)}
+            {shown.slice(0, MOST).map((p) => (
+              <span key={key(p)} className="block">
+                {label(p)}
+              </span>
+            ))}
+            {shown.length > MOST && <span className="text-muted-foreground block">and {shown.length - MOST} more</span>}
           </span>
         )}
       </div>

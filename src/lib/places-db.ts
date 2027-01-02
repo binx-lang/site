@@ -9,7 +9,7 @@
   answer, the map shows the list of places.json.
 */
 
-import { type Place, places } from "./places";
+import { cityKey, type Place, places } from "./places";
 
 const WAIT = 3_000; // ms for the database to answer
 const FRESH = 10_000; // ms that a server keeps the list before asking again
@@ -41,8 +41,6 @@ async function run(...statements: { sql: string; args?: unknown[] }[]): Promise<
 
 const TABLE = { sql: "create table if not exists places (city text not null, country text not null, lat real not null, lon real not null, visits integer not null default 1, primary key (city, country)) without rowid" };
 
-// "Montreal" in one list is "Montréal" in another: one city.
-const key = (p: Place) => `${p.city}, ${p.country}`.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const rough = (n: number) => Math.round(n * 10) / 10;
 
 let kept: { list: Place[]; at: number } | null = null;
@@ -60,10 +58,10 @@ export async function everyPlace(now = Date.now()): Promise<Place[]> {
     const list = new Map<string, Place>();
     for (const [city, country, lat, lon] of rows) {
       const p = { city: String(city.value), country: String(country.value), lat: Number(lat.value), lon: Number(lon.value) };
-      if (!list.has(key(p))) list.set(key(p), p);
+      if (!list.has(cityKey(p))) list.set(cityKey(p), p);
     }
     // Written by hand, often without accents: the database's names win.
-    for (const p of places) if (!list.has(key(p))) list.set(key(p), p);
+    for (const p of places) if (!list.has(cityKey(p))) list.set(cityKey(p), p);
     kept = { list: [...list.values()], at: now };
   } catch (e) {
     console.error(e instanceof Error ? e.message : "the places' database failed");
@@ -85,7 +83,7 @@ export async function countVisit(p: Place): Promise<void> {
       args: [text(p.city), text(p.country), number(rough(p.lat)), number(rough(p.lon))],
     });
     // A new one is seen at once.
-    if (!kept?.list.some((q) => key(q) === key(p))) kept = null;
+    if (!kept?.list.some((q) => cityKey(q) === cityKey(p))) kept = null;
   } catch (e) {
     console.error(e instanceof Error ? e.message : "the places' database failed");
   }

@@ -33,17 +33,25 @@ export function label({ city, country }: { city: string; country: string }) {
   return name && name !== country ? `${city}, ${name}` : city;
 }
 
-/** The place whose dot is nearest to a point of the map, when one is within `reach`.
-    Of two at the same distance, the first. */
-export function nearest<P extends { lat: number; lon: number }>(list: P[], at: { x: number; y: number }, reach: number): P | null {
-  let found: P | null = null;
-  let best = reach;
+/** The same text for the same city: "Montreal" in one list is "Montréal" in another. */
+export const cityKey = ({ city, country }: { city: string; country: string }) => `${city}, ${country}`.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** The places under a point of the map: the one whose dot is nearest, when it's within
+    `reach`, and then those within `together` of it, which look like the same dot. Each
+    city once, the nearest first. */
+export function under<P extends Place>(list: P[], at: { x: number; y: number }, reach: number, together: number): P[] {
+  const far = (p: P, from: { x: number; y: number }) => Math.hypot(spot(p).x - from.x, spot(p).y - from.y);
+  let first: P | null = null;
+  let best = Infinity;
   for (const p of list) {
-    const { x, y } = spot(p);
-    const far = Math.hypot(x - at.x, y - at.y);
-    if (far < best || (!found && far === best)) [found, best] = [p, far];
+    const d = far(p, at);
+    if (d <= reach && d < best) [first, best] = [p, d];
   }
-  return found;
+  if (!first) return [];
+  const dot = spot(first);
+  const same = list.filter((p) => far(p, dot) <= together).sort((a, b) => far(a, dot) - far(b, dot));
+  const seen = new Set<string>();
+  return [first, ...same].filter((p) => !seen.has(cityKey(p)) && seen.add(cityKey(p)));
 }
 
 /** The land, as one path of dots: each a line of no length with round ends. */

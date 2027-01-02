@@ -10,7 +10,7 @@ registerHooks({
   load: (url: string, context: object, next: (url: string, context: object) => unknown) =>
     url.endsWith(".json") ? { format: "module", shortCircuit: true, source: `export default ${readFileSync(new URL(url), "utf8")}` } : next(url, context),
 });
-const { HEIGHT, WIDTH, countries, here, isNew, label, landPath, nearest, places, spot } = await import("./places");
+const { HEIGHT, WIDTH, countries, here, isNew, label, landPath, places, spot, under } = await import("./places");
 
 const from = (city: string, latitude: string, longitude: string) =>
   here(new Headers({ "x-vercel-ip-city": city, "x-vercel-ip-country": "CA", "x-vercel-ip-latitude": latitude, "x-vercel-ip-longitude": longitude }));
@@ -52,17 +52,21 @@ test("a dot's name is its city and its country", () => {
   for (const country of ["", "QX", "ca", "CAN", "<b>"]) assert.equal(label({ city: "Laval", country }), "Laval");
 });
 
-test("the dot nearest to the mouse is the one that says its name", () => {
-  const montreal = { city: "Montréal", country: "CA", lat: 45.5, lon: -73.6 };
-  const quebec = { city: "Québec", country: "CA", lat: 46.8, lon: -71.2 };
+test("the dot under the mouse says the names of all its cities", () => {
+  const city = (city: string, lat: number, lon: number, country = "CA") => ({ city, country, lat, lon });
+  const [montreal, laval, quebec] = [city("Montréal", 45.5, -73.6), city("Laval", 45.6, -73.7), city("Québec", 46.8, -71.2)];
+  const all = [quebec, laval, montreal];
+  const names = (list: typeof all, at: { lat: number; lon: number }, reach = 20, together = 5) => under(list, spot(at), reach, together).map((p) => p.city);
+  assert.deepEqual(names(all, montreal), ["Montréal", "Laval"]);
+  assert.deepEqual(names(all, laval), ["Laval", "Montréal"]);
+  // Another dot, though it's within reach of the mouse.
+  assert.deepEqual(names(all, quebec), ["Québec"]);
+  // On a phone the three are one dot.
+  assert.deepEqual(names(all, montreal, 76, 12), ["Montréal", "Laval", "Québec"]);
+  // One's own dot, and a name without its accent, are the same city. Another country's isn't.
+  assert.deepEqual(names([{ ...montreal }, city("Montreal", 45.5, -73.6), city("Montréal", 45.5, -73.6, "FR")], montreal), ["Montréal", "Montréal"]);
   const { x, y } = spot(montreal);
-  assert.equal(nearest([quebec, montreal], { x, y }, 20), montreal);
-  assert.equal(nearest([montreal, quebec], spot(quebec), 20), quebec);
-  // At the edge of the reach, and past it.
-  assert.equal(nearest([montreal], { x: x - 5, y }, 5.01), montreal);
-  assert.equal(nearest([montreal], { x: x - 6, y }, 5), null);
-  assert.equal(nearest([], { x, y }, 20), null);
-  // One's own dot comes first in the list, and lies on its city's.
-  const you = { ...montreal };
-  assert.equal(nearest([you, montreal], { x, y }, 20), you);
+  assert.equal(under([montreal], { x: x - 5, y }, 5.01, 5).length, 1);
+  assert.equal(under([montreal], { x: x - 6, y }, 5, 5).length, 0);
+  assert.deepEqual(under([], { x, y }, 20, 5), []);
 });
