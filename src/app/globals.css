@@ -2712,3 +2712,19 @@ a.home-card:hover {
     }
   }
 }
+
+/* The city that the header greets comes in from below (components/places-link.tsx). */
+.places-hello {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .places-hello {
+    animation: places-hello 400ms ease-out;
+  }
+}
+@keyframes places-hello {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}

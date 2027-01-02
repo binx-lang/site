@@ -6,7 +6,7 @@ import { PlacesMap } from "@/components/places-map";
 import { landPath } from "@/lib/places";
 import { everyPlace } from "@/lib/places-db";
 
-export const metadata: Metadata = { title: "Places", description: "The cities that people visited BinX from.", robots: { index: false } };
+export const metadata: Metadata = { title: "Places", description: "The cities that people visited BinX from." };
 
 // The list as it is when somebody opens the page, not when the site was built.
 export const dynamic = "force-dynamic";

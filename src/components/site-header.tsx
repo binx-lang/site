@@ -8,6 +8,7 @@ import { usePalette } from "@/components/command-palette";
 import { GitHubMark } from "@/components/github-mark";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
+import { PlacesLink } from "@/components/places-link";
 import { ThemeMenu } from "@/components/theme-menu";
 import { HEADER_SECTIONS, REPOSITORY } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,7 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="ms-auto flex items-center gap-1">
+          <PlacesLink />
           <button
             type="button"
             onClick={palette.open}
