@@ -8,40 +8,25 @@ import { useEffect, useState } from "react";
 import type { Place } from "@/lib/places";
 import { cn } from "@/lib/utils";
 
-const EACH = 4_000; // ms that a city is greeted
-
-/** The way to the map of /places: says hello to the cities that people visit from, one
-    after the other. Where there's no room, a globe with the same light. */
+/** The way to the map of /places: says hello to the city that the visitor comes from, or
+    to the world. Where there's no room, a globe with the same light. */
 export function PlacesLink() {
   const active = usePathname() === "/places";
-  const [cities, setCities] = useState<string[]>([]);
-  const [turn, setTurn] = useState(0);
+  const [city, setCity] = useState("");
 
   useEffect(() => {
-    // Nobody sees the names on a small screen, or wants them to change with less motion.
-    if (!window.matchMedia("(min-width: 80rem) and (prefers-reduced-motion: no-preference)").matches) return;
+    // Nobody sees the name on a small screen.
+    if (!window.matchMedia("(min-width: 80rem)").matches) return;
     const stop = new AbortController();
-    fetch("/places/list", { signal: stop.signal })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((list: Place[]) => {
-        // Not the same one first on every page.
-        const from = Math.floor(Math.random() * list.length);
-        setCities([...list.slice(from), ...list.slice(0, from)].map((p) => p.city));
-      })
+    // Only asks: a city is put on the map elsewhere (lib/statistics.ts).
+    fetch("/places/here", { signal: stop.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((here: Place | null) => setCity(here?.city ?? ""))
       // It greets the world then.
       .catch(() => {});
     return () => stop.abort();
   }, []);
 
-  useEffect(() => {
-    if (cities.length === 0) return;
-    const timer = setInterval(() => !document.hidden && setTurn((n) => n + 1), EACH);
-    return () => clearInterval(timer);
-  }, [cities]);
-
-  // The world, and then each city.
-  const at = turn % (cities.length + 1);
-  const name = at === 0 ? "world" : cities[at - 1];
   return (
     <Link
       href="/places"
@@ -60,8 +45,8 @@ export function PlacesLink() {
       </span>
       <span className="hidden max-w-52 truncate xl:block" aria-hidden="true">
         Hello,{" "}
-        <span key={turn} className="places-hello text-foreground font-medium">
-          {name}
+        <span key={city} className="places-hello text-foreground font-medium">
+          {city || "world"}
         </span>
       </span>
     </Link>
