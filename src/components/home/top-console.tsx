@@ -11,14 +11,16 @@ const SECOND = 1000; // binx top draws its screen again every second
  * `binx top` at work: somebody types the command in an empty console, and from there on time
  * goes forward, for as long as somebody watches. It looks at a café's shop that has just
  * opened, whose payment service stops for a while; the shop is worked out here, in the
- * browser (top-shop.ts). The sentences beside it follow, and lead to their moment when
- * clicked. It waits while it isn't on screen; with reduced motion it stands still.
+ * browser (top-shop.ts). The sentences beside it follow; a click on one points at its
+ * line, whatever the time is, and another click lets them follow again. It waits while it isn't on screen; with reduced motion it stands still.
  */
 export function TopConsole() {
   const shop = useRef<Shop | null>(null);
   // What it shows: nothing yet while the command is being typed.
   const [shown, setShown] = useState<{ screen: string[]; moment: number } | null>(null);
   const [typed, setTyped] = useState(0);
+  // The sentence that was clicked: its line is pointed at, and time goes on.
+  const [chosen, setChosen] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [visible, setVisible] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -73,9 +75,12 @@ export function TopConsole() {
 
   const again = () => {
     setShown(null);
+    setChosen(null);
     setTyped(0);
     setPlaying(true);
   };
+
+  const spoken = chosen ?? shown?.moment ?? 0;
 
   return (
     <div className="home-top" data-reveal="">
@@ -101,7 +106,7 @@ export function TopConsole() {
         <div ref={box} className="home-terminal-body home-top-screen" aria-hidden="true">
           {Array.from({ length: ROWS }, (_, i) =>
             shown ? (
-              <p key={i} data-look={looked(shown.screen[i], shown.moment) ? "" : undefined}>
+              <p key={i} data-look={looked(shown.screen[i], spoken, chosen !== null) ? "" : undefined}>
                 {shown.screen[i]}
               </p>
             ) : (
@@ -121,7 +126,7 @@ export function TopConsole() {
       <ol className="home-top-story">
         {MOMENTS.map((m, i) => (
           <li key={m.name}>
-            <button type="button" aria-current={i === (shown?.moment ?? 0) ? "step" : undefined} onClick={() => goTo(i)}>
+            <button type="button" aria-current={i === spoken ? "step" : undefined} aria-pressed={i === chosen} onClick={() => setChosen(i === chosen ? null : i)}>
               <strong>{m.name}</strong>
               <span>{m.text}</span>
             </button>
@@ -132,5 +137,5 @@ export function TopConsole() {
   );
 }
 
-// The line that the sentence speaks of. (Not when every receipt has been sent.)
-const looked = (line: string, moment: number) => MOMENTS[moment].line.test(line) && !/^receipts +0 /.test(line);
+// The line that the sentence speaks of. (By itself not when every receipt has been sent.)
+const looked = (line: string, moment: number, clicked: boolean) => MOMENTS[moment].line.test(line) && (clicked || !/^receipts +0 /.test(line));
