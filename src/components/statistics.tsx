@@ -28,7 +28,7 @@ export function Statistics({ titles }: { titles: Record<string, string> }) {
     >
       <p className="font-medium">Helping us make this site better</p>
       <p className="text-muted-foreground mt-1 text-sm">
-        We count visits to learn what people look for here. Only the basics: no names, no emails, no ads, and nothing is sold. More on our{" "}
+        We count visits to learn what people look for here. No names, no ads, and nothing is sold. More on our{" "}
         <Link href="/privacy" className={link}>
           privacy page
         </Link>
