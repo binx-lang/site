@@ -47,7 +47,7 @@ test("a new city is kept once, roughly, and everybody sees it", async () => {
   await countVisit(quebec);
   await countVisit(quebec);
   const list = await everyPlace();
-  assert.deepEqual(list.at(-1), { city: "Quebec", country: "CA", lat: 46.8, lon: -71.2 });
+  assert.deepEqual(list[0], { city: "Quebec", country: "CA", lat: 46.8, lon: -71.2 });
   assert.equal(list.length, places.length + 1);
   assert.deepEqual(asked[0], { url: "https://places.example.test/v2/pipeline", token: "Bearer a-test-token" });
 });
@@ -59,6 +59,16 @@ test("the visits from each city are counted, and shown to nobody", async () => {
   await countVisit(places[0]);
   assert.deepEqual(visits(), { [places[0].city]: 1, Quebec: 5 });
   for (const p of await everyPlace()) assert.deepEqual(Object.keys(p).sort(), ["city", "country", "lat", "lon"]);
+});
+
+test("a city with an accent and without is one dot", async () => {
+  assert.equal(places[0].city, "Montreal");
+  await countVisit({ city: "Montréal", country: "CA", lat: 45.4876, lon: -73.6045 });
+  await countVisit({ city: "Québec", country: "CA", lat: 46.8, lon: -71.2 });
+  assert.deepEqual((await everyPlace()).map((p) => p.city).sort(), ["Montréal", "Québec"]);
+  // The same name in another country is another city.
+  await countVisit({ city: "Montreal", country: "FR", lat: 43.2, lon: 2.1 });
+  assert.equal((await everyPlace()).length, 3);
 });
 
 test("nothing else is kept: no day, no address", async () => {
@@ -80,7 +90,7 @@ test("a city's name is only ever a value", async () => {
   const odd = { ...quebec, city: "x', 'y', 0, 0); drop table places; --" };
   await countVisit(odd);
   await countVisit(quebec);
-  assert.deepEqual((await everyPlace()).slice(places.length).map((p) => p.city).sort(), ["Quebec", odd.city].sort());
+  assert.deepEqual((await everyPlace()).slice(0, 2).map((p) => p.city).sort(), ["Quebec", odd.city].sort());
 });
 
 test("a city without a country isn't kept", async () => {

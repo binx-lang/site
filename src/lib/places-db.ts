@@ -41,7 +41,8 @@ async function run(...statements: { sql: string; args?: unknown[] }[]): Promise<
 
 const TABLE = { sql: "create table if not exists places (city text not null, country text not null, lat real not null, lon real not null, visits integer not null default 1, primary key (city, country)) without rowid" };
 
-const key = (p: Place) => `${p.city}, ${p.country}`;
+// "Montreal" in one list is "Montréal" in another: one city.
+const key = (p: Place) => `${p.city}, ${p.country}`.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const rough = (n: number) => Math.round(n * 10) / 10;
 
 let kept: { list: Place[]; at: number } | null = null;
@@ -56,11 +57,13 @@ export async function everyPlace(now = Date.now()): Promise<Place[]> {
   if (kept && now - kept.at < FRESH) return kept.list;
   try {
     const rows = await run(TABLE, { sql: `select city, country, lat, lon from places limit ${MOST}` });
-    const list = new Map(places.map((p) => [key(p), p]));
+    const list = new Map<string, Place>();
     for (const [city, country, lat, lon] of rows) {
       const p = { city: String(city.value), country: String(country.value), lat: Number(lat.value), lon: Number(lon.value) };
       if (!list.has(key(p))) list.set(key(p), p);
     }
+    // Written by hand, often without accents: the database's names win.
+    for (const p of places) if (!list.has(key(p))) list.set(key(p), p);
     kept = { list: [...list.values()], at: now };
   } catch (e) {
     console.error(e instanceof Error ? e.message : "the places' database failed");
