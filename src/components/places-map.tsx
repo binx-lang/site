@@ -88,7 +88,7 @@ export function PlacesMap({ land, first }: { land: string; first: Place[] }) {
       </svg>
       <p className="text-muted-foreground mx-auto mt-8 max-w-2xl text-center text-sm">
         {count(list.length, "city", "cities")} in {count(countries(list), "country", "countries")} so far, and new ones show up as people arrive. A city is
-        guessed from the connection, so it may be a town away. We keep its name and nothing about who was there or when.
+        guessed from the connection, so it may be a town away. We keep nothing about who was there or when.
       </p>
     </div>
   );

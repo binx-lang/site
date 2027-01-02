@@ -1,8 +1,9 @@
 /*
   The cities of the map, kept in a small SQLite database at Turso and asked over
   HTTP, so that nothing has to be installed. One row for each city: its name, its
-  country and where it is, to about ten kilometres. Nothing about who was there, when,
-  or how often.
+  country, where it is, to about ten kilometres, and how many times the site was opened
+  from there. Nothing about who was there or when. The number is kept for later: no page
+  shows it, and the map's list doesn't have it.
 
   Without the two settings (on our own computers), or when the database doesn't
   answer, the map shows the list of places.json.
@@ -38,7 +39,7 @@ async function run(...statements: { sql: string; args?: unknown[] }[]): Promise<
   return results[statements.length - 1].response?.result?.rows ?? [];
 }
 
-const TABLE = { sql: "create table if not exists places (city text not null, country text not null, lat real not null, lon real not null, primary key (city, country)) without rowid" };
+const TABLE = { sql: "create table if not exists places (city text not null, country text not null, lat real not null, lon real not null, visits integer not null default 1, primary key (city, country)) without rowid" };
 
 const key = (p: Place) => `${p.city}, ${p.country}`;
 const rough = (n: number) => Math.round(n * 10) / 10;
@@ -69,17 +70,19 @@ export async function everyPlace(now = Date.now()): Promise<Place[]> {
   return kept.list;
 }
 
-/** Keeps a city that isn't on the map yet. */
-export async function keepPlace(p: Place): Promise<void> {
+/** Counts a visit from a city, and puts it on the map when it isn't there yet. */
+export async function countVisit(p: Place): Promise<void> {
   const { url, token } = settings();
   if (!url || !token || !/^[A-Z]{2}$/.test(p.country)) return;
-  if ((await everyPlace()).some((q) => key(q) === key(p))) return;
   try {
     await run(TABLE, {
-      sql: `insert into places (city, country, lat, lon) select ?, ?, ?, ? where (select count(*) from places) < ${MOST} on conflict do nothing`,
+      sql: `insert into places (city, country, lat, lon) select ?1, ?2, ?3, ?4
+        where exists (select 1 from places where city = ?1 and country = ?2) or (select count(*) from places) < ${MOST}
+        on conflict do update set visits = visits + 1`,
       args: [text(p.city), text(p.country), number(rough(p.lat)), number(rough(p.lon))],
     });
-    kept = null;
+    // A new one is seen at once.
+    if (!kept?.list.some((q) => key(q) === key(p))) kept = null;
   } catch (e) {
     console.error(e instanceof Error ? e.message : "the places' database failed");
   }

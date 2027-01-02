@@ -13,7 +13,7 @@ registerHooks({
   load: (url: string, context: object, next: (url: string, context: object) => unknown) =>
     url.endsWith(".json") ? { format: "module", shortCircuit: true, source: `export default ${readFileSync(new URL(url), "utf8")}` } : next(url, context),
 });
-const { everyPlace, forget, keepPlace } = await import("./places-db");
+const { MOST, countVisit, everyPlace, forget } = await import("./places-db");
 const { places } = await import("./places");
 
 const quebec = { city: "Quebec", country: "CA", lat: 46.8139, lon: -71.2082 };
@@ -44,31 +44,48 @@ beforeEach(() => {
 });
 
 test("a new city is kept once, roughly, and everybody sees it", async () => {
-  await keepPlace(quebec);
-  await keepPlace(quebec);
+  await countVisit(quebec);
+  await countVisit(quebec);
   const list = await everyPlace();
   assert.deepEqual(list.at(-1), { city: "Quebec", country: "CA", lat: 46.8, lon: -71.2 });
   assert.equal(list.length, places.length + 1);
   assert.deepEqual(asked[0], { url: "https://places.example.test/v2/pipeline", token: "Bearer a-test-token" });
 });
 
-test("nothing is kept beside the city: no day, no address, no count", async () => {
-  await keepPlace(quebec);
+const visits = () => Object.fromEntries((db.prepare("select city, visits from places").all() as { city: string; visits: number }[]).map((r) => [r.city, r.visits]));
+
+test("the visits from each city are counted, and shown to nobody", async () => {
+  for (let i = 0; i < 5; i++) await countVisit(quebec);
+  await countVisit(places[0]);
+  assert.deepEqual(visits(), { [places[0].city]: 1, Quebec: 5 });
+  for (const p of await everyPlace()) assert.deepEqual(Object.keys(p).sort(), ["city", "country", "lat", "lon"]);
+});
+
+test("nothing else is kept: no day, no address", async () => {
+  await countVisit(quebec);
   const columns = db.prepare("select name from pragma_table_info('places')").all() as { name: string }[];
-  assert.deepEqual(columns.map((c) => c.name), ["city", "country", "lat", "lon"]);
+  assert.deepEqual(columns.map((c) => c.name), ["city", "country", "lat", "lon", "visits"]);
+});
+
+test("a full table counts the cities it has, and takes no more", async () => {
+  await countVisit(quebec);
+  db.exec(`with recursive n(i) as (select 1 union all select i + 1 from n where i < ${MOST}) insert into places (city, country, lat, lon) select 'c' || i, 'XX', 0, 0 from n where i < ${MOST}`);
+  await countVisit(quebec);
+  await countVisit({ ...quebec, city: "Laval" });
+  const now = visits();
+  assert.deepEqual([now.Quebec, now.Laval], [2, undefined]);
 });
 
 test("a city's name is only ever a value", async () => {
   const odd = { ...quebec, city: "x', 'y', 0, 0); drop table places; --" };
-  await keepPlace(odd);
-  await keepPlace(quebec);
+  await countVisit(odd);
+  await countVisit(quebec);
   assert.deepEqual((await everyPlace()).slice(places.length).map((p) => p.city).sort(), ["Quebec", odd.city].sort());
 });
 
-test("a city of the list, or one without a country, asks for nothing to be written", async () => {
-  await keepPlace(places[0]);
-  await keepPlace({ ...quebec, country: "" });
-  assert.equal(asked.length, 1);
+test("a city without a country isn't kept", async () => {
+  await countVisit({ ...quebec, country: "" });
+  assert.equal(asked.length, 0);
 });
 
 test("many looks in a row are one question", async () => {
@@ -82,18 +99,18 @@ test("without a database, or with one that fails, the map is there all the same"
   for (const how of ["down", "refuses"] as const) {
     broken = how;
     forget();
-    await keepPlace(quebec);
+    await countVisit(quebec);
     assert.deepEqual(await everyPlace(), places);
   }
   asked = [];
   delete process.env.TURSO_AUTH_TOKEN;
-  await keepPlace(quebec);
+  await countVisit(quebec);
   assert.deepEqual(await everyPlace(), places);
   assert.equal(asked.length, 0);
 });
 
 test("a failure keeps the last list", async () => {
-  await keepPlace(quebec);
+  await countVisit(quebec);
   await everyPlace(1_000_000);
   broken = "down";
   assert.equal((await everyPlace(1_020_000)).length, places.length + 1);

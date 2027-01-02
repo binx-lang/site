@@ -1,5 +1,5 @@
 import { here } from "@/lib/places";
-import { keepPlace } from "@/lib/places-db";
+import { countVisit } from "@/lib/places-db";
 
 export const dynamic = "force-dynamic";
 
@@ -11,11 +11,11 @@ export function GET(req: Request) {
   return Response.json(place ?? example, { headers: { "cache-control": "private, no-store" } });
 }
 
-/** Puts the visitor's city on the map. Sent by our own pages, and only when the visitor's
+/** Counts a visit from the visitor's city, and puts it on the map. Sent by our own pages, and only when the visitor's
     visits are counted (lib/statistics.ts). The city comes from the host, never from
     what was sent. */
 export async function POST(req: Request) {
   const place = here(req.headers);
-  if (place && req.headers.get("sec-fetch-site") === "same-origin") await keepPlace(place);
+  if (place && req.headers.get("sec-fetch-site") === "same-origin") await countVisit(place);
   return new Response(null, { status: 204 });
 }

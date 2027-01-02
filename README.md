@@ -35,7 +35,7 @@ Only `binx-lang.org` counts: a copy of the site or `localhost` never does. What 
 
 ## The map of places
 
-`/places` shows the cities people visited from. They're kept in a SQLite database at Turso (`src/lib/places-db.ts`), with two settings that only the host has: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Without them the map shows `src/lib/places.json`. That file is also where cities are added by hand. To take a city off the map: `delete from places where city = '...'`.
+`/places` shows the cities people visited from. They're kept, with the number of visits from each (`visits`, shown nowhere), in a SQLite database at Turso (`src/lib/places-db.ts`), with two settings that only the host has: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Without them the map shows `src/lib/places.json`. That file is also where cities are added by hand. To take a city off the map: `delete from places where city = '...'`.
 
 ## License
 
