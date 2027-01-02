@@ -14,6 +14,9 @@ const chrome = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/M
 const font = readFileSync(path.join(site, "src/app/fonts/PlusJakartaSans-latin.woff2")).toString("base64");
 const safe = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// The cat's head, in one piece: the logo's own shape.
+const head = readFileSync(path.join(site, "src/app/icon.svg"), "utf8").match(/<path d="([^"]+)" fill="#ffffff"/)[1];
+
 // 1200 by 630: what every one of those apps asks for.
 const page = ({ small, title, text }) => `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Jakarta; src: url(data:font/woff2;base64,${font}); font-weight: 200 800; }
@@ -31,9 +34,7 @@ svg { position: absolute; right: 0; bottom: 0; }
   <circle cx="250" cy="318" r="196" fill="#dfe3ff"/>
   <g transform="translate(-14 128) scale(16.5)">
     <g fill="#0d0d0f">
-      <path d="M7.6 14.2 7.9 6.4c.05-.72.87-1.07 1.42-.6l4.5 3.8Z"/>
-      <path d="M24.4 14.2 24.1 6.4c-.05-.72-.87-1.07-1.42-.6l-4.5 3.8Z"/>
-      <ellipse cx="16" cy="18.4" rx="9.8" ry="8.5"/>
+      <path d="${head}"/>
       <path d="M4.2 34c0-7.5 4.6-11 11.8-11s11.8 3.5 11.8 11Z"/>
     </g>
     <ellipse cx="12.4" cy="18.2" rx="1.45" ry="2.1" fill="#8e9dff"/>
