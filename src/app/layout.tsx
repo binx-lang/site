@@ -9,6 +9,7 @@ import { Statistics } from "@/components/statistics";
 import { ThemeProvider } from "@/components/theme-provider";
 import { HOME_TITLE, pageTitles, TITLE_END } from "@/lib/page-titles";
 import { paletteIndex } from "@/lib/palette-index";
+import { SHARE_IMAGE } from "@/lib/share";
 
 import "./globals.css";
 
@@ -23,6 +24,10 @@ export const metadata: Metadata = {
   title: { default: HOME_TITLE, template: `%s${TITLE_END}` },
   description:
     "BinX is a language that's a pleasure to write, with the power to run millions of processes in very little memory. No garbage collector, no null, and one small file to deploy.",
+  // What other apps show when somebody shares a link: each page's own title and
+  // description, with this picture (scripts/share-images.mjs makes it).
+  openGraph: { type: "website", siteName: "BinX", locale: "en", url: "./", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

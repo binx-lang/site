@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { HomeMotion } from "@/components/home/motion";
 import { articles, dayText } from "@/lib/blog";
 import { renderMarkdown } from "@/lib/markdown";
+import { articleImage } from "@/lib/share";
 
 // Made with the site: an address that isn't an article's is a 404.
 export const dynamicParams = false;
@@ -16,7 +17,7 @@ const find = async (slug: string) => (await articles()).find((a) => a.slug === s
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const a = await find((await params).slug);
   if (!a) return {};
-  return { title: a.title, description: a.summary, robots: { index: false }, openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.day } };
+  return { title: a.title, description: a.summary, robots: { index: false }, openGraph: { type: "article", siteName: "BinX", locale: "en", url: `/blog/${a.slug}`, title: a.title, description: a.summary, publishedTime: a.day, images: [articleImage(a.slug, a.title)] } };
 }
 
 export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
