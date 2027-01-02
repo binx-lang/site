@@ -26,7 +26,6 @@ declare global {
 }
 
 const listeners = new Set<() => void>();
-let asking = false;
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -49,13 +48,7 @@ export function choice(): Choice {
 }
 
 /** Is the notice on the screen? */
-export const isAsking = () => !!ANALYTICS_ID && (asking || choice() === "told");
-
-/** Shows the notice again, from the privacy page. */
-export function askAgain() {
-  asking = true;
-  changed();
-}
+export const isAsking = () => !!ANALYTICS_ID && choice() === "told";
 
 export function choose(answer: "yes" | "no") {
   const before = choice();
@@ -64,7 +57,6 @@ export function choose(answer: "yes" | "no") {
   } catch {
     // Not kept: nothing is counted either.
   }
-  asking = false;
   changed();
   if (answer === "no" && before !== "no") {
     forget();

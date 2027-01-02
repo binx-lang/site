@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 
-import { askAgain, choice, choose, isAsking, start, subscribe } from "@/lib/statistics";
+import { choice, choose, isAsking, start, subscribe } from "@/lib/statistics";
 
-const CODE = "https://github.com/binx-lang/site/blob/main/src/lib/statistics.ts";
-const button = "hover:bg-accent flex-1 cursor-pointer rounded-sm border px-3 py-2 text-sm font-medium transition-colors";
+const button = "hover:bg-accent mt-3 w-full cursor-pointer rounded-sm border px-3 py-2 text-sm font-medium transition-colors";
 const link = "text-foreground underline underline-offset-2";
 
-/** Says, once, that visits are counted, and lets people turn it off. */
+/** Says, once, that visits are counted, and where to see what. It can be turned off there. */
 export function Statistics({ titles }: { titles: Record<string, string> }) {
   const chosen = useSyncExternalStore(subscribe, choice, () => "no" as const);
   const asking = useSyncExternalStore(subscribe, isAsking, () => false);
@@ -29,24 +28,15 @@ export function Statistics({ titles }: { titles: Record<string, string> }) {
     >
       <p className="font-medium">Helping us make this site better</p>
       <p className="text-muted-foreground mt-1 text-sm">
-        We count visits to learn what people look for here. Only the basics: no names, no emails, no ads, and nothing is sold. You can see{" "}
+        We count visits to learn what people look for here. Only the basics: no names, no emails, no ads, and nothing is sold. More on our{" "}
         <Link href="/privacy" className={link}>
-          what we count
+          privacy page
         </Link>
-        , and{" "}
-        <a href={CODE} target="_blank" rel="noreferrer" className={link}>
-          the code that does it
-        </a>
         .
       </p>
-      <div className="mt-3 flex gap-2">
-        <button type="button" className={button} onClick={() => choose("no")}>
-          Turn it off
-        </button>
-        <button type="button" className={button} onClick={() => choose("yes")}>
-          Sounds good
-        </button>
-      </div>
+      <button type="button" className={button} onClick={() => choose("yes")}>
+        Sounds good
+      </button>
     </section>
   );
 }
@@ -57,8 +47,8 @@ export function StatisticsChoice() {
   return (
     <p className="flex flex-wrap items-center gap-3">
       <strong>{chosen === "no" ? "Your visits aren't counted." : "Your visits are counted."}</strong>
-      <button type="button" className="hover:bg-accent cursor-pointer rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors" onClick={askAgain}>
-        Change it
+      <button type="button" className="hover:bg-accent cursor-pointer rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors" onClick={() => choose(chosen === "no" ? "yes" : "no")}>
+        {chosen === "no" ? "Count my visits" : "Turn it off"}
       </button>
     </p>
   );
