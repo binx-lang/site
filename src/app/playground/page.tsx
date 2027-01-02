@@ -3,11 +3,14 @@ import path from "node:path";
 
 import { Info } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { stop } from "@/components/home/kit";
 import { Playground, type PlaygroundExample } from "@/components/playground/playground";
 import { REPO } from "@/lib/content";
 import { EXAMPLES } from "@/lib/examples";
+
+import binx from "../../../content/version.json";
 
 export const metadata: Metadata = {
   title: "Playground",
@@ -36,7 +39,12 @@ export default async function PlaygroundPage({ searchParams }: PageProps<"/playg
     <main id="main" className="home mx-auto flex w-full max-w-(--page-max) flex-1 flex-col px-(--page-pad) pb-6 lg:h-[calc(100svh-3.5rem)]">
       <header className="home-playground-head">
         <div>
-          <p className="home-launch">Playground</p>
+          <p className="home-launch">
+            Playground <span aria-hidden="true">·</span>{" "}
+            <Link href="/changelog" title="What changed in this version" className="underline-offset-4 hover:underline">
+              BinX {binx.version}
+            </Link>
+          </p>
           <h1 className="home-title mt-2">{stop("Write it. Run it.")}</h1>
         </div>
         <p className="home-body flex max-w-md items-start gap-2">

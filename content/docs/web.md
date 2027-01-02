@@ -122,7 +122,7 @@ What it answers:
 
 **Paths.** `{id}` takes one part of a path, whatever it is, and `{path...}`, at the end, everything that's left. A path with either goes in **single quotes**: in double quotes, `{id}` would put a variable called `id` there. To put a value in a path on purpose, join it, `prefix + '/orders/{id}'`, keep the part with a backslash, `"{prefix}/orders/\{id}"`, or use `group(prefix, orders())`. When a path in double quotes has filled in `{id}` and the function still reads `req.param("id")`, the program doesn't compile. A `/` at the end of an address changes nothing.
 
-**Which one wins.** A fixed path wins over one with `{id}`, whatever the order they're written in: `/orders/new` works even after `/orders/{id}`. With `.in_order()`, the first one written wins. Two routes that would answer exactly the same requests stop the program when it starts, and so does a path that can't work.
+**Which one wins.** A fixed path wins over one with `{id}`, whatever the order they're written in: `/orders/new` works even after `/orders/{id}`. That is among the routes that take the method: with `/login` for a POST and `/{name}` for a GET, `GET /login` is the second one. An address that has routes, and none for the method, gets a `405` that says which it has. With `.in_order()`, the first one written wins. Two routes that would answer exactly the same requests stop the program when it starts, and so does a path that can't work.
 
 **Before and around.** `before` is for a yes or no:
 
@@ -248,12 +248,12 @@ fn add_photo(req: http.Request) -> http.Response! {
 | `req.file(name)` | The file in that field, an `http.Upload?` |
 | `req.files(name)` | Every file in it (`<input type="file" name="photos[]" multiple>`) |
 | `f.data`, `f.size()` | Its `Bytes`, and how many |
-| `f.name`, `f.content_type` | What the visitor's browser says it is. They can say anything: don't decide by them. Folders are already taken off the name |
+| `f.name`, `f.content_type` | What the visitor's browser says it is. They can say anything: don't decide by them. Folders are already taken off the name, letters that aren't UTF-8 become `�`, and a name with nothing left (`..`) is `file` |
 | `f.extension()` | What it really is, by its first bytes: `"jpg"`, `"png"`, `"gif"`, `"webp"`, `"avif"`, `"pdf"`, `"zip"`, `"gz"`, `"mp4"`, `"mp3"`, or `""` |
 | `f.store(folder)` | Writes it under a name nobody can guess, with the right extension, and gives the name |
 | `f.save(path)` | Writes it to exactly this path. Never one made from `f.name` |
 
-A request's body is kept in memory, up to 16 MB, and a form can have 1,000 fields and files. `http.set_limits(http.Limits(max_body: 100_000_000, max_fields: 5_000))` changes both. All bodies together have a limit as well, [`kept`](server-limits.md#web-servers).
+A request's body is kept in memory, up to 16 MB, and of a form the first 1,000 fields and files are read (`validated()` refuses one that has more). `http.set_limits(http.Limits(max_body: 100_000_000, max_fields: 5_000))` changes both. All bodies together have a limit as well, [`kept`](server-limits.md#web-servers).
 
 ## Cookies
 
@@ -291,6 +291,8 @@ Everything the server can see of a request:
 **The `#` part of an address never reaches a server**: browsers keep it. Only JavaScript in the page can send it. `url.parse(text)` reads it from an address you have as text.
 
 **Behind nginx, a load balancer or Cloudflare**, `ip()` is theirs, and `tls()` is none, since they're the ones who connect. They put the visitor's address in a header, like `X-Forwarded-For`. Believe it only when nobody can reach your server around them ([`http.serve_at("127.0.0.1", ...)`](stdlib.md#serving), or a Unix socket with `http.serve_unix`): anyone else can send the same header.
+
+A visitor can write that header too, and most proxies add to what came: `X-Forwarded-For: 1.1.1.1, 203.0.113.7` is what the visitor wrote, and then what your proxy saw. So **count from the right**, one address for each proxy of yours, and never take the first one. The package [`throttle`](https://github.com/binx-packages/throttle#behind-a-proxy) does it: `throttle.address(req, 1)` is the visitor's address behind one proxy. BinX itself believes none of these headers, nor the PROXY protocol: a connection that begins with its line gets a `400`.
 
 **Browsers and bots.** `req.tls()` gives an `http.Tls?`:
 

@@ -69,7 +69,7 @@ fn main() -> ! {
 |---|---|---|---|
 | `silence` | 60 | Seconds that a client may keep the server waiting, for what it sends or for taking what it's sent | Clients have good reasons to be quiet: a chat, a game, a sensor that reports every 10 minutes |
 | `slowest` | 500 | The fewest bytes a second that a client may take, while what it's sent waits for it | Clients have a connection slower than that |
-| `connections` | 10,000 | Connections at once. The next client waits until somebody leaves | You expect more people at the same time, and [the system allows it](#more-connections-than-the-system-allows) |
+| `connections` | 10,000 | Connections at once. The next client waits until somebody leaves, or [gives way](#web-servers) | You expect more people at the same time, and [the system allows it](#more-connections-than-the-system-allows) |
 | `per_visitor` | 100 | Connections at once from one address. One more is closed at once | Many people share one address: an office, a school, a mobile network, [a proxy](#behind-a-proxy) |
 | `private_addresses` | `false` | Whether `per_visitor` counts private addresses too (`127.0.0.1`, `10.x`, `192.168.x`...) | The visitors are in your own network, with no proxy between |
 
@@ -128,7 +128,29 @@ fn main() -> ! {
 
 `connections` is as many as the system allows by itself, and `per_visitor` a quarter of those: a web server often stands behind a service that brings many visitors from few addresses. WebSockets and streamed answers take a place for as long as they're open.
 
-**Uploads have a limit together, too.** The body of a request is kept in memory until your function has answered. One may have 16 MB (`max_body`), and all of them together `kept` bytes: a quarter of the memory of the machine, or of the container. Without that, thirty connections with half an upload each would take half a gigabyte, and a few hundred the whole machine. One visitor gets a quarter of `kept`, and always room for one body, so nobody can use it up alone. Private addresses count like in `per_visitor`: only when `private_addresses` is on.
+**When every place is taken, and somebody waits at the door, one gives way.** Otherwise a stranger with a few addresses could take all the places, for days, and it would cost them almost nothing: a download at 600 bytes a second keeps to `slowest`, and holds hardly any memory. One leaves for each that waits, in this order:
+
+| Who | Why |
+|---|---|
+| A connection that waits for its next request, the longest first | It loses nothing: a browser opens another. One that hasn't asked anything yet gets five seconds |
+| The slowest download or upload, when the server waits for it and it moved less than 8 KB a second (16 times `slowest`) in ten seconds | It would hold the place for longest. Only the last ten seconds count, so a fast beginning doesn't pay for standing still |
+| A download or upload that has just begun, and moved less than that for five seconds | Otherwise somebody could hang up every nine seconds, come back, and never be slow |
+
+With places free, or nobody at the door, nothing happens: a slow phone may take as long as it needs. A download that moves keeps its place, too. (The server sees it move when the client's system says that it has room again, which can be only every megabyte or two. So on a full server, a program that reads slowly on purpose, like a video player, can be taken for one that stands still: allow more `connections`.) One that is cut off ends there: `write` gives `false`, now and from then on, and the client sees a broken download, never one with a part missing in the middle. `slowest: 0` turns the second and the third off. A server of your own (`net.serve`) does the same for its slow clients.
+
+**WebSockets and streamed answers have a share of the places:** three quarters. One that has nothing to say looks just like an honest visitor, so nobody can tell which should leave. With the share, there are always places for short requests. One more gets a `503` with `Retry-After`. If your server does little else, give them more with `streams` (0 is any number):
+
+```
+import http
+
+fn main() -> ! {
+  // A chat: nearly every connection is a WebSocket.
+  http.set_limits(http.Limits(connections: 20_000, streams: 19_000))
+  http.serve(8080, fn(_) => http.text("Bonjour!"))
+}
+```
+
+**Uploads have a limit together, too.** The body of a request is kept in memory until your function has answered. One may have 16 MB (`max_body`), and all of them together `kept` bytes: a quarter of the memory of the machine, or of the container. (A body counts twice while it comes in. When you set `kept` yourself, give it at least twice `max_body`: below that, the largest bodies are refused with a `503`, even one alone.) Without that, thirty connections with half an upload each would take half a gigabyte, and a few hundred the whole machine. One visitor gets a quarter of `kept`, and always room for one body, so nobody can use it up alone. Private addresses count like in `per_visitor`: only when `private_addresses` is on.
 
 Whoever finds no room gets a `503` with a `Retry-After` of 1 to 5 seconds, and can send it again. Bytes count when they arrive, not when they're announced, and twice until the body is put together, because that takes twice the memory for a moment. Raise it for a server that takes many large uploads and does little else:
 
@@ -178,7 +200,8 @@ fn main() -> ! {
 - **One at a time.** Only as many give way as the new client needs, the slowest for its size first.
 - **Nobody gives way to somebody who needs more.** So a big upload can't push out a phone on a slow line. Only a client that hardly moves, less than 8 KB a second (16 times `slowest`), gives way to anybody.
 - **Big uploads don't end each other.** Who moves 32 KB a second or more (64 times `slowest`) gives way only to somebody who needs at most a quarter of that room. Otherwise the last to come would always end the ones before, and none would arrive.
-- **New clients aren't safe either.** For the first second or so, the server doesn't know how fast somebody is. When none of the others can give way, the new one that holds the most does, and only to somebody who needs at most a quarter of that. Otherwise an attacker would hang up and come back all the time, always be new, and keep the room for good.
+- **New clients aren't safe either.** For the first second or so, the server doesn't know how fast somebody is. When none of the others can give way, the new one that holds the most does, and only to somebody who needs at most a quarter of that. Otherwise an attacker would hang up and come back all the time, always be new, and keep the room for good. One that took nothing of its answer for a quarter of a second also gives way to somebody who needs as much as it holds. (What the client's own system takes at the start, often some hundred kilobytes, doesn't help it: the time counts from there.) And somebody who doesn't say how big an upload will be ends no other new one: each looks small while it begins.
+- **Many small ones are still one visitor.** When nobody gives way by the rules above, the address (or the IPv6 site) that holds the most in all gives some back: only when that's more than four times what the new client and its own address would have, and its largest first. What only just began, so that its speed isn't known, goes when its address holds more at all. So somebody can't keep the room with a hundred connections that each hold a little, and a visitor with one upload never loses it this way. It needs the visitors' own addresses: behind a proxy they all have the proxy's, so let the proxy hold slow uploads and downloads (nginx does by itself), or limit each visitor there. From one address, the newest all look the same: somebody may be refused in the middle of a burst, and gets through by asking again.
 
 It protects small requests best. On a slow line, a large upload can still lose its place while the server is full: let the client send it again after `Retry-After`, in smaller parts if you can, or raise `kept`. The program also writes one line a minute to its error output, with the setting's name: that's the reason for the `503`s.
 

@@ -4,7 +4,7 @@
 binx build <file.bx> [-o <output>] [--emit-asm] [--unchecked] [--no-preempt]
 binx run   [--unchecked] [--no-preempt] <file.bx> [program arguments...]
 binx check [--fix [--yes]] <file.bx>
-binx fmt [--check] <files or folders...>
+binx fmt [--check] [files or folders...]
 binx new [none|web|cli|lib] <name>
 binx init [name]
 binx add [--exact] <repository or folder>[@version] [--as name]
@@ -13,6 +13,8 @@ binx update [name]
 binx allow [name]
 binx --version
 ```
+
+`--help` after any command shows this list. **How a command ends:** with 0 when it worked, 1 when it didn't (errors in the code, a test that failed, a file that isn't there), and 2 when it was typed in a way it doesn't know, like an option it doesn't have. So a script can tell a failed check from a mistyped one. `binx run` and `binx guard` end as the program did.
 
 ## `binx build`
 
@@ -32,7 +34,7 @@ binx build app.bx -o bin/server   # chooses the output path
 | `--like-c` | **Experimental.** Everything `--unchecked` and `--no-preempt` do, plus: signed overflow follows C's rule (the optimizer may assume it never happens, so an overflow can do anything, not just give a wrong number), and each process gets one fixed 8 MB stack with no stack checks (running out crashes the program, and a million processes no longer fit in memory). A crash prints what probably happened. See [Which mode to use](#which-mode-to-use). |
 | `--offline` | Never reaches the network: packages come from `vendor/` or the shared store, versions from `binx.lock`, and anything missing is an error naming it, instead of a download. Works with every command (`build`, `run`, `test`, `check`, `toolchain`...); after `binx run`'s program file, `--offline` is the program's own argument. Same as `BINX_OFFLINE=1`, or `"offline": true` in `binx.json`. See [Building offline](packages.md#building-offline---offline). |
 | `--sanitize <list>` | Builds the C runtime so that it's checked while it runs, for testing: `address` (memory errors), `owner` (a value touched by the wrong process), `thread` (data races) and `undefined` (undefined behavior), as `--sanitize address,undefined`. Works with `run`, `test` and `build`, for this computer only (not with `--target`). `address` and `thread` can't be combined. See [Sanitizers](testing.md#sanitizers-checking-the-c-runtime). |
-| `--system-libc` | Linux only. Uses the system's C library instead of building it into the program: a smaller file (about 170 KB instead of 820 KB for a web server), but one that won't start on Alpine or in an empty `scratch` container. See [One file, nothing to install](#one-file-nothing-to-install). |
+| `--system-libc` | Linux only. Uses the system's C library instead of building it into the program: a smaller file (about 580 KB instead of 1.3 MB for a web server), but one that won't start on Alpine or in an empty `scratch` container. See [One file, nothing to install](#one-file-nothing-to-install). |
 | `--strict` | Every check on, ignoring the [`@unchecked` settings](language.md#settings-on-a-function-inline-unchecked-) in the code (for tests and security audits). Can't be combined with `--unchecked`. |
 | `--no-top` | Leaves out what lets [`binx top`](#binx-top) look into the program while it runs (also `"build": {"top": false}` in `binx.json`). Every other build has it: it costs nothing while nobody looks. `--with-top` puts it in a [critical program](critical-mode.md), which doesn't have it by itself |
 | `--no-preempt` | Turns off time slicing: a process runs until it waits (on a channel, the network or a timer) or finishes. Long computations run a little faster, but one busy process can hold its worker thread and delay others on it. Safety checks are unaffected. Good for batch jobs; keep the default for servers. |
@@ -118,11 +120,11 @@ Start with the default and change it only when a measurement says so. Each mode 
 - **`--no-preempt`**: for batch jobs that run, compute and exit: a report, a data conversion, a simulation. Still fully checked. Long loops save the time-slice test on each pass. Don't use it for servers: one slow request could hold up every other connection on its thread.
 - **`--unchecked`**: for trusted number crunching where you have tested the code well and the input can't be chosen by an attacker: matrix math, physics, image or DNA processing on your own data. It makes tight loops faster (up to about 2× on matrix multiplication), but an overflow gives a wrong number silently and a bad index can corrupt memory. Never use it on code that parses input from the network.
 - **`--unchecked --no-preempt`**: the closest to C: offline calculations on trusted data, benchmarks. You accept both risks above.
-- **`--like-c`** (experimental): the same, minus two more safety nets: an overflow may do anything (as in C, not just give a wrong number), and each process has one fixed 8 MB stack. On our benchmarks it measures the same as `--unchecked --no-preempt`, which already ties C (`bench/compute/run.sh` compares both with C, Rust, Go and hand-written assembly). It's there to build on: if a future workload shows a real gap, this is where the fix goes. Use `--unchecked --no-preempt` instead unless you're measuring.
+- **`--like-c`** (experimental): the same, minus two more safety nets: an overflow may do anything (as in C, not just give a wrong number), and each process has one fixed 8 MB stack. On our benchmarks it measures the same as `--unchecked --no-preempt`, which already ties C (`bench/compute.sh` compares both with C, Rust, Go and hand-written assembly). It's there to build on: if a future workload shows a real gap, this is where the fix goes. Use `--unchecked --no-preempt` instead unless you're measuring.
 
 ### What the flags gain, measured
 
-Seconds, best of 7 runs, on an Apple Silicon Mac with nothing else running (`bench/compute/run.sh` runs them all, so you can check on your machine). Lower is better.
+Seconds, best of 7 runs, on an Apple Silicon Mac with nothing else running (`bench/compute.sh` runs them all, so you can check on your machine). Lower is better.
 
 | Benchmark | What it does | Default | `--unchecked --no-preempt` | `--like-c` | C (`-O2`) |
 |---|---|---|---|---|---|
@@ -187,9 +189,9 @@ Flags can come in any order around the file name.
 
 | | What it needs on the computer that runs it | Size (the web server example) |
 |---|---|---|
-| **Linux** (default) | Nothing: the C library is built in, so it runs on any Linux, including Alpine and empty `scratch` containers | about 820 KB |
-| **Linux** with `--system-libc` | The system's C library (`libc`), which standard Linux systems (Ubuntu, Debian, Fedora, Amazon Linux) have, but Alpine and `scratch` don't | about 170 KB |
-| **macOS** | `libSystem`, which every Mac has (Apple requires every program to use it) | about 240 KB |
+| **Linux** (default) | Nothing: the C library is built in, so it runs on any Linux, including Alpine and empty `scratch` containers | about 1.3 MB |
+| **Linux** with `--system-libc` | The system's C library (`libc`), which standard Linux systems (Ubuntu, Debian, Fedora, Amazon Linux) have, but Alpine and `scratch` don't | about 580 KB |
+| **macOS** | `libSystem`, which every Mac has (Apple requires every program to use it) | about 470 KB |
 
 This is what Go does by default. C and Rust need the system's C library unless you ask for a static build (`-static` in C, the musl target in Rust).
 
@@ -197,7 +199,7 @@ This is what Go does by default. C and Rust need the system's C library unless y
 
 **The processor still has to match.** BinX builds for the processor it runs on: ARM64 (Apple Silicon, AWS Graviton, Raspberry Pi 4 and 5) or, on Linux, Intel/AMD (x86-64). For another one, name it: `binx build --target linux-x86_64 server.bx` builds an Intel/AMD Linux program from an Apple Silicon Mac (see [building for another system](#building-for-another-system---target)).
 
-A build takes about a tenth of a second. BinX's runtime (processes, networking, memory) is compiled once and kept in `~/.binx/cache`, so a build only compiles your code and links. The first build after installing or updating BinX, or after a C compiler update, compiles the runtime again, which takes about half a second. Deleting `~/.binx/cache` is always safe.
+A build takes about a tenth of a second. BinX's runtime (processes, networking, memory) is compiled once and kept in `~/.binx/cache`, so a build only compiles your code and links. The first build after installing or updating BinX, or after a C compiler update, compiles the runtime again: BinX says so, and it takes from a few seconds to half a minute, depending on the computer. Deleting `~/.binx/cache` is always safe.
 
 ### Building for another system: `--target`
 
@@ -282,7 +284,7 @@ binx task                     # lists the project's tasks
 binx task test --coverage     # words after the name go at the end of its command
 ```
 
-- **A task is one command, or a list** that runs in order and stops at the first command that fails, with its exit code (`binx task deploy` never copies a build whose checks failed).
+- **A task is one command, or a list** that runs in order and stops at the first command that fails, with its exit code, or 128 and the signal's number when a signal stopped it (`binx task deploy` never copies a build whose checks failed).
 - **`@name` in a list runs another task** there. Tasks that call each other in a circle are an error that names the circle.
 - **Commands run with the system shell** (`sh`) in the project's folder (where `binx.json` is), from any folder inside it, so `&&`, pipes, `$VARS` and `$(...)` work as in a terminal.
 - **`binx` in a task is the same binx** that runs it, even when it isn't on `PATH`. The variable `BINX_TASK` holds the running task's name.
@@ -343,7 +345,7 @@ Type a number or a name; Enter picks `none`. `binx new` alone asks for the name 
 
 Every project also gets a `binx.json` (what `binx init` writes, plus tasks and, for programs, the [sandbox](sandbox.md)), a `README.md` with the commands, and for programs a `.gitignore` for the built executable. The tests pass and the code is formatted from the start, so `binx test` and `binx fmt --check` are green before you change anything.
 
-- **The name** becomes the folder and the package: lowercase letters, digits, `_` or `-`, starting with a letter. In code, `-` becomes `_` (`tax-report` is `import tax_report`).
+- **The name** becomes the folder and the package: lowercase letters, digits, `_` or `-`, starting with a letter. In code, `-` becomes `_` (`tax-report` is `import tax_report`), and capital letters become small ones.
 - **An existing folder** is never touched: `binx new` stops. To add BinX to a folder you have, use `binx init` inside it.
 - **Safe from the start:** a new program runs in the [sandbox](sandbox.md), allowed only what its template needs: `web` may use the network, `none` and `cli` nothing. The day it reads a file, the build says what to add to `binx.json`: `"sandbox": {"read": ["config"]}`. A `lib` has none: the project that uses it decides.
 - `binx new --list` shows the templates.
@@ -658,7 +660,7 @@ This program:
 - **Paste the whole message or a few words of it.** Names in backquotes are yours (a variable, a type), so `` a closure can't change `count` `` finds the entry written with `total`. A leading `error:` is fine.
 - **In your terminal, every error ends with the exact command** to run, on a `= more:` line. Scripts and editors don't get that line.
 - When several entries are close, it shows the best one and lists the others to choose from.
-- `binx explain --list` lists every error, grouped as on the [errors page](errors.md).
+- `binx explain --list` lists the errors it knows, grouped as on the [errors page](errors.md). When none has your message, it says so before it shows the closest one.
 
 ## `binx report`
 
@@ -898,7 +900,7 @@ Formats BinX source files in place, so all code looks the same:
 
 ```sh
 binx fmt app.bx               # one file
-binx fmt .                    # every .bx file in this folder and below
+binx fmt                      # every .bx file in this folder and below
 binx fmt --check src          # change nothing: show the diff, exit 1 if any file needs formatting
 ```
 
@@ -909,7 +911,7 @@ What it changes:
 - **Spacing:** one space around operators (`a + b`, `x -> y`) and after commas and colons (`f(a, b)`, `name: String`). No space inside brackets, before the `(` of a call, around `.` and `..` (`0..10`), after a unary minus (`-x`), or before `?`, `++` and `--`.
 - **Lines:** at most one blank line in a row, none at the start or end of the file, no trailing spaces, and one newline at the end.
 
-What it keeps: your line breaks, your comments (including the gap before a trailing comment, so comments lined up in a column stay lined up), and everything inside strings. The formatter checks its own work: if the result doesn't read as exactly the same program, it changes nothing and reports an error. Folders named `target` and hidden folders are skipped.
+What it keeps: your line breaks, your comments (including the gap before a trailing comment, so comments lined up in a column stay lined up), and everything inside strings. The formatter checks its own work: if the result doesn't read as exactly the same program, it changes nothing and reports an error. Folders named `target`, `vendor` and `node_modules`, hidden folders, and links to folders are skipped.
 
 ## `binx test`
 
@@ -1021,7 +1023,7 @@ If `binx add` fails (a repository it can't reach, a version that doesn't exist),
 |---|---|
 | 0 | Success |
 | 1 | A compile error in your program (printed with file, line and a hint), or a file that couldn't be read or written |
-| 2 | Wrong command-line usage (the usage text is printed) |
+| 2 | Wrong command-line usage: an option or a command that doesn't exist, or a value it can't take (the message says which) |
 
 **From a compiled program:**
 
@@ -1055,7 +1057,7 @@ If `binx add` fails (a repository it can't reach, a version that doesn't exist),
 | Variable | Meaning |
 |---|---|
 | `BINX_SYSTEM_MALLOC=1` | Set when running a compiled program: every allocation goes to the system's `malloc` instead of BinX's small-block pools. Slower; for memory tools such as macOS's `leaks`. |
-| `BINX_WORKERS=N` | Number of worker threads running processes (1 to 256). The default is `"processes": {"cores": N}` in `binx.json`, else the number of CPU cores. `BINX_WORKERS=1` runs everything on one thread, which is handy for checking that a program doesn't depend on parallel timing. |
+| `BINX_WORKERS=N` | Number of worker threads running processes (1 to 256). Anything else stops the program and says so. The default is `"processes": {"cores": N}` in `binx.json`, else the number of CPU cores. `BINX_WORKERS=1` runs everything on one thread, which is handy for checking that a program doesn't depend on parallel timing. |
 | `BINX_SEED=N` | Runs the program the way `binx test --seed N` does: one thread, processes in an order chosen by the seed (the same every time), a virtual clock starting at 2027-01-01 00:00 UTC where sleeps take no real time, and the program's connections to itself on a simulated network. For replaying a race, not for production. See [Races](testing.md#races---seeds-and---seed). |
 | `BINX_FAULTS=list` | With `BINX_SEED`: the faults the simulated network injects, `all`, `none` or a list like `split,reset:10` (delay, split, reset, refuse, stall, each with an optional percentage). See [Network failures](network-faults.md#the-faults). |
 | `BINX_NET=sim` or `real` | With `BINX_SEED`: the simulated network (the default) or the real one. |

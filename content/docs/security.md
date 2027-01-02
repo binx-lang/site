@@ -50,7 +50,7 @@ The compiler leaves out checks it can prove are unnecessary, so safety costs les
 ## Memory safety
 
 - **Automatic memory, no garbage collector.** Values are reference-counted and freed the moment they're no longer used. You never allocate or free memory yourself, so use-after-free and double-free can't happen.
-- **No leaks from cycles.** Values are copied, never shared by reference, so they can't form reference cycles, and channels that hold each other in their messages are [found and freed](memory.md#channels-that-hold-each-other). Every example in the repository passes macOS's `leaks` checker, including programs where processes crash.
+- **No leaks from cycles.** Values are copied, never shared by reference, so they can't form reference cycles, and channels that hold each other in their messages are [found and freed](memory.md#channels-that-hold-each-other). (A shared table put into itself [is the one exception](memory.md#the-guarantees).) Every example in the repository passes macOS's `leaks` checker, including programs where processes crash.
 - **No data races.** Processes share no memory. They communicate through channels and [shared tables](concurrency.md#a-table-that-every-process-reads), which copy what goes in and what comes out.
 - **Bounds-checked lists and strings.** Reading past the end stops the process. It doesn't read neighbouring memory. The exception is lists, and reading bytes, under `--unchecked`.
 - **Sockets and files can't be reached through an old copy.** A connection or file a program holds is a handle, not the system's bare number. The system reuses a closed number for the next connection it opens; a handle carries a generation as well, so an old copy (kept by another process, or used after a crash closed it) fails with "the connection is closed" instead of reading or writing someone else's connection. Closing twice is safe: the second close does nothing (a file's says it's already closed). A number made up by the program is refused the same way.
@@ -61,7 +61,7 @@ TLS (`tls`, and HTTPS with `http.serve_tls`) uses [mbedTLS](https://www.trustedf
 
 The `http` server protects your handler from malformed or oversized input:
 
-- Malformed request lines, headers and `Content-Length` get `400 Bad Request`.
+- Malformed request lines, headers and `Content-Length` get `400 Bad Request`, and so does a request that says twice, or not at all, which site it is for.
 - A request whose end is ambiguous (two different lengths, a length and chunks, a line feed inside a header) gets `400` and its connection closes. Behind a proxy that reads it another way, such a request could otherwise hide a second one inside it (request smuggling).
 - A request head over 64 KB gets `431`, and a body over 16 MB gets `413`.
 - Each connection runs in its own process, so a crash while handling one request never affects the others.
