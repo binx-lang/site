@@ -1268,7 +1268,7 @@
     align-items: center;
   }
 }
-.home-terminal-window .home-top-screen {
+.home-terminal-window .home-terminal-body.home-top-screen {
   padding: 0.9rem clamp(0.9rem, 2vw, 1.4rem) 1rem;
   /* On a phone the numbers that matter fit; the rest scrolls. */
   font-size: clamp(0.58rem, 0.95vw, 0.76rem);
@@ -1276,7 +1276,7 @@
   font-variant-ligatures: none;
   color: oklch(0.84 0 0);
 }
-.home-top-screen p {
+.home-terminal-body.home-top-screen p {
   min-height: 1.42em;
   width: max-content;
   min-width: 100%;
