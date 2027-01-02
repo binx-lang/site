@@ -50,9 +50,8 @@ export default function PrivacyPage() {
           </p>
           </>)}
           {times && (<p>
-            Vercel, the company that hosts this site, also measures how fast pages load{counts && ", and counts the pages that are opened"}. It notes the page, the
-            kind of browser, device and connection, the site that led you here, and the country and city. It uses no cookies, and doesn&apos;t note who you are: what
-            tells one visitor from another changes every day.
+            We also measure how fast pages load, with Vercel, the company that hosts this site. It notes the page, the kind of browser, device and
+            connection, and the country, and not who you are: what tells one visitor from another changes every day.
           </p>)}
 
           <h2>Your dot on the map</h2>

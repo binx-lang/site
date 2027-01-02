@@ -33,7 +33,7 @@ Visitors are told, and can turn it off (`src/lib/statistics.ts`). Beside pages, 
 
 Only `binx-lang.org` counts: a copy of the site or `localhost` never does. What visitors are told is the page `/privacy`.
 
-On Vercel, its Web Analytics counts pages too (`src/components/visits.tsx`), for the same visitors: no cookies, and never what comes after `#` or `?` in an address, but for `utm_...`. It has to be enabled in the project's Analytics tab.
+On Vercel, its Web Analytics counts pages too (`src/components/visits.tsx`): no cookies, and never what comes after `#` or `?` in an address, but for `utm_...`. It has to be enabled in the project's Analytics tab.
 
 ## The map of places
 
