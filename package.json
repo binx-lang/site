@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "next start -p 2999",
     "lint": "eslint",
-    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts src/lib/statistics-off.test.ts src/lib/blog.test.ts src/lib/places.test.ts src/lib/places-db.test.ts src/lib/share.test.ts",
+    "test": "node --experimental-transform-types --no-warnings --test src/components/cat/commands.test.ts src/lib/statistics.test.ts src/lib/statistics-off.test.ts src/lib/blog.test.ts src/lib/places.test.ts src/lib/places-db.test.ts src/lib/share.test.ts src/lib/visit-address.test.ts",
     "check:code": "node scripts/check-code.mjs"
   },
   "dependencies": {
@@ -27,6 +27,7 @@
     "@shikijs/rehype": "^4.6.1",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
     "codemirror": "^6.0.2",

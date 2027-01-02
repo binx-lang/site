@@ -33,6 +33,8 @@ Visitors are told, and can turn it off (`src/lib/statistics.ts`). Beside pages, 
 
 Only `binx-lang.org` counts: a copy of the site or `localhost` never does. What visitors are told is the page `/privacy`.
 
+On Vercel, its Web Analytics counts pages too (`src/components/visits.tsx`): no cookies, and never what comes after `#` or `?` in an address, but for `utm_...`. It has to be enabled in the project's Analytics tab.
+
 ## The map of places
 
 `/places` shows the cities people visited from. They're kept, with the number of visits from each (`visits`, shown nowhere), in a SQLite database at Turso (`src/lib/places-db.ts`), with two settings that only the host has: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Without them the map shows `src/lib/places.json`. That file is also where cities are added by hand. To take a city off the map: `delete from places where city = '...'`.
