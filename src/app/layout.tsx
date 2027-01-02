@@ -5,6 +5,7 @@ import { CommandPalette } from "@/components/command-palette";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Speed } from "@/components/speed";
+import { Visits } from "@/components/visits";
 import { Statistics } from "@/components/statistics";
 import { ThemeProvider } from "@/components/theme-provider";
 import { HOME_TITLE, pageTitles, TITLE_END } from "@/lib/page-titles";
@@ -47,7 +48,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <SiteFooter />
             <Statistics titles={titles} />
             {/* Only where Vercel builds the site: elsewhere its script isn't there. */}
-            {process.env.VERCEL && <Speed />}
+            {process.env.VERCEL && (
+              <>
+                <Speed />
+                <Visits />
+              </>
+            )}
           </CommandPalette>
         </ThemeProvider>
       </body>
