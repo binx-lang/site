@@ -300,10 +300,10 @@
   transform: scaleY(0.1);
 }
 .binx-cat .binx-ear-r {
-  transform-origin: 40% 100%;
+  transform-origin: 57% 75%;
 }
 .binx-cat .binx-ear-l {
-  transform-origin: 60% 100%;
+  transform-origin: 43% 75%;
 }
 .binx-cat-live .binx-ear-r {
   animation: binx-twitch 9s ease-in-out 3s infinite;

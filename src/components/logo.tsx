@@ -82,10 +82,10 @@ export function LogoMark({ className, playful = true }: { className?: string; pl
   return (
     <svg ref={svgRef} viewBox="0 0 32 32" aria-hidden="true" className={cn("binx-cat size-7 shrink-0 overflow-visible", live && "binx-cat-live", className)}>
       <rect width="32" height="32" rx="8" className="fill-foreground" />
-      {/* The ears reach into the head, so that no gap shows between them. */}
+      {/* The ears reach deep into the head, so that no gap shows, also while they twitch. */}
       <g className="fill-background">
-        <path className="binx-ear-l" d="M7.6 14.2 7.9 6.4c.05-.72.87-1.07 1.42-.6l5.2 4.39Z" />
-        <path className="binx-ear-r" d="M24.4 14.2 24.1 6.4c-.05-.72-.87-1.07-1.42-.6l-5.2 4.39Z" />
+        <path className="binx-ear-l" d="M7.6 14.2 7.9 6.4c.05-.72.87-1.07 1.42-.6l6.8 5.74L9 17Z" />
+        <path className="binx-ear-r" d="M24.4 14.2 24.1 6.4c-.05-.72-.87-1.07-1.42-.6l-6.8 5.74L23 17Z" />
         <ellipse cx="16" cy="18.4" rx="9.8" ry="8.5" />
       </g>
       {/* Open eyes (follow the pointer, blink) */}
