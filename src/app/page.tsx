@@ -13,7 +13,8 @@ import { HomeMotion } from "@/components/home/motion";
 import { PackagePicker, type PackageSample } from "@/components/home/package-picker";
 import { Story } from "@/components/home/story";
 import { TopConsole } from "@/components/home/top-console";
-import topFrames from "@/components/home/top-frames.json";
+import topStart from "@/components/home/top-start.json";
+import type { Change } from "@/components/home/top-story";
 import { Terminal } from "@/components/home/terminal";
 import { LogoMark } from "@/components/logo";
 import { highlight } from "@/lib/markdown";
@@ -1059,9 +1060,9 @@ export default async function Home() {
             </h2>
             <p className="home-sub">Things go wrong in production. BinX keeps them small, visible and repeatable.</p>
           </header>
-          <TopConsole frames={topFrames} />
+          <TopConsole start={topStart as Change[]} />
           <p className="home-top-note">
-            A real run, second by second. <code>binx top</code> comes with BinX and looks into any program you build, while it runs.{" "}
+            A real run, second by second. The command <code>binx top</code> comes with BinX and looks into any program you build, while it runs.{" "}
             <Link href="/docs/cli#binx-top" className="home-link">
               All it can show
             </Link>

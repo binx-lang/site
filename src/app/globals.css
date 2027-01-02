@@ -1286,15 +1286,19 @@
   background: oklch(0.72 0.12 265 / 28%);
   box-shadow: -0.5rem 0 0 oklch(0.72 0.12 265 / 28%), 0.5rem 0 0 oklch(0.72 0.12 265 / 28%);
 }
-.home-top-play {
+.home-top-keys {
   margin-inline-start: auto;
+  display: flex;
+  gap: 0.25rem;
+}
+.home-top-keys button {
   padding: 0.15rem 0.6rem;
   border-radius: 0.3rem;
   font-size: 0.75rem;
   color: oklch(0.82 0 0);
   cursor: pointer;
 }
-.home-top-play:hover {
+.home-top-keys button:hover {
   background: oklch(1 0 0 / 10%);
 }
 .home-top-story button {
@@ -1338,6 +1342,16 @@
   .home-top-story li:not(:has([aria-current])) {
     visibility: hidden;
   }
+}
+.home-top-note code {
+  padding: 0.12em 0.4em;
+  border-radius: 0.3rem;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  font-size: 0.9em;
+  font-weight: 500;
+  color: var(--foreground);
+  white-space: nowrap;
 }
 .home-top-note {
   margin: 1.75rem auto 0;

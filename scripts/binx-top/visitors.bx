@@ -40,5 +40,5 @@ fn main() {
   for n in 0..1_200 {
     spawn visitor(n, a, b)
   }
-  time.sleep(600_000)
+  time.sleep(3_600_000)
 }

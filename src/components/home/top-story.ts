@@ -4,7 +4,7 @@
 export const MOMENTS = [
   {
     name: "An ordinary morning.",
-    text: "1,200 visitors are on the site, and the whole program uses 12 MB of memory.",
+    text: "1,200 visitors come in, and the whole program uses 12 MB of memory.",
     line: /^web server/,
   },
   {
@@ -24,15 +24,36 @@ export const MOMENTS = [
   },
 ];
 
-const number = (frame: string[], line: RegExp) => Number(frame.find((l) => line.test(l))?.match(/ {2,}([\d,]+) /)?.[1].replace(/,/g, "") ?? 0);
+export const ROWS = 35;
+
+// One second of the recording: the lines that changed since the one before.
+export type Change = [number, string][];
+
+// The screens that the changes make, one after the other, after `before`.
+export function screensOf(changes: Change[], before: string[] = Array(ROWS).fill("")): string[][] {
+  let now = before;
+  return changes.map((lines) => {
+    now = [...now];
+    for (const [i, text] of lines) now[i] = text;
+    return now;
+  });
+}
+
+const number = (screen: string[], line: RegExp) =>
+  Number(
+    screen
+      .find((l) => line.test(l))
+      ?.match(/ {2,}([\d,]+) /)?.[1]
+      .replace(/,/g, "") ?? 0,
+  );
 
 // The moment that each screen belongs to. It only goes forward.
-export function momentsOf(frames: string[][]): number[] {
+export function momentsOf(screens: string[][]): number[] {
   let at = 0;
-  return frames.map((f) => {
-    const stuck = number(f, MOMENTS[1].line) > 20;
+  return screens.map((s) => {
+    const stuck = number(s, MOMENTS[1].line) > 20;
     if (at === 0 && stuck) at = 1;
-    if (at === 1 && f.some((l) => MOMENTS[2].line.test(l))) at = 2;
+    if (at === 1 && s.some((l) => MOMENTS[2].line.test(l))) at = 2;
     if (at === 2 && !stuck) at = 3;
     return at;
   });
